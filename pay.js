@@ -918,6 +918,20 @@ async function handlePaymentSubmit() {
     );
 
 })();
+const logoutButton = document.getElementById("logoutButton");
+
+if (logoutButton) {
+    logoutButton.addEventListener("click", async () => {
+        const { error } = await supabase.auth.signOut();
+
+        if (error) {
+            showMessage("Unable to sign out. Please try again.", "error");
+            return;
+        }
+
+        window.location.replace("auth.html");
+    });
+}
 
 
 
