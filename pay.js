@@ -648,6 +648,208 @@
         });
     }
 
+/* =====================================
+   PAYMENT SUBMISSION
+===================================== */
+
+async function handlePaymentSubmit() {
+    if (state.busy) {
+        return;
+    }
+
+    const button = document.getElementById("submitPayment");
+    const file = document.getElementById("paymentScreenshot").files[0];
+
+    const plan = document.querySelector(
+        'input[name="selectedPlan"]:checked'
+    );
+
+    const method = document.querySelector(
+        'input[name="paymentMethod"]:checked'
+    );
+
+    const delivery = document.querySelector(
+        'input[name="deliveryMethod"]:checked'
+    );
+
+    const customerName = document.getElementById("customerName").value.trim();
+    const customerEmail = document.getElementById("customerEmail").value.trim();
+    const customerPhone = document.getElementById("customerPhone").value.trim();
+    const country = document.getElementById("customerCountry").value;
+    const currency = document.getElementById("customerCurrency").value;
+
+    const transactionReference = document.getElementById("transactionId").value.trim();
+    const amountPaid = Number(document.getElementById("amountPaid").value);
+
+    const payerPhone = document.getElementById("payerPhone").value.trim();
+    const senderBinanceId = document.getElementById("senderBinanceId").value.trim();
+
+    const note = document.getElementById("paymentNote").value.trim();
+    const acceptedTerms = document.getElementById("acceptTerms").checked;
+
+    if (
+        !plan ||
+        !method ||
+        !delivery ||
+        !customerName ||
+        !customerEmail ||
+        !customerPhone ||
+        !country ||
+        !currency ||
+        !transactionReference ||
+        !Number.isFinite(amountPaid) ||
+        amountPaid <= 0 ||
+        !file ||
+        !acceptedTerms
+    ) {
+        showMessage("error", "Please complete all required fields and upload your payment receipt.");
+        return;
+    }
+
+    if (
+        method.value === "airtel_money" &&
+        !payerPhone
+    ) {
+        showMessage("error", "Enter the phone number used to make the Airtel Money payment.");
+        return;
+    }
+
+    if (
+        method.value === "binance" &&
+        !senderBinanceId
+    ) {
+        showMessage("error", "Enter the Binance ID used to make the payment.");
+        return;
+    }
+
+    if (file.size > MAX_FILE_SIZE) {
+        showMessage("error", "Your receipt must not exceed 5 MB.");
+        return;
+    }
+
+    const allowedTypes = [
+        "image/jpeg",
+        "image/png",
+        "image/webp",
+        "application/pdf"
+    ];
+
+    if (!allowedTypes.includes(file.type)) {
+        showMessage("error", "Upload a JPG, PNG, WebP or PDF receipt.");
+        return;
+    }
+
+    if (!state.user || !state.supabase) {
+        showMessage("error", "Your session has expired. Please sign in again.");
+        return;
+    }
+
+    state.busy = true;
+
+    const originalButtonText = button.textContent;
+    button.disabled = true;
+    button.textContent = "Submitting payment...";
+
+    let uploadedPath = null;
+
+    try {
+        const userId = state.user.id;
+
+        const extension = file.name.split(".").pop().toLowerCase();
+
+        const uniqueName =
+            Date.now() + "-" +
+            Math.random().toString(36).slice(2) +
+            "." + extension;
+
+        uploadedPath = userId + "/" + uniqueName;
+
+        const { error: uploadError } = await state.supabase
+            .storage
+            .from(RECEIPT_BUCKET)
+            .upload(uploadedPath, file, {
+                cacheControl: "3600",
+                contentType: file.type,
+                upsert: false
+            });
+
+        if (uploadError) {
+            throw uploadError;
+        }
+
+        const paymentRecord = {
+            user_id: userId,
+            requested_plan: plan.value,
+            payment_method: method.value,
+            transaction_reference: transactionReference,
+            screenshot_path: uploadedPath,
+            note: note || null,
+            status: "pending",
+
+            customer_name: customerName,
+            customer_email: state.user.email,
+            customer_phone: customerPhone,
+            country: country,
+            currency: currency,
+            amount_paid: amountPaid,
+
+            payer_phone: method.value === "airtel_money"
+                ? payerPhone
+                : null,
+
+            sender_binance_id: method.value === "binance"
+                ? senderBinanceId
+                : null,
+
+            delivery_method: delivery.value
+        };
+
+        const { data, error: insertError } = await state.supabase
+            .from(PAYMENT_TABLE)
+            .insert(paymentRecord)
+            .select("id")
+            .single();
+
+        if (insertError) {
+            throw insertError;
+        }
+
+        document.getElementById("paymentStatusSection").hidden = false;
+
+        document.getElementById("submissionReference").textContent =
+            data.id;
+
+        showMessage(
+            "success",
+            "Your payment details have been submitted. Your account is awaiting verification. Once your payment is approved, your voucher will be sent through your selected delivery method. You must redeem the voucher to access your dashboard."
+        );
+
+        button.textContent = "Submission received";
+
+    } catch (error) {
+        console.error("Payment submission error:", error);
+
+        if (uploadedPath) {
+            await state.supabase
+                .storage
+                .from(RECEIPT_BUCKET)
+                .remove([uploadedPath]);
+        }
+
+        showMessage(
+            "error",
+            error.message || "Payment submission failed. Please try again."
+        );
+
+        button.disabled = false;
+        button.textContent = originalButtonText;
+
+    } finally {
+        state.busy = false;
+    }
+}
+
+
 
     // =============================================
     // INITIALIZE PAGE
