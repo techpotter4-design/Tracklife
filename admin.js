@@ -1570,6 +1570,491 @@ function initializeCustomerManagement() {
 initializeCustomerManagement();
 
 
+/* =========================================
+   PART 5: VOUCHER MANAGEMENT
+========================================= */
+
+/* =====================================
+   VOUCHER STATE
+===================================== */
+
+let voucherFilters = {
+    search: "",
+    plan: "",
+    status: ""
+};
+
+
+/* =====================================
+   GENERATE RANDOM VOUCHER CODE
+===================================== */
+
+function generateVoucherCode() {
+    const characters = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+
+    const randomValues = new Uint32Array(16);
+
+    window.crypto.getRandomValues(randomValues);
+
+    let code = "LIFE-";
+
+    randomValues.forEach((value, index) => {
+        code += characters[value % characters.length];
+
+        if (index === 3 || index === 7 || index === 11) {
+            code += "-";
+        }
+    });
+
+    return code;
+}
+
+
+/* =====================================
+   LOAD VOUCHERS
+===================================== */
+
+async function loadVouchers() {
+    const tableBody = $("vouchersTableBody");
+
+    if (tableBody) {
+        tableBody.innerHTML = `
+            <tr>
+                <td colspan="6">Loading vouchers...</td>
+            </tr>
+        `;
+    }
+
+    const { data, error } = await supabaseClient
+        .from("vouchers")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+    if (error) {
+        console.error("Voucher loading error:", error);
+
+        if (tableBody) {
+            tableBody.innerHTML = `
+                <tr>
+                    <td colspan="6">Unable to load vouchers.</td>
+                </tr>
+            `;
+        }
+
+        showToast("Could not load vouchers.", "error");
+        return;
+    }
+
+    dashboardState.vouchers = data || [];
+
+    renderVouchersTable();
+    updateVoucherStatistics();
+}
+
+
+/* =====================================
+   UPDATE VOUCHER STATISTICS
+===================================== */
+
+function updateVoucherStatistics() {
+    const vouchers = dashboardState.vouchers;
+    const now = new Date();
+
+    const active = vouchers.filter(voucher => {
+        const notExpired =
+            !voucher.expires_at ||
+            new Date(voucher.expires_at) > now;
+
+        return voucher.is_active && notExpired;
+    });
+
+    const expired = vouchers.filter(voucher => {
+        return voucher.expires_at &&
+            new Date(voucher.expires_at) <= now;
+    });
+
+    const redeemed = vouchers.reduce((total, voucher) => {
+        return total + (Number(voucher.used_count) || 0);
+    }, 0);
+
+    setText("totalVouchers", vouchers.length);
+    setText("activeVouchers", active.length);
+    setText("expiredVouchers", expired.length);
+    setText("redeemedVouchers", redeemed);
+    setText("vouchersRedeemed", redeemed);
+}
+
+
+/* =====================================
+   VOUCHER FILTERING
+===================================== */
+
+function getFilteredVouchers() {
+    const now = new Date();
+
+    return dashboardState.vouchers.filter(voucher => {
+        const code = String(voucher.code || "").toLowerCase();
+
+        const matchesSearch =
+            !voucherFilters.search ||
+            code.includes(voucherFilters.search.toLowerCase());
+
+        const matchesPlan =
+            !voucherFilters.plan ||
+            voucher.plan === voucherFilters.plan;
+
+        let status = "active";
+
+        if (!voucher.is_active) {
+            status = "inactive";
+        } else if (
+            voucher.expires_at &&
+            new Date(voucher.expires_at) <= now
+        ) {
+            status = "expired";
+        }
+
+        const matchesStatus =
+            !voucherFilters.status ||
+            status === voucherFilters.status;
+
+        return matchesSearch && matchesPlan && matchesStatus;
+    });
+}
+
+
+/* =====================================
+   RENDER VOUCHER TABLE
+===================================== */
+
+function renderVouchersTable() {
+    const tableBody = $("vouchersTableBody");
+
+    if (!tableBody) {
+        return;
+    }
+
+    const vouchers = getFilteredVouchers();
+
+    if (vouchers.length === 0) {
+        tableBody.innerHTML = `
+            <tr>
+                <td colspan="6">No matching vouchers found.</td>
+            </tr>
+        `;
+
+        return;
+    }
+
+    tableBody.innerHTML = vouchers.map(voucher => {
+        const now = new Date();
+
+        let status = "active";
+
+        if (!voucher.is_active) {
+            status = "inactive";
+        } else if (
+            voucher.expires_at &&
+            new Date(voucher.expires_at) <= now
+        ) {
+            status = "expired";
+        }
+
+        return `
+            <tr>
+                <td>
+                    <strong>${escapeHTML(voucher.code || "—")}</strong>
+                </td>
+
+                <td>${escapeHTML(voucher.plan || "—")}</td>
+
+                <td>
+                    ${Number(voucher.used_count) || 0}
+                    /
+                    ${voucher.max_uses ?? "Unlimited"}
+                </td>
+
+                <td>${formatDate(voucher.expires_at)}</td>
+
+                <td>
+                    <span class="status-badge ${status}">
+                        ${status}
+                    </span>
+                </td>
+
+                <td>
+                    ${
+                        voucher.is_active
+                            ? `
+                                <button
+                                    type="button"
+                                    class="admin-button danger small"
+                                    data-deactivate-voucher="${escapeHTML(voucher.id)}"
+                                >
+                                    Deactivate
+                                </button>
+                            `
+                            : "—"
+                    }
+                </td>
+            </tr>
+        `;
+    }).join("");
+}
+
+
+/* =====================================
+   CREATE VOUCHER
+===================================== */
+
+async function createVoucher(event) {
+    event.preventDefault();
+
+    const plan = $("voucherPlan")?.value;
+    const expiry = $("voucherExpiry")?.value;
+    const maxUses = Number($("voucherMaxUses")?.value);
+
+    if (!["standard", "advanced", "pro"].includes(plan)) {
+        showToast("Select a valid subscription plan.", "error");
+        return;
+    }
+
+    if (!Number.isInteger(maxUses) || maxUses < 1 || maxUses > 1000) {
+        showToast("Maximum uses must be between 1 and 1000.", "error");
+        return;
+    }
+
+    let expiryDate = null;
+
+    if (expiry) {
+        expiryDate = new Date(`${expiry}T23:59:59`);
+
+        if (Number.isNaN(expiryDate.getTime()) || expiryDate <= new Date()) {
+            showToast("Choose a future expiration date.", "error");
+            return;
+        }
+    }
+
+    const button = $("voucherForm")?.querySelector(
+        'button[type="submit"]'
+    );
+
+    if (button) {
+        button.disabled = true;
+        button.textContent = "Creating...";
+    }
+
+    try {
+        /*
+           Secure RPC required:
+           admin_create_voucher
+
+           The backend must:
+           - Verify is_lifetrack_admin()
+           - Generate the voucher code securely
+           - Validate plan and expiry
+           - Insert the voucher
+           - Record an audit event
+
+           This browser-generated code is not trusted
+           for authorization or security.
+        */
+
+        const { data, error } = await supabaseClient.rpc(
+            "admin_create_voucher",
+            {
+                p_plan: plan,
+                p_expires_at: expiryDate
+                    ? expiryDate.toISOString()
+                    : null,
+                p_max_uses: maxUses
+            }
+        );
+
+        if (error) {
+            throw error;
+        }
+
+        const voucher = Array.isArray(data) ? data[0] : data;
+
+        if (!voucher?.code) {
+            throw new Error("The server did not return a voucher code.");
+        }
+
+        setText("generatedVoucherCode", voucher.code);
+
+        if ($("voucherResult")) {
+            $("voucherResult").hidden = false;
+        }
+
+        showToast("Voucher created successfully.", "success");
+
+        await loadVouchers();
+
+    } catch (error) {
+        console.error("Voucher creation error:", error);
+
+        showToast(
+            error.message || "Unable to create voucher.",
+            "error"
+        );
+
+    } finally {
+        if (button) {
+            button.disabled = false;
+            button.innerHTML = `
+                <i class="fas fa-ticket-alt"></i>
+                Generate Voucher
+            `;
+        }
+    }
+}
+
+
+/* =====================================
+   DEACTIVATE VOUCHER
+===================================== */
+
+async function deactivateVoucher(voucherId) {
+    const confirmed = window.confirm(
+        "Are you sure you want to deactivate this voucher?"
+    );
+
+    if (!confirmed) {
+        return;
+    }
+
+    try {
+        /*
+           Secure RPC required:
+           admin_deactivate_voucher
+
+           It must verify administrator authorization
+           and record the action in the audit log.
+        */
+
+        const { error } = await supabaseClient.rpc(
+            "admin_deactivate_voucher",
+            {
+                p_voucher_id: voucherId
+            }
+        );
+
+        if (error) {
+            throw error;
+        }
+
+        showToast("Voucher deactivated.", "success");
+
+        await loadVouchers();
+
+    } catch (error) {
+        console.error("Voucher deactivation error:", error);
+
+        showToast(
+            error.message || "Unable to deactivate voucher.",
+            "error"
+        );
+    }
+}
+
+
+/* =====================================
+   VOUCHER SEARCH AND FILTERS
+===================================== */
+
+function initializeVoucherFilters() {
+    $("voucherSearch")?.addEventListener("input", event => {
+        voucherFilters.search = event.target.value.trim();
+        renderVouchersTable();
+    });
+
+    $("voucherPlanFilter")?.addEventListener("change", event => {
+        voucherFilters.plan = event.target.value;
+        renderVouchersTable();
+    });
+
+    $("voucherStatusFilter")?.addEventListener("change", event => {
+        voucherFilters.status = event.target.value;
+        renderVouchersTable();
+    });
+
+    $("refreshVouchers")?.addEventListener("click", loadVouchers);
+
+    $("vouchersTableBody")?.addEventListener("click", event => {
+        const button = event.target.closest(
+            "[data-deactivate-voucher]"
+        );
+
+        if (!button) {
+            return;
+        }
+
+        deactivateVoucher(button.dataset.deactivateVoucher);
+    });
+}
+
+
+/* =====================================
+   VOUCHER MODAL
+===================================== */
+
+function initializeVoucherModal() {
+    $("openVoucherCreator")?.addEventListener("click", () => {
+        if ($("voucherResult")) {
+            $("voucherResult").hidden = true;
+        }
+
+        $("voucherModal").hidden = false;
+    });
+
+    $("voucherForm")?.addEventListener("submit", createVoucher);
+
+    $("copyVoucherCode")?.addEventListener("click", async () => {
+        const code = $("generatedVoucherCode")?.textContent;
+
+        if (!code) {
+            return;
+        }
+
+        try {
+            await navigator.clipboard.writeText(code);
+
+            showToast("Voucher code copied.", "success");
+
+        } catch {
+            showToast("Could not copy voucher code.", "error");
+        }
+    });
+}
+
+
+/* =====================================
+   VOUCHER SECTION NAVIGATION
+===================================== */
+
+const previousSwitchSectionVouchers = switchSection;
+
+switchSection = function(sectionName) {
+    previousSwitchSectionVouchers(sectionName);
+
+    if (sectionName === "vouchers") {
+        loadVouchers();
+    }
+};
+
+
+/* =====================================
+   INITIALIZE VOUCHER MANAGEMENT
+===================================== */
+
+function initializeVoucherManagement() {
+    initializeVoucherFilters();
+    initializeVoucherModal();
+}
+
+initializeVoucherManagement();
+
 
 
 })();
