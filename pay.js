@@ -916,8 +916,6 @@ async function handlePaymentSubmit() {
         "DOMContentLoaded",
         initializePage
     );
-
-})();
 const logoutButton = document.getElementById("logoutButton");
 
 if (logoutButton) {
@@ -937,3 +935,5 @@ if (logoutButton) {
 
 
     
+
+})();
