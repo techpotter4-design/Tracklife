@@ -1,4 +1,344 @@
 
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="theme-color" content="#102A56">
+    <meta name="robots" content="noindex, nofollow">
+
+    <title>LifeTrack | Admin Control Centre</title>
+
+    <link rel="icon" href="lifetrack-icon.png">
+
+    <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+
+    <link rel="stylesheet" href="admin.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+</head>
+
+<body>
+
+    <!-- SECURITY LOADER -->
+
+    <div class="admin-loader" id="adminLoader">
+
+        <div class="loader-spinner"></div>
+
+        <h3>LifeTrack Administration</h3>
+
+        <p>Verifying administrator access...</p>
+
+    </div>
+
+
+    <!-- ADMIN APPLICATION -->
+
+    <div class="admin-layout" id="adminApplication" hidden>
+
+
+        <!-- SIDEBAR -->
+
+        <aside class="admin-sidebar" id="adminSidebar">
+
+            <div class="admin-brand">
+
+                <img src="lifetrack-icon.png" alt="LifeTrack">
+
+                <div class="brand-text">
+
+                    <h2>LifeTrack</h2>
+
+                    <span>CONTROL CENTRE</span>
+
+                </div>
+
+                <button class="sidebar-close"
+                    id="sidebarClose"
+                    aria-label="Close navigation">
+
+                    <i class="fa-solid fa-xmark"></i>
+
+                </button>
+
+            </div>
+
+
+            <!-- ADMIN IDENTITY -->
+
+            <div class="admin-identity">
+
+                <div class="identity-avatar">
+
+                    <i class="fa-solid fa-user-shield"></i>
+
+                </div>
+
+                <div class="identity-details">
+
+                    <strong>Administrator</strong>
+
+                    <small id="adminEmail">
+                        Verifying account...
+                    </small>
+
+                </div>
+
+                <span class="identity-status"></span>
+
+            </div>
+
+
+            <!-- NAVIGATION -->
+
+            <nav class="admin-navigation">
+
+
+                <div class="navigation-group">
+
+                    <span class="navigation-label">
+                        WORKSPACE
+                    </span>
+
+                    <button class="nav-link active"
+                        data-section="overview">
+
+                        <i class="fa-solid fa-chart-pie"></i>
+
+                        <span>Overview</span>
+
+                    </button>
+
+                    <button class="nav-link"
+                        data-section="analytics">
+
+                        <i class="fa-solid fa-chart-line"></i>
+
+                        <span>Analytics</span>
+
+                    </button>
+
+                </div>
+
+
+                <div class="navigation-group">
+
+                    <span class="navigation-label">
+                        BUSINESS MANAGEMENT
+                    </span>
+
+                    <button class="nav-link"
+                        data-section="payments">
+
+                        <i class="fa-solid fa-credit-card"></i>
+
+                        <span>Payments</span>
+
+                        <span class="nav-counter"
+                            id="pendingPaymentCount">0</span>
+
+                    </button>
+
+                    <button class="nav-link"
+                        data-section="customers">
+
+                        <i class="fa-solid fa-users"></i>
+
+                        <span>Customers</span>
+
+                    </button>
+
+                    <button class="nav-link"
+                        data-section="subscriptions">
+
+                        <i class="fa-solid fa-crown"></i>
+
+                        <span>Subscriptions</span>
+
+                    </button>
+
+                    <button class="nav-link"
+                        data-section="vouchers">
+
+                        <i class="fa-solid fa-ticket"></i>
+
+                        <span>Vouchers</span>
+
+                    </button>
+
+                </div>
+
+
+                <div class="navigation-group">
+
+                    <span class="navigation-label">
+                        COMMUNICATION
+                    </span>
+
+                    <button class="nav-link"
+                        data-section="notifications">
+
+                        <i class="fa-solid fa-bell"></i>
+
+                        <span>Notifications</span>
+
+                        <span class="nav-counter"
+                            id="notificationCount">0</span>
+
+                    </button>
+
+                </div>
+
+
+                <div class="navigation-group">
+
+                    <span class="navigation-label">
+                        SYSTEM CONTROL
+                    </span>
+
+                    <button class="nav-link"
+                        data-section="security">
+
+                        <i class="fa-solid fa-shield-halved"></i>
+
+                        <span>Security & Audit</span>
+
+                    </button>
+
+                    <button class="nav-link"
+                        data-section="settings">
+
+                        <i class="fa-solid fa-gear"></i>
+
+                        <span>Settings</span>
+
+                    </button>
+
+                </div>
+
+            </nav>
+
+
+            <!-- SIDEBAR FOOTER -->
+
+            <div class="sidebar-bottom">
+
+                <button class="nav-link"
+                    id="adminThemeToggle">
+
+                    <i class="fa-solid fa-moon"></i>
+
+                    <span>Dark appearance</span>
+
+                </button>
+
+                <button class="nav-link logout-link"
+                    id="adminLogout">
+
+                    <i class="fa-solid fa-right-from-bracket"></i>
+
+                    <span>Sign out</span>
+
+                </button>
+
+                <div class="sidebar-copyright">
+
+                    <strong>Potter Tech Creation</strong>
+
+                    <small>LifeTrack © 2026</small>
+
+                </div>
+
+            </div>
+
+        </aside>
+
+
+        <!-- SIDEBAR OVERLAY -->
+
+        <div class="sidebar-overlay"
+            id="sidebarOverlay"></div>
+
+
+        <!-- MAIN AREA -->
+
+        <main class="admin-main">
+
+
+            <!-- TOP HEADER -->
+
+            <header class="admin-topbar">
+
+                <div class="topbar-left">
+
+                    <button class="icon-button"
+                        id="sidebarToggle"
+                        aria-label="Open navigation">
+
+                        <i class="fa-solid fa-bars"></i>
+
+                    </button>
+
+                    <div class="page-heading">
+
+                        <h1 id="pageTitle">Overview</h1>
+
+                        <p id="pageDescription">
+                            Monitor your LifeTrack business.
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <div class="topbar-right">
+
+                    <div class="admin-security-status">
+
+                        <span class="security-dot"></span>
+
+                        <span>Secure session</span>
+
+                    </div>
+
+                    <button class="icon-button"
+                        id="refreshDashboard"
+                        aria-label="Refresh dashboard">
+
+                        <i class="fa-solid fa-rotate"></i>
+
+                    </button>
+
+                    <button class="icon-button notification-shortcut"
+                        data-section="notifications"
+                        aria-label="Open notifications">
+
+                        <i class="fa-solid fa-bell"></i>
+
+                    </button>
+
+                </div>
+
+            </header>
+
+
+            <!-- PAGE CONTENT -->
+
+            <div class="admin-content">
+
+                <!-- PART 2 STARTS HERE -->
+
+
+
                 <!-- OVERVIEW SECTION -->
 
                 <section class="admin-section active"
