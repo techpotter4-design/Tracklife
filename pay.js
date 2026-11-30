@@ -151,70 +151,77 @@
     // SUPABASE AUTHENTICATION
     // =============================================
 
-    async function initializeSupabase() {
-        if (
-            !window.supabase ||
-            !window.supabase.createClient
-        ) {
-            throw new Error(
-                "Supabase could not load. Check your internet connection."
-            );
-        }
-
-        state.supabase = window.supabase.createClient(
-            SUPABASE_URL,
-            SUPABASE_KEY,
-            {
-                auth: {
-                    persistSession: true,
-                    autoRefreshToken: true,
-                    detectSessionInUrl: true,
-                    flowType: "pkce"
-                }
-            }
+    
+async function initializeSupabase() {
+    if (
+        !window.supabase ||
+        !window.supabase.createClient
+    ) {
+        throw new Error(
+            "Supabase could not load. Check your internet connection."
         );
-
-        const { data, error } =
-            await state.supabase.auth.getSession();
-
-        if (error) throw error;
-
-        if (!data.session) {
-            window.location.replace("auth.html");
-            return false;
-        }
-
-        state.user = data.session.user;
-
-        if (!state.user.email_confirmed_at) {
-            await state.supabase.auth.signOut();
-            window.location.replace("auth.html");
-            return false;
-        }
-
-        fillCustomerInformation();
-
-        return true;
     }
 
-    function fillCustomerInformation() {
-        const user = state.user;
-        const metadata = user.user_metadata || {};
+    const sharedAuthStorage = {
+        getItem(key) {
+            return (
+                localStorage.getItem(key) ??
+                sessionStorage.getItem(key)
+            );
+        },
 
-        $("customerEmail").value = user.email || "";
-        $("customerEmail").readOnly = true;
+        setItem(key, value) {
+            if (localStorage.getItem(key) !== null) {
+                localStorage.setItem(key, value);
+                sessionStorage.removeItem(key);
+            } else {
+                sessionStorage.setItem(key, value);
+                localStorage.removeItem(key);
+            }
+        },
 
-        $("customerName").value =
-            metadata.full_name ||
-            metadata.name ||
-            metadata.username ||
-            "";
+        removeItem(key) {
+            localStorage.removeItem(key);
+            sessionStorage.removeItem(key);
+        }
+    };
 
-        $("customerPhone").value =
-            metadata.whatsapp ||
-            metadata.phone ||
-            "";
+    state.supabase = window.supabase.createClient(
+        SUPABASE_URL,
+        SUPABASE_KEY,
+        {
+            auth: {
+                storage: sharedAuthStorage,
+                persistSession: true,
+                autoRefreshToken: true,
+                detectSessionInUrl: true,
+                flowType: "pkce"
+            }
+        }
+    );
+
+    const { data, error } =
+        await state.supabase.auth.getSession();
+
+    if (error) throw error;
+
+    if (!data.session) {
+        window.location.replace("auth.html");
+        return false;
     }
+
+    state.user = data.session.user;
+
+    if (!state.user.email_confirmed_at) {
+        await state.supabase.auth.signOut();
+        window.location.replace("auth.html");
+        return false;
+    }
+
+    fillCustomerInformation();
+
+    return true;
+}
 
 
     // =============================================
