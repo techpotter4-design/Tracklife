@@ -1207,5 +1207,42 @@ body.dark-theme .status-icon {
     .plan-price strong {
         font-size: 29px;
     }
+      .methods-grid,
+    .delivery-options {
+        grid-template-columns: 1fr;
+    }
+
+    .quotation-card {
+        padding: 17px;
+    }
+
+    .quotation-row span {
+        font-size: 11px;
+    }
+
+    .quotation-row strong {
+        font-size: 11px;
+    }
+
+    .quotation-total strong {
+        font-size: 23px;
+    }
+
+    .upload-label {
+        min-height: 155px;
+        padding: 20px 12px;
+    }
+
+    .payment-footer {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .payment-footer div {
+        justify-content: center;
+    }
+
+}
+
 
     
