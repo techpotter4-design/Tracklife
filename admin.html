@@ -1613,4 +1613,227 @@
 
                             <button type="submit"
                                 class="primary-button"
+
+                                id="savePaymentSettings">
+                                <i class="fa-solid fa-floppy-disk"></i>
+                                Save Payment Settings
+                            </button>
+
+                            <div id="paymentSettingsMessage"
+                                class="form-message"
+                                aria-live="polite">
+                            </div>
+
+                        </form>
+
+                    </article>
+
+
+                    <!-- PLATFORM INFORMATION -->
+
+                    <article class="admin-card">
+
+                        <div class="card-heading">
+                            <div>
+                                <h3>Platform Information</h3>
+                                <p>LifeTrack application details.</p>
+                            </div>
+                        </div>
+
+                        <div class="security-details">
+
+                            <div>
+                                <span>Platform</span>
+                                <strong>LifeTrack</strong>
+                            </div>
+
+                            <div>
+                                <span>Owner</span>
+                                <strong>Potter Tech Creation</strong>
+                            </div>
+
+                            <div>
+                                <span>Support email</span>
+                                <strong>techpotter4@gmail.com</strong>
+                            </div>
+
+                            <div>
+                                <span>Copyright</span>
+                                <strong>2026</strong>
+                            </div>
+
+                        </div>
+
+                    </article>
+
+                </section>
+
+            </div>
+
+        </main>
+
+    </div>
+
+
+    <!-- VOUCHER CREATION MODAL -->
+
+    <div class="admin-modal"
+        id="voucherModal"
+        aria-hidden="true">
+
+        <div class="modal-overlay" data-close-modal="voucherModal"></div>
+
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <div>
+                    <h3>Create Voucher</h3>
+                    <p>Generate a plan-specific access voucher.</p>
+                </div>
+
+                <button type="button"
+                    class="modal-close"
+                    data-close-modal="voucherModal">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <form id="voucherForm">
+
+                <div class="form-group">
+                    <label for="voucherPlan">Subscription plan</label>
+                    <select id="voucherPlan" required>
+                        <option value="standard">Standard — KSh 350</option>
+                        <option value="advanced">Advanced — KSh 700</option>
+                        <option value="pro">Pro — KSh 1,500</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="voucherExpiry">Expiry date (optional)</label>
+                    <input type="datetime-local" id="voucherExpiry">
+                </div>
+
+                <div class="form-group">
+                    <label for="voucherMaxUses">Maximum uses</label>
+                    <input type="number"
+                        id="voucherMaxUses"
+                        min="1"
+                        value="1"
+                        required>
+                </div>
+
+                <button type="submit" class="primary-button">
+                    Generate Voucher
+                </button>
+
+                <div id="voucherResult" hidden>
+                    <p>Generated voucher</p>
+                    <strong id="generatedVoucherCode"></strong>
+                    <button type="button"
+                        id="copyVoucherCode"
+                        class="secondary-button">
+                        Copy Code
+                    </button>
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+
+    <!-- PAYMENT REVIEW MODAL -->
+
+    <div class="admin-modal"
+        id="paymentReviewModal"
+        aria-hidden="true">
+
+        <div class="modal-overlay"
+            data-close-modal="paymentReviewModal"></div>
+
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <div>
+                    <h3>Review Payment</h3>
+                    <p>Verify the customer's payment information.</p>
+                </div>
+
+                <button type="button"
+                    class="modal-close"
+                    data-close-modal="paymentReviewModal">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div id="paymentReviewContent"></div>
+
+            <div class="modal-actions">
+
+                <button type="button"
+                    id="rejectPaymentButton"
+                    class="danger-button">
+                    Reject Payment
+                </button>
+
+                <button type="button"
+                    id="approvePaymentButton"
+                    class="primary-button">
+                    Approve & Generate Voucher
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- CUSTOMER DETAILS MODAL -->
+
+    <div class="admin-modal"
+        id="customerModal"
+        aria-hidden="true">
+
+        <div class="modal-overlay"
+            data-close-modal="customerModal"></div>
+
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <div>
+                    <h3>Customer Details</h3>
+                    <p>View customer account information.</p>
+                </div>
+
+                <button type="button"
+                    class="modal-close"
+                    data-close-modal="customerModal">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div id="customerDetailsContent"></div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ADMIN TOAST -->
+
+    <div id="adminToast"
+        class="admin-toast"
+        role="status"
+        aria-live="polite">
+    </div>
+
+
+    <script src="admin.js"></script>
+
+</body>
+</html>
+
                                 
