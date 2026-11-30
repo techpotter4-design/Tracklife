@@ -1277,6 +1277,32 @@ body.dark-theme .status-icon {
     }
 
 }
+.logout-icon-button {
+    width: 40px;
+    height: 40px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    background: var(--card-background);
+    color: var(--text-color);
+    font-size: 16px;
+    cursor: pointer;
+    transition: background 0.2s ease,
+                color 0.2s ease,
+                transform 0.2s ease;
+}
 
+.logout-icon-button:hover {
+    background: #fee2e2;
+    color: #dc2626;
+    transform: translateY(-2px);
+}
+
+.logout-icon-button:focus-visible {
+    outline: 2px solid #2563eb;
+    outline-offset: 3px;
+}
 
     
