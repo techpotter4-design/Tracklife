@@ -77,7 +77,7 @@ const supabaseClient = window.supabase.createClient(
             persistSession: true,
             autoRefreshToken: true,
             detectSessionInUrl: true
-            flowType-"pkce"
+            flowType: "pkce"
         }
     }
 );
