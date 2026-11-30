@@ -1244,5 +1244,39 @@ body.dark-theme .status-icon {
 
 }
 
+/* =====================================
+   SMALL MOBILE
+===================================== */
+
+@media (max-width: 350px) {
+
+    .payment-container {
+        padding-left: 10px;
+        padding-right: 10px;
+    }
+
+    .payment-section {
+        padding: 18px 13px;
+    }
+
+    .payment-intro h1 {
+        font-size: 27px;
+    }
+
+    .section-heading {
+        gap: 10px;
+    }
+
+    .step-number {
+        width: 31px;
+        height: 31px;
+    }
+
+    .secure-label {
+        font-size: 9px;
+    }
+
+}
+
 
     
