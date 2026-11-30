@@ -2055,6 +2055,644 @@ function initializeVoucherManagement() {
 
 initializeVoucherManagement();
 
+/* =========================================
+   PART 6: NOTIFICATIONS, AUDIT AND SETTINGS
+========================================= */
+
+/* =====================================
+   NOTIFICATION STATE
+===================================== */
+
+let notificationHistory = [];
+
+let notificationFilter = "all";
+
+
+/* =====================================
+   NOTIFICATION MESSAGE FEEDBACK
+===================================== */
+
+function showNotificationMessage(message, type = "info") {
+    const element = $("notificationMessageBox");
+
+    if (!element) {
+        showToast(message, type);
+        return;
+    }
+
+    element.textContent = message;
+    element.className = `form-message ${type}`;
+}
+
+
+/* =====================================
+   NOTIFICATION CHARACTER COUNT
+===================================== */
+
+function initializeNotificationCounter() {
+    $("notificationMessage")?.addEventListener("input", event => {
+        const count = event.target.value.length;
+
+        setText(
+            "notificationCharacterCount",
+            `${count} / 1000 characters`
+        );
+    });
+}
+
+
+/* =====================================
+   NOTIFICATION AUDIENCE
+===================================== */
+
+function initializeNotificationAudience() {
+    $("notificationAudience")?.addEventListener("change", event => {
+        const individual =
+            event.target.value === "individual";
+
+        if ($("individualCustomerGroup")) {
+            $("individualCustomerGroup").hidden = !individual;
+        }
+
+        if (individual) {
+            loadNotificationCustomers();
+        }
+    });
+}
+
+
+/* =====================================
+   LOAD CUSTOMERS FOR NOTIFICATIONS
+===================================== */
+
+async function loadNotificationCustomers() {
+    const select = $("notificationCustomer");
+
+    if (!select) {
+        return;
+    }
+
+    select.innerHTML = `
+        <option value="">Loading customers...</option>
+    `;
+
+    const { data, error } = await supabaseClient
+        .from("profiles")
+        .select("id, username, email")
+        .order("username", { ascending: true });
+
+    if (error) {
+        console.error("Notification customer loading error:", error);
+
+        select.innerHTML = `
+            <option value="">Unable to load customers</option>
+        `;
+
+        return;
+    }
+
+    select.innerHTML = `
+        <option value="">Select a customer</option>
+        ${(data || []).map(customer => `
+            <option value="${escapeHTML(customer.id)}">
+                ${escapeHTML(customer.username || customer.email || "Customer")}
+                — ${escapeHTML(customer.email || "")}
+            </option>
+        `).join("")}
+    `;
+}
+
+
+/* =====================================
+   COLLECT NOTIFICATION FORM DATA
+===================================== */
+
+function getNotificationFormData() {
+    const title = $("notificationTitle")?.value.trim();
+    const category = $("notificationCategory")?.value;
+    const message = $("notificationMessage")?.value.trim();
+    const audience = $("notificationAudience")?.value;
+    const customerId = $("notificationCustomer")?.value || null;
+    const urgent = $("notificationUrgent")?.checked || false;
+
+    if (!title || !message) {
+        throw new Error("Enter a notification title and message.");
+    }
+
+    if (title.length > 100 || message.length > 1000) {
+        throw new Error("The notification exceeds the allowed length.");
+    }
+
+    const allowedCategories = [
+        "general",
+        "payment",
+        "subscription",
+        "maintenance",
+        "security"
+    ];
+
+    const allowedAudiences = [
+        "all",
+        "standard",
+        "advanced",
+        "pro",
+        "individual"
+    ];
+
+    if (!allowedCategories.includes(category)) {
+        throw new Error("Select a valid notification category.");
+    }
+
+    if (!allowedAudiences.includes(audience)) {
+        throw new Error("Select a valid notification audience.");
+    }
+
+    if (audience === "individual" && !customerId) {
+        throw new Error("Select the customer who should receive this notification.");
+    }
+
+    return {
+        p_title: title,
+        p_category: category,
+        p_message: message,
+        p_audience: audience,
+        p_customer_id: audience === "individual" ? customerId : null,
+        p_is_urgent: urgent
+    };
+}
+
+
+/* =====================================
+   SAVE NOTIFICATION DRAFT
+===================================== */
+
+async function saveNotificationDraft() {
+    try {
+        const notification = getNotificationFormData();
+
+        const { error } = await supabaseClient.rpc(
+            "admin_save_notification_draft",
+            notification
+        );
+
+        if (error) {
+            throw error;
+        }
+
+        showNotificationMessage(
+            "Draft saved successfully.",
+            "success"
+        );
+
+        await loadNotificationHistory();
+
+    } catch (error) {
+        console.error("Notification draft error:", error);
+
+        showNotificationMessage(
+            error.message || "Unable to save draft.",
+            "error"
+        );
+    }
+}
+
+
+/* =====================================
+   SEND NOTIFICATION
+===================================== */
+
+async function sendNotification(event) {
+    event.preventDefault();
+
+    const confirmed = window.confirm(
+        "Send this notification to the selected audience?"
+    );
+
+    if (!confirmed) {
+        return;
+    }
+
+    const button = $("sendNotification");
+
+    try {
+        const notification = getNotificationFormData();
+
+        if (button) {
+            button.disabled = true;
+            button.textContent = "Sending...";
+        }
+
+        /*
+           This RPC must be created before sending works.
+
+           It must:
+           - Verify administrator privileges.
+           - Validate the notification and audience.
+           - Resolve eligible recipients securely.
+           - Create notification records.
+           - Record the administrator and timestamp.
+           - Return the actual recipient count.
+
+           It must not claim email or SMS delivery unless
+           a delivery provider confirms that separately.
+        */
+
+        const { data, error } = await supabaseClient.rpc(
+            "admin_send_notification",
+            notification
+        );
+
+        if (error) {
+            throw error;
+        }
+
+        const result = Array.isArray(data) ? data[0] : data;
+
+        const recipientCount =
+            Number(result?.recipient_count ?? 0);
+
+        showNotificationMessage(
+            `Notification created for ${recipientCount} recipient(s).`,
+            "success"
+        );
+
+        $("notificationForm")?.reset();
+
+        setText("notificationCharacterCount", "0 / 1000 characters");
+
+        if ($("individualCustomerGroup")) {
+            $("individualCustomerGroup").hidden = true;
+        }
+
+        await loadNotificationHistory();
+
+    } catch (error) {
+        console.error("Notification sending error:", error);
+
+        showNotificationMessage(
+            error.message || "Unable to create notification.",
+            "error"
+        );
+
+    } finally {
+        if (button) {
+            button.disabled = false;
+            button.innerHTML = `
+                <i class="fas fa-paper-plane"></i>
+                Send Notification
+            `;
+        }
+    }
+}
+
+
+/* =====================================
+   LOAD NOTIFICATION HISTORY
+===================================== */
+
+async function loadNotificationHistory() {
+    const list = $("notificationHistoryList");
+
+    if (list) {
+        list.innerHTML = "<p>Loading notification history...</p>";
+    }
+
+    /*
+       This RPC must return only notification records
+       the verified administrator is authorized to view.
+    */
+
+    const { data, error } = await supabaseClient.rpc(
+        "admin_get_notifications"
+    );
+
+    if (error) {
+        console.error("Notification history error:", error);
+
+        if (list) {
+            list.innerHTML = `
+                <p>Notification history is not connected yet.</p>
+            `;
+        }
+
+        return;
+    }
+
+    notificationHistory = data || [];
+
+    renderNotificationHistory();
+}
+
+
+/* =====================================
+   RENDER NOTIFICATION HISTORY
+===================================== */
+
+function renderNotificationHistory() {
+    const list = $("notificationHistoryList");
+
+    if (!list) {
+        return;
+    }
+
+    let records = notificationHistory;
+
+    if (notificationFilter !== "all") {
+        records = records.filter(item => {
+            return item.status === notificationFilter;
+        });
+    }
+
+    if (records.length === 0) {
+        list.innerHTML = "<p>No notifications available.</p>";
+        return;
+    }
+
+    list.innerHTML = records.map(item => `
+        <article class="notification-history-item">
+
+            <div class="notification-history-heading">
+                <strong>${escapeHTML(item.title || "Untitled")}</strong>
+
+                <span class="status-badge ${escapeHTML(item.status || "draft")}">
+                    ${escapeHTML(item.status || "draft")}
+                </span>
+            </div>
+
+            <p>${escapeHTML(item.message || "")}</p>
+
+            <small>
+                ${escapeHTML(item.category || "general")}
+                ·
+                ${formatDate(item.created_at)}
+            </small>
+
+        </article>
+    `).join("");
+}
+
+
+/* =====================================
+   NOTIFICATION FILTER
+===================================== */
+
+function initializeNotificationFilter() {
+    $("notificationHistoryFilter")?.addEventListener("change", event => {
+        notificationFilter = event.target.value;
+
+        renderNotificationHistory();
+    });
+}
+
+
+/* =====================================
+   NOTIFICATION INITIALIZATION
+===================================== */
+
+function initializeNotifications() {
+    initializeNotificationCounter();
+    initializeNotificationAudience();
+    initializeNotificationFilter();
+
+    $("saveNotificationDraft")?.addEventListener(
+        "click",
+        saveNotificationDraft
+    );
+
+    $("notificationForm")?.addEventListener(
+        "submit",
+        sendNotification
+    );
+}
+
+
+/* =====================================
+   AUDIT LOGS
+===================================== */
+
+async function loadAuditLogs() {
+    const tableBody = $("auditLogBody");
+
+    if (tableBody) {
+        tableBody.innerHTML = `
+            <tr>
+                <td colspan="4">Loading audit logs...</td>
+            </tr>
+        `;
+    }
+
+    /*
+       The backend function must enforce admin access.
+       Do not expose audit logs through unrestricted
+       direct table access.
+    */
+
+    const { data, error } = await supabaseClient.rpc(
+        "admin_get_audit_logs"
+    );
+
+    if (error) {
+        console.error("Audit log error:", error);
+
+        if (tableBody) {
+            tableBody.innerHTML = `
+                <tr>
+                    <td colspan="4">Audit log backend is not connected.</td>
+                </tr>
+            `;
+        }
+
+        return;
+    }
+
+    if (!tableBody) {
+        return;
+    }
+
+    if (!data || data.length === 0) {
+        tableBody.innerHTML = `
+            <tr>
+                <td colspan="4">No audit records available.</td>
+            </tr>
+        `;
+
+        return;
+    }
+
+    tableBody.innerHTML = data.map(record => `
+        <tr>
+            <td>${escapeHTML(record.action || "—")}</td>
+            <td>${escapeHTML(record.admin_email || "—")}</td>
+            <td>${escapeHTML(record.details || "—")}</td>
+            <td>${formatDate(record.created_at)}</td>
+        </tr>
+    `).join("");
+}
+
+
+/* =====================================
+   PAYMENT SETTINGS
+===================================== */
+
+async function loadPaymentSettings() {
+    /*
+       Payment settings must be stored in a protected
+       backend table and accessed through an admin-only
+       RPC. The table and RPC are not created yet.
+    */
+
+    const { data, error } = await supabaseClient.rpc(
+        "admin_get_payment_settings"
+    );
+
+    if (error) {
+        console.warn("Payment settings are not connected:", error.message);
+        return;
+    }
+
+    if (!data) {
+        return;
+    }
+
+    const settings = Array.isArray(data) ? data[0] : data;
+
+    if ($("airtelRecipientName")) {
+        $("airtelRecipientName").value =
+            settings.airtel_recipient_name || "";
+    }
+
+    if ($("airtelRecipientNumber")) {
+        $("airtelRecipientNumber").value =
+            settings.airtel_recipient_number || "";
+    }
+
+    if ($("binanceReceivingId")) {
+        $("binanceReceivingId").value =
+            settings.binance_receiving_id || "";
+    }
+}
+
+
+/* =====================================
+   SAVE PAYMENT SETTINGS
+===================================== */
+
+async function savePaymentSettings(event) {
+    event.preventDefault();
+
+    const airtelName = $("airtelRecipientName")?.value.trim() || "";
+    const airtelNumber = $("airtelRecipientNumber")?.value.trim() || "";
+    const binanceId = $("binanceReceivingId")?.value.trim() || "";
+
+    if (!airtelName || !airtelNumber || !binanceId) {
+        showToast(
+            "Complete all payment receiving details.",
+            "error"
+        );
+
+        return;
+    }
+
+    const button = $("paymentSettingsForm")?.querySelector(
+        'button[type="submit"]'
+    );
+
+    try {
+        if (button) {
+            button.disabled = true;
+            button.textContent = "Saving...";
+        }
+
+        const { error } = await supabaseClient.rpc(
+            "admin_update_payment_settings",
+            {
+                p_airtel_recipient_name: airtelName,
+                p_airtel_recipient_number: airtelNumber,
+                p_binance_receiving_id: binanceId
+            }
+        );
+
+        if (error) {
+            throw error;
+        }
+
+        showToast("Payment settings saved.", "success");
+
+    } catch (error) {
+        console.error("Payment settings error:", error);
+
+        showToast(
+            error.message || "Unable to save payment settings.",
+            "error"
+        );
+
+    } finally {
+        if (button) {
+            button.disabled = false;
+            button.innerHTML = `
+                <i class="fas fa-save"></i>
+                Save Payment Settings
+            `;
+        }
+    }
+}
+
+
+/* =====================================
+   SETTINGS AND AUDIT INITIALIZATION
+===================================== */
+
+function initializeSettingsAndAudit() {
+    $("refreshAuditLogs")?.addEventListener(
+        "click",
+        loadAuditLogs
+    );
+
+    $("paymentSettingsForm")?.addEventListener(
+        "submit",
+        savePaymentSettings
+    );
+}
+
+
+/* =====================================
+   SECTION NAVIGATION
+===================================== */
+
+const previousSwitchSectionFinal = switchSection;
+
+switchSection = function(sectionName) {
+    previousSwitchSectionFinal(sectionName);
+
+    if (sectionName === "notifications") {
+        loadNotificationHistory();
+    }
+
+    if (sectionName === "security") {
+        loadAuditLogs();
+    }
+
+    if (sectionName === "settings") {
+        loadPaymentSettings();
+    }
+};
+
+
+/* =====================================
+   INITIALIZE REMAINING FEATURES
+===================================== */
+
+initializeNotifications();
+initializeSettingsAndAudit();
+
+
+/* =====================================
+   FINAL ADMIN INITIALIZATION CHECK
+===================================== */
+
+console.log("LifeTrack Admin JavaScript loaded.");
+
+
 
 
 })();
