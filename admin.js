@@ -1255,6 +1255,321 @@ switchSection = function(sectionName) {
 
 initializePaymentActions();
 
+/* =========================================
+   PART 4: CUSTOMER MANAGEMENT
+========================================= */
+
+/* =====================================
+   CUSTOMER MANAGEMENT STATE
+===================================== */
+
+let customerFilters = {
+    search: ""
+};
+
+let selectedCustomer = null;
+
+
+/* =====================================
+   LOAD CUSTOMERS
+===================================== */
+
+async function loadCustomers() {
+    const tableBody = $("customersTableBody");
+
+    if (tableBody) {
+        tableBody.innerHTML = `
+            <tr>
+                <td colspan="5">Loading customers...</td>
+            </tr>
+        `;
+    }
+
+    const { data, error } = await supabaseClient
+        .from("profiles")
+        .select("id, username, email, whatsapp, created_at")
+        .order("created_at", { ascending: false });
+
+    if (error) {
+        console.error("Customer loading error:", error);
+
+        if (tableBody) {
+            tableBody.innerHTML = `
+                <tr>
+                    <td colspan="5">Unable to load customers.</td>
+                </tr>
+            `;
+        }
+
+        showToast("Could not load customers.", "error");
+        return;
+    }
+
+    dashboardState.profiles = data || [];
+
+    renderCustomersTable();
+
+    setText("totalCustomers", dashboardState.profiles.length);
+}
+
+
+/* =====================================
+   FILTER CUSTOMERS
+===================================== */
+
+function getFilteredCustomers() {
+    const search = customerFilters.search.toLowerCase();
+
+    return dashboardState.profiles.filter(customer => {
+        if (!search) {
+            return true;
+        }
+
+        return (
+            String(customer.username || "")
+                .toLowerCase()
+                .includes(search) ||
+
+            String(customer.email || "")
+                .toLowerCase()
+                .includes(search) ||
+
+            String(customer.whatsapp || "")
+                .toLowerCase()
+                .includes(search)
+        );
+    });
+}
+
+
+/* =====================================
+   RENDER CUSTOMERS
+===================================== */
+
+function renderCustomersTable() {
+    const tableBody = $("customersTableBody");
+
+    if (!tableBody) {
+        return;
+    }
+
+    const customers = getFilteredCustomers();
+
+    if (customers.length === 0) {
+        tableBody.innerHTML = `
+            <tr>
+                <td colspan="5">No matching customers found.</td>
+            </tr>
+        `;
+
+        return;
+    }
+
+    tableBody.innerHTML = customers.map(customer => {
+        const id = escapeHTML(customer.id);
+
+        return `
+            <tr>
+                <td>
+                    <strong>
+                        ${escapeHTML(customer.username || "Unnamed")}
+                    </strong>
+                </td>
+
+                <td>${escapeHTML(customer.email || "—")}</td>
+
+                <td>${escapeHTML(customer.whatsapp || "—")}</td>
+
+                <td>${formatDate(customer.created_at)}</td>
+
+                <td>
+                    <button
+                        type="button"
+                        class="admin-button secondary small"
+                        data-customer-id="${id}"
+                    >
+                        View Details
+                    </button>
+                </td>
+            </tr>
+        `;
+    }).join("");
+}
+
+
+/* =====================================
+   CUSTOMER SEARCH
+===================================== */
+
+function initializeCustomerSearch() {
+    $("customerSearch")?.addEventListener("input", event => {
+        customerFilters.search = event.target.value.trim();
+
+        renderCustomersTable();
+    });
+
+    $("refreshCustomers")?.addEventListener(
+        "click",
+        loadCustomers
+    );
+
+    $("customersTableBody")?.addEventListener("click", event => {
+        const button = event.target.closest("[data-customer-id]");
+
+        if (!button) {
+            return;
+        }
+
+        openCustomerDetails(button.dataset.customerId);
+    });
+}
+
+
+/* =====================================
+   LOAD CUSTOMER DETAILS
+===================================== */
+
+async function openCustomerDetails(customerId) {
+    selectedCustomer = dashboardState.profiles.find(
+        customer => customer.id === customerId
+    );
+
+    if (!selectedCustomer) {
+        showToast("Customer record not found.", "error");
+        return;
+    }
+
+    const modal = $("customerModal");
+    const content = $("customerDetailsContent");
+
+    if (!modal || !content) {
+        return;
+    }
+
+    modal.hidden = false;
+
+    content.innerHTML = `
+        <p>Loading customer information...</p>
+    `;
+
+    const customer = selectedCustomer;
+
+    /*
+       Payment records are selected by customer ID.
+       RLS must grant the verified administrator
+       access through a secure backend policy.
+    */
+
+    const { data: payments, error: paymentError } =
+        await supabaseClient
+            .from("payment_submissions")
+            .select("requested_plan, amount_paid, currency, status, created_at")
+            .eq("user_id", customer.id)
+            .order("created_at", { ascending: false });
+
+    if (paymentError) {
+        console.error("Customer payment history error:", paymentError);
+    }
+
+    const paymentHistory = payments || [];
+
+    const paymentMarkup = paymentHistory.length
+        ? paymentHistory.map(payment => `
+            <tr>
+                <td>${escapeHTML(payment.requested_plan || "—")}</td>
+                <td>
+                    ${escapeHTML(payment.currency || "KES")}
+                    ${escapeHTML(payment.amount_paid ?? "—")}
+                </td>
+                <td>${escapeHTML(payment.status || "—")}</td>
+                <td>${formatDate(payment.created_at)}</td>
+            </tr>
+        `).join("")
+        : `
+            <tr>
+                <td colspan="4">No payment history available.</td>
+            </tr>
+        `;
+
+    content.innerHTML = `
+        <div class="customer-detail-profile">
+
+            <h3>${escapeHTML(customer.username || "Unnamed Customer")}</h3>
+
+            <div class="security-detail">
+                <span>Customer ID</span>
+                <strong>${escapeHTML(customer.id)}</strong>
+            </div>
+
+            <div class="security-detail">
+                <span>Email</span>
+                <strong>${escapeHTML(customer.email || "—")}</strong>
+            </div>
+
+            <div class="security-detail">
+                <span>WhatsApp</span>
+                <strong>${escapeHTML(customer.whatsapp || "—")}</strong>
+            </div>
+
+            <div class="security-detail">
+                <span>Registration Date</span>
+                <strong>${formatDate(customer.created_at)}</strong>
+            </div>
+
+        </div>
+
+        <div class="customer-payment-history">
+
+            <h3>Payment History</h3>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Plan</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        ${paymentMarkup}
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+    `;
+}
+
+
+/* =====================================
+   CUSTOMER NAVIGATION
+===================================== */
+
+const previousSwitchSectionCustomers = switchSection;
+
+switchSection = function(sectionName) {
+    previousSwitchSectionCustomers(sectionName);
+
+    if (sectionName === "customers") {
+        loadCustomers();
+    }
+};
+
+
+/* =====================================
+   INITIALIZE CUSTOMER MANAGEMENT
+===================================== */
+
+function initializeCustomerManagement() {
+    initializeCustomerSearch();
+}
+
+initializeCustomerManagement();
+
+
 
 
 })();
