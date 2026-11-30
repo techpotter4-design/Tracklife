@@ -870,7 +870,7 @@ async function handlePaymentSubmit() {
                 "click",
                 async () => {
                     const { error } =
-                        await supabase.auth.signOut();
+                        await state.supabase.auth.signOut();
 
                     if (error) {
                         showMessage(
