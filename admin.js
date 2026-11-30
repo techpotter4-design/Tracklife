@@ -675,5 +675,586 @@ initializeAdmin = async function() {
     }
 };
 
+/* =========================================
+   PART 3: PAYMENT MANAGEMENT
+========================================= */
+
+/* =====================================
+   PAYMENT MANAGEMENT STATE
+===================================== */
+
+let selectedPayment = null;
+
+let paymentFilters = {
+    search: "",
+    status: ""
+};
+
+
+/* =====================================
+   LOAD PAYMENT RECORDS
+===================================== */
+
+async function loadPayments() {
+    const tableBody = $("paymentsTableBody");
+
+    if (tableBody) {
+        tableBody.innerHTML = `
+            <tr>
+                <td colspan="7">Loading payments...</td>
+            </tr>
+        `;
+    }
+
+    const { data, error } = await supabaseClient
+        .from("payment_submissions")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+    if (error) {
+        console.error("Payment loading error:", error);
+
+        if (tableBody) {
+            tableBody.innerHTML = `
+                <tr>
+                    <td colspan="7">Unable to load payments.</td>
+                </tr>
+            `;
+        }
+
+        showToast("Could not load payment records.", "error");
+        return;
+    }
+
+    dashboardState.payments = data || [];
+
+    renderPaymentsTable();
+    updatePaymentCounters();
+}
+
+
+/* =====================================
+   UPDATE PAYMENT COUNTERS
+===================================== */
+
+function updatePaymentCounters() {
+    const payments = dashboardState.payments;
+
+    const pending = payments.filter(
+        payment => payment.status === "pending"
+    ).length;
+
+    const approved = payments.filter(
+        payment => payment.status === "approved"
+    ).length;
+
+    const rejected = payments.filter(
+        payment => payment.status === "rejected"
+    ).length;
+
+    setText("pendingPaymentCount", pending);
+    setText("pendingPayments", pending);
+    setText("approvedPayments", approved);
+    setText("rejectedPayments", rejected);
+}
+
+
+/* =====================================
+   FILTER PAYMENT RECORDS
+===================================== */
+
+function getFilteredPayments() {
+    return dashboardState.payments.filter(payment => {
+        const searchText = paymentFilters.search.toLowerCase();
+
+        const matchesSearch =
+            !searchText ||
+            String(payment.customer_name || "")
+                .toLowerCase()
+                .includes(searchText) ||
+            String(payment.customer_email || "")
+                .toLowerCase()
+                .includes(searchText) ||
+            String(payment.transaction_reference || "")
+                .toLowerCase()
+                .includes(searchText);
+
+        const matchesStatus =
+            !paymentFilters.status ||
+            payment.status === paymentFilters.status;
+
+        return matchesSearch && matchesStatus;
+    });
+}
+
+
+/* =====================================
+   RENDER PAYMENT TABLE
+===================================== */
+
+function renderPaymentsTable() {
+    const tableBody = $("paymentsTableBody");
+
+    if (!tableBody) {
+        return;
+    }
+
+    const payments = getFilteredPayments();
+
+    if (payments.length === 0) {
+        tableBody.innerHTML = `
+            <tr>
+                <td colspan="7">No matching payment records.</td>
+            </tr>
+        `;
+
+        return;
+    }
+
+    tableBody.innerHTML = payments.map(payment => {
+        const id = escapeHTML(payment.id);
+        const name = escapeHTML(payment.customer_name || "Unknown");
+        const email = escapeHTML(payment.customer_email || "—");
+        const plan = escapeHTML(payment.requested_plan || "—");
+        const method = escapeHTML(payment.payment_method || "—");
+        const status = escapeHTML(payment.status || "unknown");
+
+        return `
+            <tr>
+                <td>
+                    <strong>${name}</strong>
+                    <small>${email}</small>
+                </td>
+
+                <td>${plan}</td>
+
+                <td>${method}</td>
+
+                <td>${formatCurrency(payment.amount_paid)}</td>
+
+                <td>
+                    <span class="status-badge ${status}">
+                        ${status}
+                    </span>
+                </td>
+
+                <td>${formatDate(payment.created_at)}</td>
+
+                <td>
+                    <button
+                        type="button"
+                        class="admin-button secondary small"
+                        data-review-payment="${id}"
+                    >
+                        Review
+                    </button>
+                </td>
+            </tr>
+        `;
+    }).join("");
+}
+
+
+/* =====================================
+   PAYMENT SEARCH AND FILTERS
+===================================== */
+
+function initializePaymentFilters() {
+    $("paymentSearch")?.addEventListener("input", event => {
+        paymentFilters.search = event.target.value.trim();
+        renderPaymentsTable();
+    });
+
+    $("paymentStatusFilter")?.addEventListener("change", event => {
+        paymentFilters.status = event.target.value;
+        renderPaymentsTable();
+    });
+
+    $("refreshPayments")?.addEventListener("click", loadPayments);
+
+    $("paymentsTableBody")?.addEventListener("click", event => {
+        const button = event.target.closest("[data-review-payment]");
+
+        if (!button) {
+            return;
+        }
+
+        openPaymentReview(button.dataset.reviewPayment);
+    });
+}
+
+
+/* =====================================
+   OPEN PAYMENT REVIEW
+===================================== */
+
+async function openPaymentReview(paymentId) {
+    selectedPayment = dashboardState.payments.find(
+        payment => payment.id === paymentId
+    );
+
+    if (!selectedPayment) {
+        showToast("Payment record not found.", "error");
+        return;
+    }
+
+    const modal = $("paymentReviewModal");
+    const content = $("paymentReviewContent");
+
+    if (!modal || !content) {
+        return;
+    }
+
+    content.innerHTML = `
+        <p>Loading payment details...</p>
+    `;
+
+    modal.hidden = false;
+
+    const payment = selectedPayment;
+
+    let receiptMarkup = `
+        <p>Receipt not available.</p>
+    `;
+
+    if (payment.screenshot_path) {
+        const { data, error } = await supabaseClient
+            .storage
+            .from("Payment-receipts")
+            .createSignedUrl(payment.screenshot_path, 60);
+
+        if (!error && data?.signedUrl) {
+            const safeUrl = escapeHTML(data.signedUrl);
+
+            receiptMarkup = `
+                <a
+                    href="${safeUrl}"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="admin-button secondary"
+                >
+                    <i class="fas fa-file-image"></i>
+                    Open Private Receipt
+                </a>
+            `;
+        } else {
+            receiptMarkup = `
+                <p>Unable to access the private receipt.</p>
+            `;
+        }
+    }
+
+    content.innerHTML = `
+        <div class="payment-review-details">
+
+            <div class="security-detail">
+                <span>Customer</span>
+                <strong>${escapeHTML(payment.customer_name || "—")}</strong>
+            </div>
+
+            <div class="security-detail">
+                <span>Email</span>
+                <strong>${escapeHTML(payment.customer_email || "—")}</strong>
+            </div>
+
+            <div class="security-detail">
+                <span>Phone</span>
+                <strong>${escapeHTML(payment.customer_phone || "—")}</strong>
+            </div>
+
+            <div class="security-detail">
+                <span>Country</span>
+                <strong>${escapeHTML(payment.country || "—")}</strong>
+            </div>
+
+            <div class="security-detail">
+                <span>Plan</span>
+                <strong>${escapeHTML(payment.requested_plan || "—")}</strong>
+            </div>
+
+            <div class="security-detail">
+                <span>Payment Method</span>
+                <strong>${escapeHTML(payment.payment_method || "—")}</strong>
+            </div>
+
+            <div class="security-detail">
+                <span>Transaction Reference</span>
+                <strong>${escapeHTML(payment.transaction_reference || "—")}</strong>
+            </div>
+
+            <div class="security-detail">
+                <span>Amount Paid</span>
+                <strong>${escapeHTML(payment.currency || "KES")} ${escapeHTML(payment.amount_paid ?? "—")}</strong>
+            </div>
+
+            <div class="security-detail">
+                <span>Payer Phone</span>
+                <strong>${escapeHTML(payment.payer_phone || "—")}</strong>
+            </div>
+
+            <div class="security-detail">
+                <span>Sender Binance ID</span>
+                <strong>${escapeHTML(payment.sender_binance_id || "—")}</strong>
+            </div>
+
+            <div class="security-detail">
+                <span>Submission Date</span>
+                <strong>${formatDate(payment.created_at)}</strong>
+            </div>
+
+            <div class="security-detail">
+                <span>Customer Note</span>
+                <strong>${escapeHTML(payment.note || "No note provided")}</strong>
+            </div>
+
+            <div class="security-detail">
+                <span>Receipt</span>
+                ${receiptMarkup}
+            </div>
+
+            <div class="security-detail">
+                <span>Current Status</span>
+                <strong>${escapeHTML(payment.status || "unknown")}</strong>
+            </div>
+
+        </div>
+    `;
+
+    const isPending = payment.status === "pending";
+
+    if ($("approvePaymentButton")) {
+        $("approvePaymentButton").disabled = !isPending;
+    }
+
+    if ($("rejectPaymentButton")) {
+        $("rejectPaymentButton").disabled = !isPending;
+    }
+}
+
+
+/* =====================================
+   APPROVE PAYMENT
+===================================== */
+
+async function approveSelectedPayment() {
+    if (!selectedPayment) {
+        return;
+    }
+
+    if (selectedPayment.status !== "pending") {
+        showToast("This payment has already been processed.", "error");
+        return;
+    }
+
+    const confirmed = window.confirm(
+        "Confirm that you have verified this payment. A plan-specific voucher will be generated."
+    );
+
+    if (!confirmed) {
+        return;
+    }
+
+    const button = $("approvePaymentButton");
+
+    if (button) {
+        button.disabled = true;
+        button.textContent = "Processing...";
+    }
+
+    try {
+        /*
+           This RPC must be created in Supabase before
+           payment approval can work.
+
+           It must verify admin authorization internally,
+           lock the payment record, approve it, generate
+           a voucher for the correct plan and write an
+           audit record atomically.
+        */
+
+        const { data, error } = await supabaseClient.rpc(
+            "admin_approve_payment",
+            {
+                p_payment_id: selectedPayment.id
+            }
+        );
+
+        if (error) {
+            throw error;
+        }
+
+        $("paymentReviewModal").hidden = true;
+
+        selectedPayment = null;
+
+        showToast(
+            "Payment approved. Voucher generated.",
+            "success"
+        );
+
+        await loadPayments();
+        await loadDashboardOverview();
+
+        if (data?.code) {
+            window.alert(
+                `Generated voucher: ${data.code}`
+            );
+        }
+
+    } catch (error) {
+        console.error("Payment approval error:", error);
+
+        showToast(
+            error.message || "Payment approval failed.",
+            "error"
+        );
+
+    } finally {
+        if (button) {
+            button.disabled = false;
+            button.innerHTML = `
+                <i class="fas fa-check"></i>
+                Approve & Generate Voucher
+            `;
+        }
+    }
+}
+
+
+/* =====================================
+   REJECT PAYMENT
+===================================== */
+
+async function rejectSelectedPayment() {
+    if (!selectedPayment) {
+        return;
+    }
+
+    if (selectedPayment.status !== "pending") {
+        showToast("This payment has already been processed.", "error");
+        return;
+    }
+
+    const reason = window.prompt(
+        "Enter the reason for rejecting this payment:"
+    );
+
+    if (reason === null) {
+        return;
+    }
+
+    if (!reason.trim()) {
+        showToast("A rejection reason is required.", "error");
+        return;
+    }
+
+    const button = $("rejectPaymentButton");
+
+    if (button) {
+        button.disabled = true;
+        button.textContent = "Processing...";
+    }
+
+    try {
+        /*
+           This secure RPC must be created in Supabase.
+           It must verify admin authorization internally
+           and record the rejection reason and audit log.
+        */
+
+        const { error } = await supabaseClient.rpc(
+            "admin_reject_payment",
+            {
+                p_payment_id: selectedPayment.id,
+                p_reason: reason.trim()
+            }
+        );
+
+        if (error) {
+            throw error;
+        }
+
+        $("paymentReviewModal").hidden = true;
+
+        selectedPayment = null;
+
+        showToast("Payment rejected.", "success");
+
+        await loadPayments();
+        await loadDashboardOverview();
+
+    } catch (error) {
+        console.error("Payment rejection error:", error);
+
+        showToast(
+            error.message || "Payment rejection failed.",
+            "error"
+        );
+
+    } finally {
+        if (button) {
+            button.disabled = false;
+            button.innerHTML = `
+                <i class="fas fa-times"></i>
+                Reject Payment
+            `;
+        }
+    }
+}
+
+
+/* =====================================
+   PAYMENT REVIEW ACTIONS
+===================================== */
+
+function initializePaymentActions() {
+    initializePaymentFilters();
+
+    $("approvePaymentButton")?.addEventListener(
+        "click",
+        approveSelectedPayment
+    );
+
+    $("rejectPaymentButton")?.addEventListener(
+        "click",
+        rejectSelectedPayment
+    );
+
+    document.querySelectorAll("[data-close-modal]").forEach(button => {
+        button.addEventListener("click", () => {
+            const modalId = button.dataset.closeModal;
+
+            if ($(modalId)) {
+                $(modalId).hidden = true;
+            }
+
+            selectedPayment = null;
+        });
+    });
+}
+
+
+/* =====================================
+   LOAD PAYMENT SECTION ON NAVIGATION
+===================================== */
+
+const previousSwitchSection = switchSection;
+
+switchSection = function(sectionName) {
+    previousSwitchSection(sectionName);
+
+    if (sectionName === "payments") {
+        loadPayments();
+    }
+};
+
+
+/* =====================================
+   INITIALIZE PAYMENT MANAGEMENT
+===================================== */
+
+initializePaymentActions();
+
+
 
 })();
