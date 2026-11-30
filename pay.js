@@ -917,3 +917,7 @@ async function handlePaymentSubmit() {
     );
 
 })();
+document.getElementById("submitPayment").addEventListener(
+    "click",
+    handlePaymentSubmit
+);
