@@ -1,0 +1,726 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="theme-color" content="#102A56">
+    <meta name="robots" content="noindex, nofollow">
+
+    <title>LifeTrack | Admin Control Centre</title>
+
+    <link rel="icon" href="lifetrack-icon.png">
+
+    <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+
+    <link rel="stylesheet" href="admin.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+</head>
+
+<body>
+
+    <!-- SECURITY LOADER -->
+
+    <div class="admin-loader" id="adminLoader">
+
+        <div class="loader-spinner"></div>
+
+        <h3>LifeTrack Administration</h3>
+
+        <p>Verifying administrator access...</p>
+
+    </div>
+
+
+    <!-- ADMIN APPLICATION -->
+
+    <div class="admin-layout" id="adminApplication" hidden>
+
+
+        <!-- SIDEBAR -->
+
+        <aside class="admin-sidebar" id="adminSidebar">
+
+            <div class="admin-brand">
+
+                <img src="lifetrack-icon.png" alt="LifeTrack">
+
+                <div class="brand-text">
+
+                    <h2>LifeTrack</h2>
+
+                    <span>CONTROL CENTRE</span>
+
+                </div>
+
+                <button class="sidebar-close"
+                    id="sidebarClose"
+                    aria-label="Close navigation">
+
+                    <i class="fa-solid fa-xmark"></i>
+
+                </button>
+
+            </div>
+
+
+            <!-- ADMIN IDENTITY -->
+
+            <div class="admin-identity">
+
+                <div class="identity-avatar">
+
+                    <i class="fa-solid fa-user-shield"></i>
+
+                </div>
+
+                <div class="identity-details">
+
+                    <strong>Administrator</strong>
+
+                    <small id="adminEmail">
+                        Verifying account...
+                    </small>
+
+                </div>
+
+                <span class="identity-status"></span>
+
+            </div>
+
+
+            <!-- NAVIGATION -->
+
+            <nav class="admin-navigation">
+
+
+                <div class="navigation-group">
+
+                    <span class="navigation-label">
+                        WORKSPACE
+                    </span>
+
+                    <button class="nav-link active"
+                        data-section="overview">
+
+                        <i class="fa-solid fa-chart-pie"></i>
+
+                        <span>Overview</span>
+
+                    </button>
+
+                    <button class="nav-link"
+                        data-section="analytics">
+
+                        <i class="fa-solid fa-chart-line"></i>
+
+                        <span>Analytics</span>
+
+                    </button>
+
+                </div>
+
+
+                <div class="navigation-group">
+
+                    <span class="navigation-label">
+                        BUSINESS MANAGEMENT
+                    </span>
+
+                    <button class="nav-link"
+                        data-section="payments">
+
+                        <i class="fa-solid fa-credit-card"></i>
+
+                        <span>Payments</span>
+
+                        <span class="nav-counter"
+                            id="pendingPaymentCount">0</span>
+
+                    </button>
+
+                    <button class="nav-link"
+                        data-section="customers">
+
+                        <i class="fa-solid fa-users"></i>
+
+                        <span>Customers</span>
+
+                    </button>
+
+                    <button class="nav-link"
+                        data-section="subscriptions">
+
+                        <i class="fa-solid fa-crown"></i>
+
+                        <span>Subscriptions</span>
+
+                    </button>
+
+                    <button class="nav-link"
+                        data-section="vouchers">
+
+                        <i class="fa-solid fa-ticket"></i>
+
+                        <span>Vouchers</span>
+
+                    </button>
+
+                </div>
+
+
+                <div class="navigation-group">
+
+                    <span class="navigation-label">
+                        COMMUNICATION
+                    </span>
+
+                    <button class="nav-link"
+                        data-section="notifications">
+
+                        <i class="fa-solid fa-bell"></i>
+
+                        <span>Notifications</span>
+
+                        <span class="nav-counter"
+                            id="notificationCount">0</span>
+
+                    </button>
+
+                </div>
+
+
+                <div class="navigation-group">
+
+                    <span class="navigation-label">
+                        SYSTEM CONTROL
+                    </span>
+
+                    <button class="nav-link"
+                        data-section="security">
+
+                        <i class="fa-solid fa-shield-halved"></i>
+
+                        <span>Security & Audit</span>
+
+                    </button>
+
+                    <button class="nav-link"
+                        data-section="settings">
+
+                        <i class="fa-solid fa-gear"></i>
+
+                        <span>Settings</span>
+
+                    </button>
+
+                </div>
+
+            </nav>
+
+
+            <!-- SIDEBAR FOOTER -->
+
+            <div class="sidebar-bottom">
+
+                <button class="nav-link"
+                    id="adminThemeToggle">
+
+                    <i class="fa-solid fa-moon"></i>
+
+                    <span>Dark appearance</span>
+
+                </button>
+
+                <button class="nav-link logout-link"
+                    id="adminLogout">
+
+                    <i class="fa-solid fa-right-from-bracket"></i>
+
+                    <span>Sign out</span>
+
+                </button>
+
+                <div class="sidebar-copyright">
+
+                    <strong>Potter Tech Creation</strong>
+
+                    <small>LifeTrack © 2026</small>
+
+                </div>
+
+            </div>
+
+        </aside>
+
+
+        <!-- SIDEBAR OVERLAY -->
+
+        <div class="sidebar-overlay"
+            id="sidebarOverlay"></div>
+
+
+        <!-- MAIN AREA -->
+
+        <main class="admin-main">
+
+
+            <!-- TOP HEADER -->
+
+            <header class="admin-topbar">
+
+                <div class="topbar-left">
+
+                    <button class="icon-button"
+                        id="sidebarToggle"
+                        aria-label="Open navigation">
+
+                        <i class="fa-solid fa-bars"></i>
+
+                    </button>
+
+                    <div class="page-heading">
+
+                        <h1 id="pageTitle">Overview</h1>
+
+                        <p id="pageDescription">
+                            Monitor your LifeTrack business.
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <div class="topbar-right">
+
+                    <div class="admin-security-status">
+
+                        <span class="security-dot"></span>
+
+                        <span>Secure session</span>
+
+                    </div>
+
+                    <button class="icon-button"
+                        id="refreshDashboard"
+                        aria-label="Refresh dashboard">
+
+                        <i class="fa-solid fa-rotate"></i>
+
+                    </button>
+
+                    <button class="icon-button notification-shortcut"
+                        data-section="notifications"
+                        aria-label="Open notifications">
+
+                        <i class="fa-solid fa-bell"></i>
+
+                    </button>
+
+                </div>
+
+            </header>
+
+
+            <!-- PAGE CONTENT -->
+
+            <div class="admin-content">
+
+                <!-- PART 2 STARTS HERE -->
+
+
+                <!-- OVERVIEW SECTION -->
+
+                <section class="admin-section active"
+                    id="section-overview">
+
+                    <div class="section-intro">
+
+                        <div>
+                            <h2>Business Overview</h2>
+                            <p>Your LifeTrack platform at a glance.</p>
+                        </div>
+
+                        <span class="live-indicator">
+                            <span></span> Admin dashboard
+                        </span>
+
+                    </div>
+
+
+                    <!-- STATISTICS -->
+
+                    <div class="stats-grid">
+
+                        <article class="stat-card">
+
+                            <div class="stat-top">
+                                <span>Total Customers</span>
+                                <i class="fa-solid fa-users"></i>
+                            </div>
+
+                            <h3 id="totalCustomers">0</h3>
+                            <small>Registered accounts</small>
+
+                        </article>
+
+
+                        <article class="stat-card">
+
+                            <div class="stat-top">
+                                <span>Pending Payments</span>
+                                <i class="fa-solid fa-clock"></i>
+                            </div>
+
+                            <h3 id="totalPending">0</h3>
+                            <small>Awaiting verification</small>
+
+                        </article>
+
+
+                        <article class="stat-card">
+
+                            <div class="stat-top">
+                                <span>Approved Revenue</span>
+                                <i class="fa-solid fa-wallet"></i>
+                            </div>
+
+                            <h3 id="totalRevenue">KSh 0</h3>
+                            <small>Verified payments</small>
+
+                        </article>
+
+
+                        <article class="stat-card">
+
+                            <div class="stat-top">
+                                <span>Active Subscriptions</span>
+                                <i class="fa-solid fa-crown"></i>
+                            </div>
+
+                            <h3 id="activeSubscriptions">0</h3>
+                            <small>Currently active</small>
+
+                        </article>
+
+
+                        <article class="stat-card">
+
+                            <div class="stat-top">
+                                <span>Redeemed Vouchers</span>
+                                <i class="fa-solid fa-ticket"></i>
+                            </div>
+
+                            <h3 id="redeemedVouchers">0</h3>
+                            <small>Successfully redeemed</small>
+
+                        </article>
+
+
+                        <article class="stat-card">
+
+                            <div class="stat-top">
+                                <span>Rejected Payments</span>
+                                <i class="fa-solid fa-ban"></i>
+                            </div>
+
+                            <h3 id="rejectedPayments">0</h3>
+                            <small>Rejected submissions</small>
+
+                        </article>
+
+                    </div>
+
+
+                    <!-- OVERVIEW CHARTS -->
+
+                    <div class="dashboard-grid">
+
+                        <article class="admin-card revenue-card">
+
+                            <div class="card-heading">
+
+                                <div>
+                                    <h3>Revenue Overview</h3>
+                                    <p>Approved payment performance</p>
+                                </div>
+
+                                <select id="revenuePeriod">
+                                    <option value="7">7 days</option>
+                                    <option value="30" selected>30 days</option>
+                                    <option value="90">90 days</option>
+                                </select>
+
+                            </div>
+
+                            <div class="chart-container">
+                                <canvas id="revenueChart"></canvas>
+                            </div>
+
+                        </article>
+
+
+                        <article class="admin-card subscription-card">
+
+                            <div class="card-heading">
+
+                                <div>
+                                    <h3>Plan Distribution</h3>
+                                    <p>Customer subscription plans</p>
+                                </div>
+
+                            </div>
+
+                            <div class="chart-container doughnut-container">
+                                <canvas id="subscriptionChart"></canvas>
+                            </div>
+
+                            <div class="plan-legend">
+
+                                <span>
+                                    <i class="legend-dot standard-dot"></i>
+                                    Standard
+                                </span>
+
+                                <span>
+                                    <i class="legend-dot advanced-dot"></i>
+                                    Advanced
+                                </span>
+
+                                <span>
+                                    <i class="legend-dot pro-dot"></i>
+                                    Pro
+                                </span>
+
+                            </div>
+
+                        </article>
+
+                    </div>
+
+
+                    <!-- RECENT PAYMENTS -->
+
+                    <article class="admin-card table-card">
+
+                        <div class="card-heading">
+
+                            <div>
+                                <h3>Recent Payment Submissions</h3>
+                                <p>Latest customer payment activity</p>
+                            </div>
+
+                            <button class="text-button"
+                                data-section="payments">
+                                View all payments
+                                <i class="fa-solid fa-arrow-right"></i>
+                            </button>
+
+                        </div>
+
+                        <div class="table-responsive">
+
+                            <table class="admin-table">
+
+                                <thead>
+                                    <tr>
+                                        <th>Reference</th>
+                                        <th>Customer</th>
+                                        <th>Plan</th>
+                                        <th>Method</th>
+                                        <th>Amount</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody id="recentPaymentsBody">
+
+                                    <tr>
+                                        <td colspan="6">
+                                            No payment records loaded.
+                                        </td>
+                                    </tr>
+
+                                </tbody>
+
+                            </table>
+
+                        </div>
+
+                    </article>
+
+
+                    <!-- ADMIN ACTIVITY -->
+
+                    <article class="admin-card activity-card">
+
+                        <div class="card-heading">
+
+                            <div>
+                                <h3>Recent Admin Activity</h3>
+                                <p>Important administrative actions</p>
+                            </div>
+
+                        </div>
+
+                        <div id="recentAdminActivity"
+                            class="activity-list">
+
+                            <p class="empty-state">
+                                Activity records will appear here.
+                            </p>
+
+                        </div>
+
+                    </article>
+
+                </section>
+
+
+                <!-- ANALYTICS SECTION -->
+
+                <section class="admin-section"
+                    id="section-analytics">
+
+                    <div class="section-intro">
+
+                        <div>
+                            <h2>Platform Analytics</h2>
+                            <p>Understand customer growth and business performance.</p>
+                        </div>
+
+                    </div>
+
+
+                    <div class="analytics-filter">
+
+                        <label for="analyticsPeriod">
+                            Reporting period
+                        </label>
+
+                        <select id="analyticsPeriod">
+                            <option value="7">Last 7 days</option>
+                            <option value="30" selected>Last 30 days</option>
+                            <option value="90">Last 90 days</option>
+                            <option value="365">Last 12 months</option>
+                        </select>
+
+                    </div>
+
+
+                    <div class="dashboard-grid">
+
+                        <article class="admin-card">
+
+                            <div class="card-heading">
+                                <div>
+                                    <h3>Customer Growth</h3>
+                                    <p>New registrations over time</p>
+                                </div>
+                            </div>
+
+                            <div class="chart-container">
+                                <canvas id="customerGrowthChart"></canvas>
+                            </div>
+
+                        </article>
+
+
+                        <article class="admin-card">
+
+                            <div class="card-heading">
+                                <div>
+                                    <h3>Payment Methods</h3>
+                                    <p>Payment submission distribution</p>
+                                </div>
+                            </div>
+
+                            <div class="chart-container">
+                                <canvas id="paymentMethodsChart"></canvas>
+                            </div>
+
+                        </article>
+
+
+                        <article class="admin-card">
+
+                            <div class="card-heading">
+                                <div>
+                                    <h3>Subscription Performance</h3>
+                                    <p>Active subscriptions by plan</p>
+                                </div>
+                            </div>
+
+                            <div class="chart-container">
+                                <canvas id="planPerformanceChart"></canvas>
+                            </div>
+
+                        </article>
+
+
+                        <article class="admin-card">
+
+                            <div class="card-heading">
+                                <div>
+                                    <h3>Payment Outcomes</h3>
+                                    <p>Payment verification results</p>
+                                </div>
+                            </div>
+
+                            <div class="chart-container">
+                                <canvas id="paymentOutcomesChart"></canvas>
+                            </div>
+
+                        </article>
+
+                    </div>
+
+
+                    <article class="admin-card analytics-summary">
+
+                        <div class="card-heading">
+                            <div>
+                                <h3>Business Performance Summary</h3>
+                                <p>Key platform measurements</p>
+                            </div>
+                        </div>
+
+                        <div class="summary-grid">
+
+                            <div>
+                                <span>Approval Rate</span>
+                                <strong id="approvalRate">0%</strong>
+                            </div>
+
+                            <div>
+                                <span>Conversion Rate</span>
+                                <strong id="conversionRate">0%</strong>
+                            </div>
+
+                            <div>
+                                <span>Average Payment</span>
+                                <strong id="averagePayment">KSh 0</strong>
+                            </div>
+
+                            <div>
+                                <span>Total Submissions</span>
+                                <strong id="totalSubmissions">0</strong>
+                            </div>
+
+                        </div>
+
+                    </article>
+
+                </section>
+
+
+                <!-- PART 3 STARTS HERE -->
