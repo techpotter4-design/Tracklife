@@ -15,7 +15,7 @@
         "sb_publishable_Jg6x6zBVQZIaONZoMyMKAA_hPoxTZbG";
 
     const PAYMENT_TABLE = "payment_submissions";
-    const RECEIPT_BUCKET = "payment-receipts";
+    const RECEIPT_BUCKET = "Payment-receipts";
 
     // OFFICIAL BASE PRICES IN KENYAN SHILLINGS
     const PLANS = {
