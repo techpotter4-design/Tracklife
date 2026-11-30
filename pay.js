@@ -849,4 +849,97 @@ async function handlePaymentSubmit() {
     }
 }
 
+    // =============================================
+    // INITIALIZE PAGE
+    // =============================================
+
+    async function initializePage() {
+        showLoader();
+        initializeTheme();
+
+        $("themeToggle").addEventListener(
+            "click",
+            toggleTheme
+        );
+
+        // LOGOUT BUTTON
+        const logoutButton = $("logoutButton");
+
+        if (logoutButton) {
+            logoutButton.addEventListener(
+                "click",
+                async () => {
+                    const { error } =
+                        await supabase.auth.signOut();
+
+                    if (error) {
+                        showMessage(
+                            "Unable to sign out. Please try again.",
+                            "error"
+                        );
+                        return;
+                    }
+
+                    window.location.replace("auth.html");
+                }
+            );
+        }
+
+        try {
+            const authenticated =
+                await initializeSupabase();
+
+            if (!authenticated) return;
+
+            await loadCountries();
+
+            initializePlans();
+            initializePaymentMethods();
+            initializeReceiptUpload();
+            initializeCopyButtons();
+
+            $("customerCountry").addEventListener(
+                "change",
+                updateCountryCurrency
+            );
+
+            $("customerCurrency").addEventListener(
+                "change",
+                updateQuotation
+            );
+
+            await loadExchangeRates().catch(error => {
+                console.error("Exchange rates:", error);
+
+                $("quotationNote").textContent =
+                    "Live exchange rates are temporarily unavailable. Please try again later.";
+            });
+
+            $("submitPayment").addEventListener(
+                "click",
+                handlePaymentSubmit
+            );
+
+            hideLoader();
+
+        } catch (error) {
+            console.error(error);
+
+            hideLoader();
+
+            showMessage(
+                error.message ||
+                "LifeTrack could not initialize the payment page.",
+                "error"
+            );
+        }
+    }
+
+    document.addEventListener(
+        "DOMContentLoaded",
+        initializePage
+    );
+
+})();
+
     
