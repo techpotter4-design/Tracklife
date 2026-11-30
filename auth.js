@@ -76,7 +76,7 @@ const supabaseClient = window.supabase.createClient(
             storage: authStorage,
             persistSession: true,
             autoRefreshToken: true,
-            detectSessionInUrl: true
+            detectSessionInUrl: true,
             flowType: "pkce"
         }
     }
