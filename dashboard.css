@@ -1242,4 +1242,16 @@ img {
     }
 
     .overview-card > strong {
-        font
+        font-size: 21px;
+    }
+
+    .card-heading {
+        font-size: 9px;
+    }
+
+    .module-card {
+        gap: 10px;
+        padding: 14px;
+    }
+
+}
