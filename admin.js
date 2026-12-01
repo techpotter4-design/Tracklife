@@ -1428,3 +1428,375 @@ function renderCustomers() {
    END OF PART 2
    Paste Part 3 directly below this section.
 ========================================================= */
+
+/* =========================================================
+   PART 3: NOTIFICATIONS, ACTIVITY HISTORY AND STARTUP
+========================================================= */
+
+/* =========================================================
+   24. NOTIFICATION HISTORY
+========================================================= */
+
+function renderNotifications() {
+    const container = $("notificationHistory");
+
+    if (!container) return;
+
+    if (!state.notifications.length) {
+        container.innerHTML = `
+            <div class="empty-state">
+                No notifications have been sent yet.
+            </div>
+        `;
+        return;
+    }
+
+    container.innerHTML = state.notifications.map(notification => {
+        const recipients = state.notificationRecipients.filter(
+            item => item.notification_id === notification.id
+        );
+
+        const priority = notification.is_urgent
+            ? "Urgent"
+            : (notification.category || "Normal");
+
+        return `
+            <article class="notification-history-item">
+                <div class="panel-heading">
+                    <strong>${escapeHTML(notification.title)}</strong>
+                    ${statusBadge(notification.status || "sent")}
+                </div>
+
+                <p>${escapeHTML(notification.message)}</p>
+
+                <small>
+                    Audience: ${escapeHTML(notification.audience || "—")}
+                </small>
+
+                <small>
+                    Priority: ${escapeHTML(priority)}
+                </small>
+
+                <small>
+                    Recipients: ${recipients.length}
+                </small>
+
+                <small>
+                    Sent: ${formatDate(
+                        notification.sent_at || notification.created_at
+                    )}
+                </small>
+            </article>
+        `;
+    }).join("");
+}
+
+/* =========================================================
+   25. INDIVIDUAL CUSTOMER NOTIFICATION
+========================================================= */
+
+function openIndividualNotification(email) {
+    const audience = $("notificationAudience");
+    const recipient = $("notificationRecipient");
+    const field = $("individualRecipientField");
+
+    if (!audience || !recipient || !field) return;
+
+    audience.value = "individual";
+    recipient.value = email || "";
+
+    field.hidden = false;
+
+    $("notificationTitle").focus();
+
+    showView("notifications");
+}
+
+/* =========================================================
+   26. SEND NOTIFICATION
+========================================================= */
+
+async function sendNotification(event) {
+    event.preventDefault();
+
+    if (state.busy) return;
+
+    const title = $("notificationTitle").value.trim();
+    const message = $("notificationMessage").value.trim();
+    const audience = $("notificationAudience").value;
+    const priority = $("notificationPriority").value;
+    const button = $("sendNotificationButton");
+
+    if (!title || !message) {
+        showNotificationFeedback(
+            "Enter a notification title and message.",
+            "error"
+        );
+        return;
+    }
+
+    let customerId = null;
+
+    if (audience === "individual") {
+        const email = $("notificationRecipient").value
+            .trim()
+            .toLowerCase();
+
+        if (!email) {
+            showNotificationFeedback(
+                "Enter the customer's registered email.",
+                "error"
+            );
+            return;
+        }
+
+        const customer = state.profiles.find(profile =>
+            String(profile.email || "").toLowerCase() === email
+        );
+
+        if (!customer) {
+            showNotificationFeedback(
+                "No customer profile was found for that email.",
+                "error"
+            );
+            return;
+        }
+
+        customerId = customer.id;
+    }
+
+    state.busy = true;
+    button.disabled = true;
+    button.textContent = "Sending...";
+
+    try {
+        const { data, error } = await state.supabase.rpc(
+            "admin_send_notification",
+            {
+                p_title: title,
+                p_category: priority,
+                p_message: message,
+                p_audience: audience,
+                p_customer_id: customerId,
+                p_is_urgent: priority === "urgent"
+            }
+        );
+
+        if (error) throw error;
+
+        if (!data?.success) {
+            throw new Error(
+                "The notification could not be sent."
+            );
+        }
+
+        $("notificationForm").reset();
+        $("individualRecipientField").hidden = true;
+
+        showNotificationFeedback(
+            "Notification sent successfully to " +
+            Number(data.recipient_count || 0) +
+            " customer(s).",
+            "success"
+        );
+
+        await loadAllData();
+
+    } catch (error) {
+        console.error("Notification error:", error);
+
+        showNotificationFeedback(
+            error.message || "Unable to send notification.",
+            "error"
+        );
+
+    } finally {
+        state.busy = false;
+        button.disabled = false;
+        button.innerHTML =
+            '<i class="fa-solid fa-paper-plane"></i> Send Notification';
+    }
+}
+
+/* =========================================================
+   27. ACTIVITY HISTORY
+========================================================= */
+
+function renderHistory() {
+    const table = $("historyTable");
+
+    if (!table) return;
+
+    if (!state.auditLogs.length) {
+        showTableMessage(
+            "historyTable",
+            4,
+            "No administrative activity has been recorded."
+        );
+        return;
+    }
+
+    table.innerHTML = state.auditLogs.map(log => `
+        <tr>
+            <td>${escapeHTML(log.action || "—")}</td>
+
+            <td>
+                ${escapeHTML(log.admin_email || "Administrator")}
+            </td>
+
+            <td>
+                ${escapeHTML(
+                    typeof log.details === "string"
+                        ? log.details
+                        : JSON.stringify(log.details || {})
+                )}
+            </td>
+
+            <td>${formatDate(log.created_at)}</td>
+        </tr>
+    `).join("");
+}
+
+/* =========================================================
+   28. FILTER AND ACTION LISTENERS
+========================================================= */
+
+function initializeDashboardControls() {
+    const paymentSearch = $("paymentSearch");
+    const paymentStatus = $("paymentStatusFilter");
+    const voucherSearch = $("voucherSearch");
+    const voucherPlan = $("voucherPlanFilter");
+    const voucherStatus = $("voucherStatusFilter");
+    const customerSearch = $("customerSearch");
+    const customerPlan = $("customerPlanFilter");
+
+    paymentSearch.addEventListener("input", renderPayments);
+    paymentStatus.addEventListener("change", renderPayments);
+
+    voucherSearch.addEventListener("input", renderVouchers);
+    voucherPlan.addEventListener("change", renderVouchers);
+    voucherStatus.addEventListener("change", renderVouchers);
+
+    customerSearch.addEventListener("input", renderCustomers);
+    customerPlan.addEventListener("change", renderCustomers);
+
+    $("loadPaymentsButton").addEventListener(
+        "click",
+        refreshDashboard
+    );
+
+    $("createVoucherButton").addEventListener(
+        "click",
+        createVoucher
+    );
+
+    $("notificationAudience").addEventListener(
+        "change",
+        () => {
+            const individual =
+                $("notificationAudience").value === "individual";
+
+            $("individualRecipientField").hidden = !individual;
+
+            $("notificationRecipient").required = individual;
+        }
+    );
+
+    $("notificationForm").addEventListener(
+        "submit",
+        sendNotification
+    );
+
+    $("refreshButton").addEventListener(
+        "click",
+        refreshDashboard
+    );
+
+    $("logoutButton").addEventListener(
+        "click",
+        logoutAdministrator
+    );
+
+    $("settingsLogoutButton").addEventListener(
+        "click",
+        logoutAdministrator
+    );
+}
+
+/* =========================================================
+   29. ADMINISTRATOR LOGOUT
+========================================================= */
+
+async function logoutAdministrator() {
+    if (!state.supabase) return;
+
+    const { error } = await state.supabase.auth.signOut();
+
+    if (error) {
+        window.alert(
+            error.message || "Unable to sign out."
+        );
+        return;
+    }
+
+    window.location.replace("auth.html");
+}
+
+/* =========================================================
+   30. INITIALIZE ADMIN DASHBOARD
+========================================================= */
+
+async function initializeAdminPage() {
+    try {
+        showLoaderMessage("Verifying administrator access...");
+
+        const authorized = await verifyAdministrator();
+
+        if (!authorized) return;
+
+        initializeNavigation();
+        initializeDashboardControls();
+
+        $("currentDate").textContent =
+            new Intl.DateTimeFormat("en-KE", {
+                dateStyle: "full"
+            }).format(new Date());
+
+        await refreshDashboard();
+
+    } catch (error) {
+        console.error(
+            "LifeTrack administrator initialization failed:",
+            error
+        );
+
+        const loader = $("adminLoader");
+
+        if (loader) {
+            const spinner = loader.querySelector(".loader-spinner");
+
+            if (spinner) {
+                spinner.hidden = true;
+            }
+
+            showLoaderMessage(
+                "Administrator verification failed: " +
+                (error.message || "Unknown error") +
+                " Please refresh the page and try again."
+            );
+        }
+    }
+}
+
+/* =========================================================
+   31. START APPLICATION
+========================================================= */
+
+document.addEventListener(
+    "DOMContentLoaded",
+    initializeAdminPage
+);
+
+/* CLOSE THE MAIN APPLICATION WRAPPER */
+
+})();
