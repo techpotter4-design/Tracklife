@@ -1147,6 +1147,154 @@ function initializeNotificationNavigation() {
     );
 }
 
+// ==========================================
+// PART 3: ACCESSIBILITY AND PAGE LIFECYCLE
+// ==========================================
+
+function initializeNotificationAccessibility() {
+    const closeModalButton = document.getElementById(
+        "close-notification-modal"
+    );
+
+    const closeViewerButton = document.getElementById(
+        "close-image-viewer"
+    );
+
+    document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape") {
+            if (
+                elements.imageViewer &&
+                elements.imageViewer.classList.contains("active")
+            ) {
+                if (closeViewerButton) {
+                    closeViewerButton.click();
+                }
+
+                return;
+            }
+
+            if (
+                elements.detailModal &&
+                elements.detailModal.classList.contains("active")
+            ) {
+                if (closeModalButton) {
+                    closeModalButton.click();
+                }
+            }
+        }
+
+        if (event.key === "Tab") {
+            handleModalFocus(event);
+        }
+    });
+
+    if (elements.feed) {
+        elements.feed.setAttribute("aria-live", "polite");
+        elements.feed.setAttribute("aria-relevant", "additions text");
+    }
+
+    if (elements.toast) {
+        elements.toast.setAttribute("role", "status");
+        elements.toast.setAttribute("aria-live", "polite");
+    }
+
+    if (elements.detailModal) {
+        elements.detailModal.setAttribute("aria-modal", "true");
+        elements.detailModal.setAttribute("role", "dialog");
+    }
+
+    if (elements.imageViewer) {
+        elements.imageViewer.setAttribute("aria-modal", "true");
+        elements.imageViewer.setAttribute("role", "dialog");
+    }
+}
+
+
+// Keep keyboard navigation inside an open modal.
+function handleModalFocus(event) {
+    const activeModal = [
+        elements.imageViewer,
+        elements.detailModal
+    ].find(function (modal) {
+        return modal &&
+            modal.classList.contains("active");
+    });
+
+    if (!activeModal) {
+        return;
+    }
+
+    const focusableElements = activeModal.querySelectorAll(
+        'button:not([disabled]), a[href], input:not([disabled]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])'
+    );
+
+    if (!focusableElements.length) {
+        return;
+    }
+
+    const firstElement = focusableElements[0];
+
+    const lastElement =
+        focusableElements[focusableElements.length - 1];
+
+    if (
+        event.shiftKey &&
+        document.activeElement === firstElement
+    ) {
+        event.preventDefault();
+        lastElement.focus();
+    } else if (
+        !event.shiftKey &&
+        document.activeElement === lastElement
+    ) {
+        event.preventDefault();
+        firstElement.focus();
+    }
+}
+
+
+// Refresh notifications when the page becomes active again.
+function initializeNotificationLifecycle() {
+    document.addEventListener(
+        "visibilitychange",
+        function () {
+            if (
+                document.visibilityState === "visible" &&
+                currentUser
+            ) {
+                refreshNotifications();
+            }
+        }
+    );
+
+    window.addEventListener("online", function () {
+        if (currentUser) {
+            showNotificationToast(
+                "Connection restored. Refreshing notifications.",
+                "success"
+            );
+
+            refreshNotifications();
+        }
+    });
+
+    window.addEventListener("offline", function () {
+        showNotificationToast(
+            "You are offline. Notifications may not update.",
+            "warning"
+        );
+    });
+}
+
+
+// ==========================================
+// INITIALIZE FINAL FEATURES
+// ==========================================
+
+initializeNotificationAccessibility();
+initializeNotificationLifecycle();
+
+
 
     /* ======================================
        ERROR HANDLING
