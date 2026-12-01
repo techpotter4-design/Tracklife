@@ -17,11 +17,58 @@
     const SUPABASE_KEY =
         "sb_publishable_Jg6x6zBVQZIaONZoMyMKAA_hPoxTZbG";
 
-    const supabaseClient = window.supabase.createClient(
-        SUPABASE_URL,
-        SUPABASE_KEY
-    );
+    /* =====================================
+   SHARED AUTH SESSION STORAGE
+===================================== */
 
+const sharedAuthStorage = {
+
+    getItem(key) {
+        return (
+            localStorage.getItem(key) ??
+            sessionStorage.getItem(key)
+        );
+    },
+
+    setItem(key, value) {
+
+        if (localStorage.getItem(key) !== null) {
+
+            localStorage.setItem(key, value);
+            sessionStorage.removeItem(key);
+
+        } else {
+
+            sessionStorage.setItem(key, value);
+            localStorage.removeItem(key);
+
+        }
+
+    },
+
+    removeItem(key) {
+
+        localStorage.removeItem(key);
+        sessionStorage.removeItem(key);
+
+    }
+
+};
+
+
+const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY,
+    {
+        auth: {
+            storage: sharedAuthStorage,
+            persistSession: true,
+            autoRefreshToken: true,
+            detectSessionInUrl: true,
+            flowType: "pkce"
+        }
+    }
+);
 
     /* =====================================
        ADMIN CONFIGURATION
