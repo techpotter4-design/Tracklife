@@ -1352,4 +1352,104 @@ body.dark-theme .status-icon {
     }
 }
 
+/* =====================================
+   VOUCHER REDEMPTION ACCESS
+===================================== */
+
+.voucher-access-section {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+
+    padding: 22px 25px;
+    margin-bottom: 25px;
+
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--primary);
+    border-radius: 14px;
+
+    box-shadow: var(--shadow);
+}
+
+.voucher-access-icon {
+    width: 48px;
+    height: 48px;
+    flex-shrink: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: var(--primary-light);
+    color: var(--primary-dark);
+
+    border-radius: 12px;
+    font-size: 20px;
+}
+
+.voucher-access-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.voucher-access-content h2 {
+    font-family: "Manrope", sans-serif;
+    font-size: 16px;
+    font-weight: 800;
+    margin-bottom: 5px;
+}
+
+.voucher-access-content p {
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.voucher-access-button {
+    min-height: 44px;
+    padding: 12px 17px;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+
+    flex-shrink: 0;
+
+    background: var(--primary);
+    color: #ffffff;
+
+    border-radius: 9px;
+
+    font-size: 12px;
+    font-weight: 800;
+    text-decoration: none;
+
+    transition: 0.2s ease;
+}
+
+.voucher-access-button:hover {
+    background: var(--primary-dark);
+    transform: translateY(-2px);
+}
+
+@media (max-width: 600px) {
+
+    .voucher-access-section {
+        flex-wrap: wrap;
+        padding: 19px 16px;
+        gap: 13px;
+    }
+
+    .voucher-access-content {
+        flex-basis: calc(100% - 65px);
+    }
+
+    .voucher-access-button {
+        width: 100%;
+    }
+
+}
+
     
