@@ -1,49 +1,125 @@
 
 /* ==========================================
    LIFETRACK AUTHENTICATION GUARD
-   Protects dashboard and subscription pages
+   Session Verification
+   Subscription Verification
+   User Initialization
 ========================================== */
 
 (() => {
     "use strict";
 
+    let initialized = false;
+
     const supabase = window.lifeTrackSupabase;
+
+    /* ======================================
+       DISPLAY ACCESS ERROR
+    ====================================== */
+
+    function showAccessError(message) {
+        document.body.innerHTML = `
+            <main style="
+                min-height:100vh;
+                display:flex;
+                align-items:center;
+                justify-content:center;
+                padding:24px;
+                background:#101827;
+                color:#ffffff;
+                font-family:Arial,sans-serif;
+                text-align:center;
+            ">
+                <section style="
+                    width:100%;
+                    max-width:440px;
+                ">
+                    <h2>LifeTrack</h2>
+
+                    <p style="
+                        line-height:1.7;
+                        color:#cbd5e1;
+                    ">
+                        ${message}
+                    </p>
+
+                    <button
+                        onclick="window.location.reload()"
+                        style="
+                            margin-top:20px;
+                            padding:12px 22px;
+                            border:0;
+                            border-radius:8px;
+                            background:#2563eb;
+                            color:white;
+                            cursor:pointer;
+                        "
+                    >
+                        Try again
+                    </button>
+                </section>
+            </main>
+        `;
+    }
+
+    /* ======================================
+       VERIFY SUPABASE CLIENT
+    ====================================== */
 
     if (!supabase) {
         console.error(
             "LifeTrack: Supabase client is unavailable."
         );
+
+        showAccessError(
+            "We could not connect to LifeTrack. Please check your connection and try again."
+        );
+
         return;
     }
 
+    /* ======================================
+       VERIFY USER SESSION
+    ====================================== */
+
     async function protectPage() {
+        if (initialized) {
+            return;
+        }
 
         try {
-
-            // Check authentication
             const {
                 data: { session },
                 error: sessionError
             } = await supabase.auth.getSession();
 
-            if (sessionError || !session) {
+            if (sessionError) {
+                throw sessionError;
+            }
 
+            if (!session || !session.user) {
                 window.location.replace("auth.html");
                 return;
-
             }
 
             const user = session.user;
 
-            // Retrieve the user's subscription
+            /* ==================================
+               VERIFY ACTIVE SUBSCRIPTION
+            ================================== */
+
             const {
                 data: subscription,
                 error: subscriptionError
             } = await supabase
                 .from("subscriptions")
-                .select(
-                    "id, plan, status, starts_at, ends_at"
-                )
+                .select(`
+                    id,
+                    plan,
+                    status,
+                    starts_at,
+                    ends_at
+                `)
                 .eq("user_id", user.id)
                 .eq("status", "active")
                 .order("ends_at", {
@@ -53,114 +129,148 @@
                 .maybeSingle();
 
             if (subscriptionError) {
-
-                console.error(
-                    "Subscription verification failed:",
-                    subscriptionError
-                );
-
-                document.body.innerHTML = `
-                    <main style="
-                        min-height:100vh;
-                        display:grid;
-                        place-items:center;
-                        padding:24px;
-                        font-family:Arial,sans-serif;
-                        text-align:center;
-                    ">
-                        <div>
-                            <h2>Unable to verify access</h2>
-                            <p>
-                                Please refresh the page or try again.
-                            </p>
-                            <button onclick="location.reload()">
-                                Retry
-                            </button>
-                        </div>
-                    </main>
-                `;
-
-                return;
-
+                throw subscriptionError;
             }
 
-            // No active subscription
             if (!subscription) {
-
                 window.location.replace("pay.html");
                 return;
-
             }
 
-            // Check subscription dates
-            const now = new Date();
+            /* ==================================
+               VERIFY SUBSCRIPTION DATES
+            ================================== */
 
-            const startsAt =
-                new Date(subscription.starts_at);
-
-            const endsAt =
-                new Date(subscription.ends_at);
+            const now = Date.now();
 
             if (
-                !subscription.starts_at ||
-                !subscription.ends_at ||
-                now < startsAt ||
-                now >= endsAt
+                subscription.starts_at &&
+                new Date(subscription.starts_at).getTime() > now
             ) {
-
                 window.location.replace("pay.html");
                 return;
-
             }
 
-            // Validate plan
-            const allowedPlans = [
-                "standard",
-                "advanced",
-                "pro"
-            ];
-
-            const plan =
-                String(subscription.plan).toLowerCase();
-
-            if (!allowedPlans.includes(plan)) {
-
-                console.error(
-                    "Invalid subscription plan:",
-                    plan
-                );
-
+            if (
+                subscription.ends_at &&
+                new Date(subscription.ends_at).getTime() <= now
+            ) {
                 window.location.replace("pay.html");
                 return;
-
             }
 
-            // Make verified client information available
-            window.lifeTrackUser = {
+            /* ==================================
+               PREPARE AUTHENTICATED USER
+            ================================== */
+
+            const lifeTrackUser = {
+                ...user,
+
                 id: user.id,
+
                 email: user.email,
-                plan: plan,
-                subscriptionId: subscription.id,
-                subscriptionEndsAt: subscription.ends_at
+
+                subscription: subscription,
+
+                plan: subscription.plan
             };
 
-            document.dispatchEvent(
+            window.lifeTrackUser = lifeTrackUser;
+
+            initialized = true;
+
+            /* ==================================
+               INITIALIZE PAGE MODULES
+            ================================== */
+
+            window.dispatchEvent(
                 new CustomEvent("lifetrack:ready", {
-                    detail: window.lifeTrackUser
+                    detail: lifeTrackUser
                 })
             );
 
-        } catch (error) {
+            console.info(
+                "LifeTrack: Authentication successful."
+            );
 
+            /* ==================================
+               INITIALIZE LOGOUT
+            ================================== */
+
+            initializeLogout();
+
+        } catch (error) {
             console.error(
-                "LifeTrack access error:",
+                "LifeTrack authentication error:",
                 error
             );
 
+            showAccessError(
+                "We could not verify your account or subscription. Please try again."
+            );
+        }
+    }
+
+    /* ======================================
+       LOGOUT
+    ====================================== */
+
+    function initializeLogout() {
+        const logoutButton = document.getElementById(
+            "logout-button"
+        );
+
+        if (!logoutButton) {
+            return;
         }
 
+        if (logoutButton.dataset.logoutInitialized === "true") {
+            return;
+        }
+
+        logoutButton.dataset.logoutInitialized = "true";
+
+        logoutButton.addEventListener(
+            "click",
+            async function () {
+                logoutButton.disabled = true;
+
+                logoutButton.textContent = "Signing out...";
+
+                try {
+                    const { error } = await supabase.auth.signOut();
+
+                    if (error) {
+                        throw error;
+                    }
+
+                    window.lifeTrackUser = null;
+
+                    window.location.replace("auth.html");
+
+                } catch (error) {
+                    console.error(
+                        "LifeTrack logout error:",
+                        error
+                    );
+
+                    logoutButton.disabled = false;
+
+                    logoutButton.textContent = "Sign out";
+
+                    showAccessError(
+                        "We could not sign you out. Please try again."
+                    );
+                }
+            }
+        );
     }
+
+    /* ======================================
+       START AUTHENTICATION GUARD
+    ====================================== */
 
     protectPage();
 
 })();
+               
