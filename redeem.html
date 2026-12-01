@@ -1,0 +1,283 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="theme-color" content="#0f766e">
+
+    <title>Redeem Voucher | LifeTrack</title>
+
+    <link rel="icon" href="lifetrack-icon.png">
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet"
+    >
+
+    <link
+        rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"
+    >
+
+    <link rel="stylesheet" href="redeem.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="redeem.js" defer></script>
+</head>
+
+<body>
+
+    <!-- PAGE LOADER -->
+
+    <div class="page-loader" id="pageLoader">
+        <div class="loader-spinner"></div>
+        <p>Securing your account...</p>
+    </div>
+
+
+    <!-- HEADER -->
+
+    <header class="redeem-header">
+
+        <a href="index.html" class="brand">
+            <img src="lifetrack-icon.png" alt="LifeTrack logo">
+
+            <span>LifeTrack</span>
+        </a>
+
+        <div class="header-actions">
+
+            <button
+                type="button"
+                class="theme-toggle"
+                id="themeToggle"
+                aria-label="Toggle theme"
+            >
+                <i class="fa-regular fa-moon" id="themeIcon"></i>
+            </button>
+
+            <button
+                type="button"
+                class="logout-button"
+                id="logoutButton"
+            >
+                <i class="fa-solid fa-arrow-right-from-bracket"></i>
+                Sign out
+            </button>
+
+        </div>
+
+    </header>
+
+
+    <!-- MAIN CONTENT -->
+
+    <main class="redeem-main">
+
+        <section class="redeem-intro">
+
+            <div class="intro-icon">
+                <i class="fa-solid fa-ticket"></i>
+            </div>
+
+            <span class="eyebrow">SUBSCRIPTION ACTIVATION</span>
+
+            <h1>Activate your LifeTrack access</h1>
+
+            <p>
+                Enter the voucher code you received after your payment
+                was verified. Supabase will securely validate your code
+                and activate your subscription.
+            </p>
+
+        </section>
+
+
+        <!-- REDEMPTION CARD -->
+
+        <section class="redeem-card">
+
+            <div class="card-heading">
+
+                <div>
+                    <span class="section-label">VOUCHER REDEMPTION</span>
+                    <h2>Enter your voucher</h2>
+                </div>
+
+                <div class="secure-icon">
+                    <i class="fa-solid fa-shield-halved"></i>
+                </div>
+
+            </div>
+
+
+            <div
+                class="redeem-message"
+                id="redeemMessage"
+                role="alert"
+                aria-live="polite"
+                hidden
+            ></div>
+
+
+            <form id="redeemForm">
+
+                <label for="voucherCode">
+                    Voucher code
+                </label>
+
+                <div class="voucher-input-wrap">
+
+                    <i class="fa-solid fa-ticket"></i>
+
+                    <input
+                        type="text"
+                        id="voucherCode"
+                        name="voucherCode"
+                        placeholder="Example: LT-XXXXXXXX"
+                        autocomplete="off"
+                        autocapitalize="characters"
+                        spellcheck="false"
+                        maxlength="80"
+                        required
+                    >
+
+                </div>
+
+                <p class="input-help">
+                    Enter the complete code exactly as provided.
+                </p>
+
+
+                <button
+                    type="submit"
+                    class="redeem-button"
+                    id="redeemButton"
+                >
+                    <i class="fa-solid fa-lock"></i>
+                    Redeem voucher
+                </button>
+
+            </form>
+
+
+            <!-- SUCCESS RESULT -->
+
+            <div
+                class="redemption-success"
+                id="redemptionSuccess"
+                hidden
+            >
+
+                <div class="success-icon">
+                    <i class="fa-solid fa-check"></i>
+                </div>
+
+                <h3>Subscription activated</h3>
+
+                <p id="successDescription">
+                    Your LifeTrack subscription is now active.
+                </p>
+
+                <div class="subscription-result">
+
+                    <div>
+                        <span>Activated plan</span>
+                        <strong id="activatedPlan">--</strong>
+                    </div>
+
+                    <div>
+                        <span>Access duration</span>
+                        <strong id="accessDuration">--</strong>
+                    </div>
+
+                    <div>
+                        <span>Subscription expires</span>
+                        <strong id="subscriptionExpiry">--</strong>
+                    </div>
+
+                </div>
+
+                <a href="dashboard.html" class="dashboard-button">
+                    Continue to dashboard
+                    <i class="fa-solid fa-arrow-right"></i>
+                </a>
+
+            </div>
+
+        </section>
+
+
+        <!-- PLAN DURATION INFORMATION -->
+
+        <section class="duration-card">
+
+            <div class="duration-heading">
+                <i class="fa-regular fa-calendar-check"></i>
+                <h3>Subscription durations</h3>
+            </div>
+
+            <div class="duration-list">
+
+                <div class="duration-item">
+                    <span>Standard</span>
+                    <strong>14 days</strong>
+                </div>
+
+                <div class="duration-item">
+                    <span>Advanced</span>
+                    <strong>30 days</strong>
+                </div>
+
+                <div class="duration-item">
+                    <span>Pro</span>
+                    <strong>30 days</strong>
+                </div>
+
+            </div>
+
+            <p>
+                Your access period begins when Supabase successfully
+                redeems your voucher.
+            </p>
+
+        </section>
+
+
+        <!-- SECURITY NOTICE -->
+
+        <section class="security-notice">
+
+            <i class="fa-solid fa-lock"></i>
+
+            <p>
+                Voucher validation and subscription activation are
+                handled securely by LifeTrack's database. Entering
+                an invalid, expired, revoked or already-used voucher
+                will not activate your account.
+            </p>
+
+        </section>
+
+
+        <!-- SUPPORT LINK -->
+
+        <div class="redeem-footer">
+
+            <a href="pay.html">
+                <i class="fa-solid fa-arrow-left"></i>
+                Back to payment information
+            </a>
+
+            <span>
+                © 2026 Potter Tech Creation
+            </span>
+
+        </div>
+
+    </main>
+
+</body>
+</html>
