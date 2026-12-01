@@ -49,7 +49,8 @@
        3. APPLICATION INITIALIZATION
     ====================================== */
 
-    let dashboardInitialized = false;
+    
+let dashboardInitialized = false;
 
 document.addEventListener(
     "lifetrack:ready",
@@ -62,48 +63,54 @@ if (window.lifeTrackUser) {
     });
 }
 
-    async function initializeDashboard(event) {
+async function initializeDashboard(event) {
 
-        try {
+    if (dashboardInitialized) {
+        return;
+    }
 
-            if (!supabase) {
-                throw new Error(
-                    "Supabase client is unavailable."
-                );
-            }
+    dashboardInitialized = true;
 
-            currentUser = event.detail;
+    try {
 
-            await loadClientProfile();
-
-            await loadNotifications();
-
-            await loadDashboardData();
-
-            initializeNavigation();
-
-            initializeTheme();
-
-            initializeDate();
-
-            initializeLogout();
-
-            subscribeToNotifications();
-
-            showApplication();
-
-        } catch (error) {
-
-            console.error(
-                "LifeTrack dashboard initialization:",
-                error
+        if (!supabase) {
+            throw new Error(
+                "Supabase client is unavailable."
             );
-
-            showApplicationError();
-
         }
 
+        currentUser = event.detail;
+
+        await loadClientProfile();
+
+        await loadNotifications();
+
+        await loadDashboardData();
+
+        initializeNavigation();
+
+        initializeTheme();
+
+        initializeDate();
+
+        initializeLogout();
+
+        subscribeToNotifications();
+
+        showApplication();
+
+    } catch (error) {
+
+        console.error(
+            "LifeTrack dashboard initialization:",
+            error
+        );
+
+        showApplicationError();
+
     }
+
+}
 
 
     /* ======================================
