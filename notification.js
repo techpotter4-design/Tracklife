@@ -555,6 +555,599 @@
         );
     }
 
+/* ==========================================
+   PART 2: INTERACTIONS AND LIVE UPDATES
+========================================== */
+
+/* ======================================
+   INITIALIZE PAGE EVENTS
+====================================== */
+
+function initializeNotificationEvents() {
+
+    if (elements.search) {
+        elements.search.addEventListener(
+            "input",
+            event => {
+                searchTerm = event.target.value
+                    .trim()
+                    .toLowerCase();
+
+                renderNotifications();
+            }
+        );
+    }
+
+    document.querySelectorAll(".filter-button")
+        .forEach(button => {
+
+            button.addEventListener("click", () => {
+
+                document.querySelectorAll(".filter-button")
+                    .forEach(item => {
+                        item.classList.remove("active");
+                    });
+
+                button.classList.add("active");
+
+                activeFilter =
+                    button.dataset.filter || "all";
+
+                renderNotifications();
+            });
+        });
+
+    if (elements.feed) {
+        elements.feed.addEventListener(
+            "click",
+            handleNotificationAction
+        );
+    }
+
+    const markAllButton = document.getElementById(
+        "mark-all-read"
+    );
+
+    if (markAllButton) {
+        markAllButton.addEventListener(
+            "click",
+            markAllNotificationsAsRead
+        );
+    }
+
+    const refreshButton = document.getElementById(
+        "refresh-notifications"
+    );
+
+    if (refreshButton) {
+        refreshButton.addEventListener(
+            "click",
+            refreshNotifications
+        );
+    }
+
+    initializeNotificationModal();
+
+    initializeImageViewer();
+
+    initializeNotificationNavigation();
+}
+
+/* ======================================
+   HANDLE NOTIFICATION ACTIONS
+====================================== */
+
+async function handleNotificationAction(event) {
+
+    const button = event.target.closest(
+        "[data-action]"
+    );
+
+    if (!button) {
+        return;
+    }
+
+    const notificationId = button.dataset.id;
+
+    const action = button.dataset.action;
+
+    if (!notificationId) {
+        return;
+    }
+
+    const notification = notifications.find(
+        item => item.notificationId === notificationId
+    );
+
+    if (!notification) {
+        return;
+    }
+
+    if (action === "read") {
+        await markNotificationAsRead(notification);
+        return;
+    }
+
+    if (action === "view") {
+        await openNotificationDetails(notification);
+    }
+}
+
+/* ======================================
+   MARK ONE NOTIFICATION AS READ
+====================================== */
+
+async function markNotificationAsRead(notification) {
+
+    if (!notification || notification.readAt) {
+        return;
+    }
+
+    const readAt = new Date().toISOString();
+
+    const { error } = await supabase
+        .from("notification_recipients")
+        .update({
+            read_at: readAt
+        })
+        .eq("id", notification.recipientId)
+        .eq("user_id", currentUser.id)
+        .is("read_at", null);
+
+    if (error) {
+        console.error(
+            "Unable to mark notification as read:",
+            error
+        );
+
+        showNotificationToast(
+            "Unable to update notification. Please try again."
+        );
+
+        return;
+    }
+
+    notification.readAt = readAt;
+
+    updateNotificationStatistics();
+
+    renderNotifications();
+
+    showNotificationToast(
+        "Notification marked as read."
+    );
+}
+
+/* ======================================
+   MARK ALL NOTIFICATIONS AS READ
+====================================== */
+
+async function markAllNotificationsAsRead() {
+
+    const unreadNotifications = notifications.filter(
+        item => !item.readAt
+    );
+
+    if (unreadNotifications.length === 0) {
+        showNotificationToast(
+            "You have no unread notifications."
+        );
+
+        return;
+    }
+
+    const recipientIds = unreadNotifications.map(
+        item => item.recipientId
+    );
+
+    const readAt = new Date().toISOString();
+
+    const { error } = await supabase
+        .from("notification_recipients")
+        .update({
+            read_at: readAt
+        })
+        .in("id", recipientIds)
+        .eq("user_id", currentUser.id)
+        .is("read_at", null);
+
+    if (error) {
+        console.error(
+            "Unable to mark all notifications as read:",
+            error
+        );
+
+        showNotificationToast(
+            "Unable to update notifications."
+        );
+
+        return;
+    }
+
+    notifications.forEach(notification => {
+        if (!notification.readAt) {
+            notification.readAt = readAt;
+        }
+    });
+
+    updateNotificationStatistics();
+
+    renderNotifications();
+
+    showNotificationToast(
+        "All notifications marked as read."
+    );
+}
+
+/* ======================================
+   OPEN NOTIFICATION DETAILS
+====================================== */
+
+async function openNotificationDetails(notification) {
+
+    if (!elements.detailModal || !elements.detailContent) {
+        return;
+    }
+
+    elements.detailContent.innerHTML = "";
+
+    const content = document.createElement("div");
+
+    const category = document.createElement("span");
+
+    category.className =
+        "notification-category " +
+        normalizeCategory(notification.category);
+
+    category.textContent = getCategoryLabel(
+        normalizeCategory(notification.category)
+    );
+
+    const heading = document.createElement("h2");
+
+    heading.textContent = notification.title;
+
+    const message = document.createElement("p");
+
+    message.textContent = notification.message;
+
+    message.style.whiteSpace = "pre-wrap";
+
+    const timestamp = document.createElement("p");
+
+    timestamp.className = "notification-time";
+
+    timestamp.textContent = formatNotificationTime(
+        notification.sentAt ||
+        notification.createdAt
+    );
+
+    content.append(
+        category,
+        heading,
+        message,
+        timestamp
+    );
+
+    if (notification.isUrgent) {
+        const urgent = document.createElement("p");
+
+        urgent.className = "notification-urgent-label";
+
+        urgent.textContent = "Important notification";
+
+        content.appendChild(urgent);
+    }
+
+    elements.detailContent.appendChild(content);
+
+    elements.detailModal.classList.add("active");
+
+    elements.detailModal.setAttribute(
+        "aria-hidden",
+        "false"
+    );
+
+    document.body.style.overflow = "hidden";
+
+    if (!notification.readAt) {
+        await markNotificationAsRead(notification);
+    }
+}
+
+/* ======================================
+   CLOSE NOTIFICATION DETAILS
+====================================== */
+
+function closeNotificationDetails() {
+
+    if (!elements.detailModal) {
+        return;
+    }
+
+    elements.detailModal.classList.remove("active");
+
+    elements.detailModal.setAttribute(
+        "aria-hidden",
+        "true"
+    );
+
+    document.body.style.overflow = "";
+}
+
+/* ======================================
+   MODAL EVENTS
+====================================== */
+
+function initializeNotificationModal() {
+
+    const closeButton = document.getElementById(
+        "close-notification-modal"
+    );
+
+    if (closeButton) {
+        closeButton.addEventListener(
+            "click",
+            closeNotificationDetails
+        );
+    }
+
+    if (elements.detailModal) {
+
+        elements.detailModal.addEventListener(
+            "click",
+            event => {
+
+                if (event.target === elements.detailModal) {
+                    closeNotificationDetails();
+                }
+            }
+        );
+    }
+
+    document.addEventListener(
+        "keydown",
+        event => {
+
+            if (event.key === "Escape") {
+                closeNotificationDetails();
+
+                closeNotificationImageViewer();
+            }
+        }
+    );
+}
+
+/* ======================================
+   IMAGE VIEWER
+====================================== */
+
+function initializeImageViewer() {
+
+    const closeButton = document.getElementById(
+        "close-image-viewer"
+    );
+
+    if (closeButton) {
+        closeButton.addEventListener(
+            "click",
+            closeNotificationImageViewer
+        );
+    }
+
+    if (elements.imageViewer) {
+
+        elements.imageViewer.addEventListener(
+            "click",
+            event => {
+
+                if (event.target === elements.imageViewer) {
+                    closeNotificationImageViewer();
+                }
+            }
+        );
+    }
+
+    if (elements.feed) {
+
+        elements.feed.addEventListener(
+            "click",
+            event => {
+
+                const image = event.target.closest(
+                    ".notification-image"
+                );
+
+                if (!image) {
+                    return;
+                }
+
+                openNotificationImageViewer(
+                    image.src,
+                    image.alt
+                );
+            }
+        );
+    }
+}
+
+function openNotificationImageViewer(src, alt) {
+
+    const viewerImage = document.getElementById(
+        "notification-viewer-image"
+    );
+
+    if (!elements.imageViewer || !viewerImage) {
+        return;
+    }
+
+    viewerImage.src = src;
+
+    viewerImage.alt = alt || "Notification image";
+
+    elements.imageViewer.classList.add("active");
+
+    elements.imageViewer.setAttribute(
+        "aria-hidden",
+        "false"
+    );
+
+    document.body.style.overflow = "hidden";
+}
+
+function closeNotificationImageViewer() {
+
+    if (!elements.imageViewer) {
+        return;
+    }
+
+    elements.imageViewer.classList.remove("active");
+
+    elements.imageViewer.setAttribute(
+        "aria-hidden",
+        "true"
+    );
+
+    document.body.style.overflow = "";
+}
+
+/* ======================================
+   REFRESH NOTIFICATIONS
+====================================== */
+
+async function refreshNotifications() {
+
+    const refreshButton = document.getElementById(
+        "refresh-notifications"
+    );
+
+    if (refreshButton) {
+        refreshButton.disabled = true;
+    }
+
+    try {
+        await loadNotifications();
+
+        showNotificationToast(
+            "Notifications refreshed."
+        );
+
+    } catch (error) {
+
+        console.error(
+            "Notification refresh failed:",
+            error
+        );
+
+        showNotificationToast(
+            "Refresh failed. Please try again."
+        );
+
+    } finally {
+
+        if (refreshButton) {
+            refreshButton.disabled = false;
+        }
+    }
+}
+
+/* ======================================
+   REALTIME NOTIFICATION UPDATES
+====================================== */
+
+function subscribeToNotifications() {
+
+    if (!supabase || !currentUser) {
+        return;
+    }
+
+    if (notificationChannel) {
+        supabase.removeChannel(notificationChannel);
+    }
+
+    notificationChannel = supabase
+        .channel(
+            "lifetrack-notifications-" + currentUser.id
+        )
+        .on(
+            "postgres_changes",
+            {
+                event: "*",
+                schema: "public",
+                table: "notification_recipients",
+                filter: "user_id=eq." + currentUser.id
+            },
+            handleRealtimeNotificationChange
+        )
+        .subscribe(status => {
+
+            console.log(
+                "LifeTrack notification connection:",
+                status
+            );
+
+        });
+}
+
+/* ======================================
+   HANDLE REALTIME EVENTS
+====================================== */
+
+async function handleRealtimeNotificationChange(payload) {
+
+    const eventType = payload.eventType;
+
+    if (
+        eventType === "INSERT" ||
+        eventType === "UPDATE" ||
+        eventType === "DELETE"
+    ) {
+
+        try {
+
+            await loadNotifications();
+
+            if (eventType === "INSERT") {
+
+                showNotificationToast(
+                    "You have received a new notification."
+                );
+            }
+
+        } catch (error) {
+
+            console.error(
+                "Realtime notification update failed:",
+                error
+            );
+        }
+    }
+}
+
+/* ======================================
+   NAVIGATION CLEANUP
+====================================== */
+
+function initializeNotificationNavigation() {
+
+    window.addEventListener(
+        "pagehide",
+        () => {
+
+            if (notificationChannel && supabase) {
+
+                supabase.removeChannel(
+                    notificationChannel
+                );
+
+                notificationChannel = null;
+            }
+        },
+        { once: true }
+    );
+}
+
+
     /* ======================================
        ERROR HANDLING
     ====================================== */
