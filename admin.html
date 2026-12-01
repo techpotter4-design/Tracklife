@@ -1,0 +1,481 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#101827">
+
+    <title>LifeTrack Admin Dashboard</title>
+
+    <meta name="description" content="LifeTrack administration and management dashboard.">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+
+    <link rel="stylesheet" href="admin.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="admin.js" defer></script>
+</head>
+
+<body>
+
+    <!-- SECURITY LOADER -->
+
+    <div class="admin-loader" id="adminLoader">
+        <div class="loader-spinner"></div>
+        <p>Verifying administrator access...</p>
+    </div>
+
+    <!-- MOBILE OVERLAY -->
+
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- APPLICATION -->
+
+    <div class="admin-app" id="adminApp" hidden>
+
+        <!-- SIDEBAR -->
+
+        <aside class="admin-sidebar" id="adminSidebar">
+
+            <div class="sidebar-brand">
+                <img src="lifetrack-icon.png" alt="LifeTrack">
+                <div>
+                    <strong>LifeTrack</strong>
+                    <span>Administration</span>
+                </div>
+            </div>
+
+            <div class="sidebar-section-label">WORKSPACE</div>
+
+            <nav class="admin-navigation">
+
+                <button class="nav-item active" data-view="overview">
+                    <i class="fa-solid fa-chart-pie"></i>
+                    <span>Overview</span>
+                </button>
+
+                <button class="nav-item" data-view="payments">
+                    <i class="fa-solid fa-wallet"></i>
+                    <span>Payments</span>
+                    <span class="nav-count" id="pendingPaymentCount">0</span>
+                </button>
+
+                <button class="nav-item" data-view="vouchers">
+                    <i class="fa-solid fa-ticket"></i>
+                    <span>Voucher Centre</span>
+                </button>
+
+                <button class="nav-item" data-view="customers">
+                    <i class="fa-solid fa-users"></i>
+                    <span>Customers</span>
+                </button>
+
+                <button class="nav-item" data-view="notifications">
+                    <i class="fa-solid fa-bell"></i>
+                    <span>Notifications</span>
+                </button>
+
+                <button class="nav-item" data-view="history">
+                    <i class="fa-solid fa-clock-rotate-left"></i>
+                    <span>Activity History</span>
+                </button>
+
+            </nav>
+
+            <div class="sidebar-section-label">SYSTEM</div>
+
+            <nav class="admin-navigation">
+                <button class="nav-item" data-view="settings">
+                    <i class="fa-solid fa-gear"></i>
+                    <span>Settings</span>
+                </button>
+            </nav>
+
+            <div class="sidebar-bottom">
+
+                <div class="admin-profile">
+                    <div class="profile-avatar" id="adminAvatar">A</div>
+                    <div class="profile-information">
+                        <strong id="adminName">Administrator</strong>
+                        <span id="adminEmail">Loading account...</span>
+                    </div>
+                </div>
+
+                <button type="button" class="logout-button" id="logoutButton">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                    <span>Log out</span>
+                </button>
+
+            </div>
+
+        </aside>
+
+        <!-- MAIN AREA -->
+
+        <main class="admin-main">
+
+            <!-- TOP BAR -->
+
+            <header class="admin-topbar">
+
+                <button type="button" class="mobile-menu-button" id="mobileMenuButton" aria-label="Open navigation">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+
+                <div class="topbar-heading">
+                    <span>ADMINISTRATION</span>
+                    <h1 id="pageTitle">Overview</h1>
+                </div>
+
+                <div class="topbar-actions">
+
+                    <button type="button" class="icon-button" id="refreshButton" aria-label="Refresh dashboard">
+                        <i class="fa-solid fa-rotate"></i>
+                    </button>
+
+                    <div class="topbar-date" id="currentDate"></div>
+
+                </div>
+
+            </header>
+
+            <!-- CONTENT -->
+
+            <div class="admin-content">
+
+                <!-- OVERVIEW -->
+
+                <section class="admin-view active" id="view-overview">
+
+                    <div class="welcome-section">
+                        <div>
+                            <h2>Welcome back, Administrator</h2>
+                            <p>Here's what's happening with LifeTrack today.</p>
+                        </div>
+                        <span class="system-status">
+                            <span></span> System dashboard
+                        </span>
+                    </div>
+
+                    <!-- STATISTICS -->
+
+                    <div class="statistics-grid">
+
+                        <article class="stat-card">
+                            <div class="stat-card-top">
+                                <span>Total Customers</span>
+                                <i class="fa-solid fa-users"></i>
+                            </div>
+                            <strong id="totalCustomers">0</strong>
+                            <small>Registered accounts</small>
+                        </article>
+
+                        <article class="stat-card">
+                            <div class="stat-card-top">
+                                <span>Active Subscriptions</span>
+                                <i class="fa-solid fa-circle-check"></i>
+                            </div>
+                            <strong id="activeSubscriptions">0</strong>
+                            <small>Currently active plans</small>
+                        </article>
+
+                        <article class="stat-card">
+                            <div class="stat-card-top">
+                                <span>Pending Payments</span>
+                                <i class="fa-solid fa-hourglass-half"></i>
+                            </div>
+                            <strong id="pendingPayments">0</strong>
+                            <small>Awaiting verification</small>
+                        </article>
+
+                        <article class="stat-card">
+                            <div class="stat-card-top">
+                                <span>Verified Revenue</span>
+                                <i class="fa-solid fa-coins"></i>
+                            </div>
+                            <strong id="totalRevenue">KSh 0</strong>
+                            <small>Approved payments</small>
+                        </article>
+
+                    </div>
+
+                    <div class="overview-grid">
+
+                        <article class="admin-panel">
+                            <div class="panel-heading">
+                                <div>
+                                    <h3>Recent Payments</h3>
+                                    <p>Latest customer submissions</p>
+                                </div>
+                                <button class="text-button" data-open-view="payments">View all</button>
+                            </div>
+
+                            <div class="table-container">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>Customer</th>
+                                            <th>Plan</th>
+                                            <th>Amount</th>
+                                            <th>Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="recentPaymentsTable">
+                                        <tr>
+                                            <td colspan="4" class="empty-state">Loading payment records...</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </article>
+
+                        <article class="admin-panel">
+                            <div class="panel-heading">
+                                <div>
+                                    <h3>Voucher Summary</h3>
+                                    <p>Voucher activity</p>
+                                </div>
+                                <button class="text-button" data-open-view="vouchers">Manage</button>
+                            </div>
+
+                            <div class="voucher-summary">
+                                <div>
+                                    <span>Created</span>
+                                    <strong id="totalVouchers">0</strong>
+                                </div>
+                                <div>
+                                    <span>Redeemed</span>
+                                    <strong id="redeemedVouchers">0</strong>
+                                </div>
+                                <div>
+                                    <span>Available</span>
+                                    <strong id="availableVouchers">0</strong>
+                                </div>
+                            </div>
+                        </article>
+
+                    </div>
+
+                </section>
+
+                <!-- PAYMENTS -->
+
+                <section class="admin-view" id="view-payments">
+
+                    <div class="section-intro">
+                        <div>
+                            <h2>Payment Management</h2>
+                            <p>Review customer payment submissions and receipts.</p>
+                        </div>
+                    </div>
+
+                    <div class="filter-bar">
+                        <input type="search" id="paymentSearch" placeholder="Search customer or transaction ID...">
+
+                        <select id="paymentStatusFilter">
+                            <option value="all">All statuses</option>
+                            <option value="pending">Pending</option>
+                            <option value="approved">Approved</option>
+                            <option value="rejected">Rejected</option>
+                        </select>
+
+                        <button type="button" class="secondary-button" id="loadPaymentsButton">
+                            <i class="fa-solid fa-rotate"></i> Refresh
+                        </button>
+                    </div>
+
+                    <article class="admin-panel">
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Customer</th>
+                                        <th>Plan</th>
+                                        <th>Payment Method</th>
+                                        <th>Amount</th>
+                                        <th>Transaction ID</th>
+                                        <th>Status</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="paymentsTable">
+                                    <tr>
+                                        <td colspan="7" class="empty-state">Payment records will appear here.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </article>
+
+                    <div class="payment-detail-panel" id="paymentDetailPanel" hidden></div>
+
+                </section>
+
+                <!-- VOUCHERS -->
+
+                <section class="admin-view" id="view-vouchers">
+
+                    <div class="section-intro">
+                        <div>
+                            <h2>Voucher Centre</h2>
+                            <p>Create, monitor, search and revoke customer vouchers.</p>
+                        </div>
+
+                        <button type="button" class="primary-button" id="createVoucherButton">
+                            <i class="fa-solid fa-plus"></i> Create Voucher
+                        </button>
+                    </div>
+
+                    <div class="statistics-grid compact-stats">
+                        <article class="stat-card">
+                            <span>Total Vouchers</span>
+                            <strong id="voucherCountAll">0</strong>
+                        </article>
+                        <article class="stat-card">
+                            <span>Unused</span>
+                            <strong id="voucherCountUnused">0</strong>
+                        </article>
+                        <article class="stat-card">
+                            <span>Redeemed</span>
+                            <strong id="voucherCountRedeemed">0</strong>
+                        </article>
+                        <article class="stat-card">
+                            <span>Revoked</span>
+                            <strong id="voucherCountRevoked">0</strong>
+                        </article>
+                    </div>
+
+                    <div class="filter-bar">
+                        <input type="search" id="voucherSearch" placeholder="Search voucher code...">
+
+                        <select id="voucherPlanFilter">
+                            <option value="all">All plans</option>
+                            <option value="standard">Standard</option>
+                            <option value="advanced">Advanced</option>
+                            <option value="pro">Pro</option>
+                        </select>
+
+                        <select id="voucherStatusFilter">
+                            <option value="all">All statuses</option>
+                            <option value="unused">Unused</option>
+                            <option value="redeemed">Redeemed</option>
+                            <option value="revoked">Revoked</option>
+                        </select>
+                    </div>
+
+                    <article class="admin-panel">
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Voucher Code</th>
+                                        <th>Plan</th>
+                                        <th>Created</th>
+                                        <th>Expiry</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="vouchersTable">
+                                    <tr>
+                                        <td colspan="6" class="empty-state">Voucher records will appear here.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </article>
+
+                </section>
+
+                <!-- CUSTOMERS -->
+
+                <section class="admin-view" id="view-customers">
+
+                    <div class="section-intro">
+                        <div>
+                            <h2>Customer Management</h2>
+                            <p>View customer accounts and subscription information.</p>
+                        </div>
+                    </div>
+
+                    <div class="filter-bar">
+                        <input type="search" id="customerSearch" placeholder="Search name, email or phone...">
+
+                        <select id="customerPlanFilter">
+                            <option value="all">All plans</option>
+                            <option value="standard">Standard</option>
+                            <option value="advanced">Advanced</option>
+                            <option value="pro">Pro</option>
+                        </select>
+                    </div>
+
+                    <article class="admin-panel">
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Customer</th>
+                                        <th>Email</th>
+                                        <th>WhatsApp</th>
+                                        <th>Subscription</th>
+                                        <th>Joined</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="customersTable">
+                                    <tr>
+                                        <td colspan="6" class="empty-state">Customer records will appear here.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </article>
+
+                </section>
+
+                <!-- NOTIFICATIONS -->
+
+                <section class="admin-view" id="view-notifications">
+
+                    <div class="section-intro">
+                        <div>
+                            <h2>Notification Centre</h2>
+                            <p>Send announcements and updates to LifeTrack customers.</p>
+                        </div>
+                    </div>
+
+                    <div class="notification-layout">
+
+                        <article class="admin-panel notification-compose">
+
+                            <div class="panel-heading">
+                                <div>
+                                    <h3>Compose Notification</h3>
+                                    <p>Choose who should receive your message.</p>
+                                </div>
+                                <i class="fa-solid fa-paper-plane panel-icon"></i>
+                            </div>
+
+                            <form id="notificationForm">
+
+                                <label for="notificationTitle">Notification Title</label>
+                                <input type="text" id="notificationTitle" maxlength="120" placeholder="Enter notification title" required>
+
+                                <label for="notificationMessage">Message</label>
+                                <textarea id="notificationMessage" rows="6" maxlength="3000" placeholder="Write your message to customers..." required></textarea>
+
+                                <label for="notificationAudience">Recipients</label>
+                                <select id="notificationAudience" required>
+                                    <option value="all">All registered users</option>
+                                    <option value="standard">Standard subscribers</option>
+                                    <option value="advanced">Advanced subscribers</option>
+                                    <option value="pro">Pro subscribers</option>
+                                    <option value="individual">Individual customer</option>
+                    
