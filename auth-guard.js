@@ -183,11 +183,11 @@
                INITIALIZE PAGE MODULES
             ================================== */
 
-            window.dispatchEvent(
-                new CustomEvent("lifetrack:ready", {
-                    detail: lifeTrackUser
-                })
-            );
+            document.dispatchEvent(
+    new CustomEvent("lifetrack:ready", {
+        detail: lifeTrackUser
+    })
+);
 
             console.info(
                 "LifeTrack: Authentication successful."
