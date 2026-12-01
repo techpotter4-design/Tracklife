@@ -1275,5 +1275,41 @@ async function createVoucher() {
 
    We deactivate vouchers rather than deleting records.
    This preserves the audit trail and redemption history.
-========================
-*/
+========================================================= */
+
+async function deactivateVoucher(voucherId) {
+    const confirmed = window.confirm(
+        "Revoke this voucher? It will no longer be redeemable."
+    );
+
+    if (!confirmed) return;
+
+    try {
+        const {
+            data,
+            error
+        } = await state.supabase.rpc(
+            "admin_deactivate_voucher",
+            {
+                p_voucher_id: voucherId
+            }
+        );
+
+        if (error) throw error;
+
+        if (!data?.success) {
+            throw new Error(
+                "Voucher revocation failed."
+            );
+        }
+
+        await refreshDashboard();
+
+    } catch (error) {
+        console.error("Voucher revocation failed:", error);
+
+        window.alert(
+            error.message || "Unable to revoke this voucher."
+        );
+    }
+}
