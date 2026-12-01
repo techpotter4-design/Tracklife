@@ -440,42 +440,160 @@
 
                 </section>
 
-                <!-- NOTIFICATIONS -->
+                                                <option value="individual">Individual customer</option>
+                                </select>
 
-                <section class="admin-view" id="view-notifications">
+                                <div id="individualRecipientField" hidden>
+                                    <label for="notificationRecipient">Customer Email</label>
+                                    <input
+                                        type="email"
+                                        id="notificationRecipient"
+                                        placeholder="Enter customer's registered email"
+                                    >
+                                </div>
 
-                    <div class="section-intro">
-                        <div>
-                            <h2>Notification Centre</h2>
-                            <p>Send announcements and updates to LifeTrack customers.</p>
-                        </div>
-                    </div>
+                                <label for="notificationPriority">Priority</label>
+                                <select id="notificationPriority">
+                                    <option value="normal">Normal</option>
+                                    <option value="important">Important</option>
+                                    <option value="urgent">Urgent</option>
+                                </select>
 
-                    <div class="notification-layout">
+                                <button
+                                    type="submit"
+                                    class="primary-button send-notification-button"
+                                    id="sendNotificationButton"
+                                >
+                                    <i class="fa-solid fa-paper-plane"></i>
+                                    Send Notification
+                                </button>
 
-                        <article class="admin-panel notification-compose">
+                                <p
+                                    class="form-feedback"
+                                    id="notificationFeedback"
+                                    role="status"
+                                    aria-live="polite"
+                                ></p>
+
+                            </form>
+
+                        </article>
+
+                        <!-- NOTIFICATION HISTORY -->
+
+                        <article class="admin-panel notification-history-panel">
 
                             <div class="panel-heading">
                                 <div>
-                                    <h3>Compose Notification</h3>
-                                    <p>Choose who should receive your message.</p>
+                                    <h3>Sent Notifications</h3>
+                                    <p>Previously sent customer announcements.</p>
                                 </div>
-                                <i class="fa-solid fa-paper-plane panel-icon"></i>
+                                <i class="fa-solid fa-clock-rotate-left panel-icon"></i>
                             </div>
 
-                            <form id="notificationForm">
+                            <div id="notificationHistory">
+                                <div class="empty-state">
+                                    Notification history will appear here.
+                                </div>
+                            </div>
 
-                                <label for="notificationTitle">Notification Title</label>
-                                <input type="text" id="notificationTitle" maxlength="120" placeholder="Enter notification title" required>
+                        </article>
 
-                                <label for="notificationMessage">Message</label>
-                                <textarea id="notificationMessage" rows="6" maxlength="3000" placeholder="Write your message to customers..." required></textarea>
+                    </div>
 
-                                <label for="notificationAudience">Recipients</label>
-                                <select id="notificationAudience" required>
-                                    <option value="all">All registered users</option>
-                                    <option value="standard">Standard subscribers</option>
-                                    <option value="advanced">Advanced subscribers</option>
-                                    <option value="pro">Pro subscribers</option>
-                                    <option value="individual">Individual customer</option>
-                    
+                </section>
+
+                <!-- ACTIVITY HISTORY -->
+
+                <section class="admin-view" id="view-history">
+
+                    <div class="section-intro">
+                        <div>
+                            <h2>Activity History</h2>
+                            <p>Monitor important administrative activities.</p>
+                        </div>
+                    </div>
+
+                    <article class="admin-panel">
+
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Activity</th>
+                                        <th>Administrator</th>
+                                        <th>Details</th>
+                                        <th>Date</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody id="historyTable">
+                                    <tr>
+                                        <td colspan="4" class="empty-state">
+                                            Activity records will appear here.
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                    </article>
+
+                </section>
+
+                <!-- SETTINGS -->
+
+                <section class="admin-view" id="view-settings">
+
+                    <div class="section-intro">
+                        <div>
+                            <h2>Administration Settings</h2>
+                            <p>Administrator account and session settings.</p>
+                        </div>
+                    </div>
+
+                    <article class="admin-panel settings-panel">
+
+                        <div class="panel-heading">
+                            <div>
+                                <h3>Administrator Account</h3>
+                                <p>Current authenticated administrator.</p>
+                            </div>
+                            <i class="fa-solid fa-user-shield panel-icon"></i>
+                        </div>
+
+                        <div class="settings-information">
+                            <span>Administrator email</span>
+                            <strong id="settingsAdminEmail">
+                                Loading account...
+                            </strong>
+                        </div>
+
+                        <button
+                            type="button"
+                            class="secondary-button settings-logout"
+                            id="settingsLogoutButton"
+                        >
+                            <i class="fa-solid fa-right-from-bracket"></i>
+                            Log out
+                        </button>
+
+                    </article>
+
+                </section>
+
+            </div>
+
+            <!-- FOOTER -->
+
+            <footer class="admin-footer">
+                <span>LifeTrack Administration</span>
+                <span>© 2026 Potter Tech Creation</span>
+            </footer>
+
+        </main>
+
+    </div>
+
+</body>
+</html>               
