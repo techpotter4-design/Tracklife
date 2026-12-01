@@ -839,7 +839,34 @@ async function checkUserAccess(user) {
         return;
 
     }
-       
+      /* =====================================
+   ADMIN AUTHORIZATION CHECK
+===================================== */
+
+const {
+    data: isAdmin,
+    error: adminError
+} = await supabaseClient.rpc(
+    "is_lifetrack_admin"
+);
+
+if (adminError) {
+    console.error(
+        "Admin authorization check failed:",
+        adminError
+    );
+
+    showAuthMessage(
+        "We could not verify administrator access. Please try again."
+    );
+
+    return;
+}
+
+if (isAdmin === true) {
+    window.location.replace("admin.html");
+    return;
+} 
 
     /* CHECK USER SUBSCRIPTION */
 
