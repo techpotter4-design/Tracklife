@@ -273,6 +273,5 @@
     protectPage();
 
 })();
-.eq("user_id", user.id)
-.maybeSingle();
+
                
