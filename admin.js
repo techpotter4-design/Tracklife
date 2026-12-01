@@ -513,3 +513,767 @@
        END OF PART 1
        Paste Part 2 directly below this section.
     ===================================================== */
+
+/* =========================================================
+   PART 2: DASHBOARD DATA, PAYMENTS, VOUCHERS AND CUSTOMERS
+========================================================= */
+
+/* =========================================================
+   11. OVERVIEW STATISTICS
+========================================================= */
+
+function renderOverview() {
+    const profiles = state.profiles;
+    const subscriptions = state.subscriptions;
+    const payments = state.payments;
+    const vouchers = state.vouchers;
+
+    const activeSubscriptions = subscriptions.filter(item => {
+        return (
+            item.status === "active" &&
+            (!item.ends_at || new Date(item.ends_at) > new Date())
+        );
+    });
+
+    const pendingPayments = payments.filter(
+        item => item.status === "pending"
+    );
+
+    const approvedPayments = payments.filter(
+        item => item.status === "approved"
+    );
+
+    const revenue = approvedPayments.reduce((total, payment) => {
+        return total + (PLAN_PRICES[payment.requested_plan] || 0);
+    }, 0);
+
+    const redeemedVouchers = vouchers.filter(
+        item => Number(item.used_count || 0) > 0
+    );
+
+    const availableVouchers = vouchers.filter(item => {
+        return (
+            item.is_active &&
+            Number(item.used_count || 0) <
+                Number(item.max_uses || 1) &&
+            (!item.expires_at ||
+                new Date(item.expires_at) > new Date())
+        );
+    });
+
+    $("totalCustomers").textContent = profiles.length;
+    $("activeSubscriptions").textContent =
+        activeSubscriptions.length;
+
+    $("pendingPayments").textContent =
+        pendingPayments.length;
+
+    $("totalRevenue").textContent =
+        formatMoney(revenue, "KES");
+
+    $("pendingPaymentCount").textContent =
+        pendingPayments.length;
+
+    $("totalVouchers").textContent =
+        vouchers.length;
+
+    $("redeemedVouchers").textContent =
+        redeemedVouchers.length;
+
+    $("availableVouchers").textContent =
+        availableVouchers.length;
+
+    const recent = payments.slice(0, 6);
+    const table = $("recentPaymentsTable");
+
+    if (!recent.length) {
+        showTableMessage(
+            "recentPaymentsTable",
+            4,
+            "No payment submissions have been recorded."
+        );
+        return;
+    }
+
+    table.innerHTML = recent.map(payment => `
+        <tr>
+            <td>
+                <strong>
+                    ${escapeHTML(payment.customer_name || "Customer")}
+                </strong>
+            </td>
+
+            <td>${escapeHTML(getPlanName(payment.requested_plan))}</td>
+
+            <td>
+                ${escapeHTML(
+                    formatMoney(
+                        payment.amount_paid,
+                        payment.currency || "KES"
+                    )
+                )}
+            </td>
+
+            <td>${statusBadge(payment.status)}</td>
+        </tr>
+    `).join("");
+}
+
+/* =========================================================
+   12. PAYMENT FILTERING
+========================================================= */
+
+function getFilteredPayments() {
+    const search = $("paymentSearch").value
+        .trim()
+        .toLowerCase();
+
+    const status = $("paymentStatusFilter").value;
+
+    return state.payments.filter(payment => {
+        const searchable = [
+            payment.customer_name,
+            payment.customer_email,
+            payment.customer_phone,
+            payment.transaction_reference,
+            payment.sender_binance_id,
+            payment.payer_phone
+        ].join(" ").toLowerCase();
+
+        const matchesSearch =
+            !search || searchable.includes(search);
+
+        const matchesStatus =
+            status === "all" || payment.status === status;
+
+        return matchesSearch && matchesStatus;
+    });
+}
+
+/* =========================================================
+   13. PAYMENT TABLE
+========================================================= */
+
+function renderPayments() {
+    const table = $("paymentsTable");
+    const payments = getFilteredPayments();
+
+    if (!payments.length) {
+        showTableMessage(
+            "paymentsTable",
+            7,
+            "No matching payment records were found."
+        );
+        return;
+    }
+
+    table.innerHTML = payments.map(payment => `
+        <tr>
+            <td>
+                <strong>
+                    ${escapeHTML(payment.customer_name || "Customer")}
+                </strong>
+                <br>
+                <small>
+                    ${escapeHTML(payment.customer_email || "")}
+                </small>
+            </td>
+
+            <td>
+                ${escapeHTML(getPlanName(payment.requested_plan))}
+            </td>
+
+            <td>
+                ${escapeHTML(payment.payment_method || "—")}
+            </td>
+
+            <td>
+                ${escapeHTML(
+                    formatMoney(
+                        payment.amount_paid,
+                        payment.currency || "KES"
+                    )
+                )}
+            </td>
+
+            <td>
+                ${escapeHTML(payment.transaction_reference || "—")}
+            </td>
+
+            <td>${statusBadge(payment.status)}</td>
+
+            <td>
+                <button
+                    type="button"
+                    data-payment-action="view"
+                    data-id="${escapeHTML(payment.id)}"
+                >
+                    View details
+                </button>
+            </td>
+        </tr>
+    `).join("");
+
+    table.querySelectorAll("[data-payment-action='view']")
+        .forEach(button => {
+            button.addEventListener("click", () => {
+                showPaymentDetails(button.dataset.id);
+            });
+        });
+}
+
+/* =========================================================
+   14. PAYMENT DETAILS AND RECEIPT
+========================================================= */
+
+async function showPaymentDetails(paymentId) {
+    const payment = state.payments.find(
+        item => item.id === paymentId
+    );
+
+    if (!payment) return;
+
+    const panel = $("paymentDetailPanel");
+
+    panel.hidden = false;
+
+    let receiptContent = `
+        <p>Receipt information is not available.</p>
+    `;
+
+    if (payment.screenshot_path) {
+        const {
+            data,
+            error
+        } = await state.supabase
+            .storage
+            .from(RECEIPT_BUCKET)
+            .createSignedUrl(payment.screenshot_path, 3600);
+
+        if (!error && data?.signedUrl) {
+            const receiptUrl = escapeHTML(data.signedUrl);
+
+            const isPDF = payment.screenshot_path
+                .toLowerCase()
+                .endsWith(".pdf");
+
+            receiptContent = `
+                <a
+                    href="${receiptUrl}"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="secondary-button"
+                >
+                    <i class="fa-solid fa-file-arrow-up"></i>
+                    Open payment receipt
+                </a>
+
+                ${isPDF ? "" : `
+                    <img
+                        src="${receiptUrl}"
+                        alt="Customer payment receipt"
+                        loading="lazy"
+                    >
+                `}
+            `;
+        } else {
+            receiptContent = `
+                <p>
+                    Receipt access is not configured yet.
+                    The private storage bucket needs an
+                    administrator-only read policy.
+                </p>
+            `;
+        }
+    }
+
+    const details = [
+        ["Customer name", payment.customer_name],
+        ["Customer email", payment.customer_email],
+        ["Customer phone", payment.customer_phone],
+        ["Country", payment.country],
+        ["Selected plan", getPlanName(payment.requested_plan)],
+        ["Payment method", payment.payment_method],
+        ["Amount paid", formatMoney(
+            payment.amount_paid,
+            payment.currency || "KES"
+        )],
+        ["Transaction reference", payment.transaction_reference],
+        ["Airtel payer phone", payment.payer_phone],
+        ["Sender Binance ID", payment.sender_binance_id],
+        ["Voucher delivery method", payment.delivery_method],
+        ["Payment status", payment.status],
+        ["Submitted", formatDate(payment.created_at)],
+        ["Customer note", payment.note]
+    ];
+
+    const detailRows = details.map(([label, value]) => `
+        <p>
+            <strong>${escapeHTML(label)}:</strong>
+            ${escapeHTML(value || "Not provided")}
+        </p>
+    `).join("");
+
+    const actions = payment.status === "pending"
+        ? `
+            <button
+                type="button"
+                class="primary-button"
+                id="approvePaymentButton"
+            >
+                <i class="fa-solid fa-check"></i>
+                Approve and generate voucher
+            </button>
+
+            <button
+                type="button"
+                class="secondary-button"
+                id="rejectPaymentButton"
+            >
+                <i class="fa-solid fa-xmark"></i>
+                Reject payment
+            </button>
+        `
+        : `
+            <p>
+                This payment has already been processed.
+            </p>
+        `;
+
+    panel.innerHTML = `
+        <div class="panel-heading">
+            <div>
+                <h3>Payment Submission Details</h3>
+                <p>
+                    Reference:
+                    ${escapeHTML(payment.id)}
+                </p>
+            </div>
+
+            <button
+                type="button"
+                class="secondary-button"
+                id="closePaymentDetails"
+            >
+                Close
+            </button>
+        </div>
+
+        <div class="payment-detail-content">
+            ${detailRows}
+
+            <h4>Uploaded Payment Receipt</h4>
+
+            ${receiptContent}
+
+            <h4>Payment Review</h4>
+
+            <div class="payment-review-actions">
+                ${actions}
+            </div>
+        </div>
+    `;
+
+    $("closePaymentDetails").addEventListener("click", () => {
+        panel.hidden = true;
+        panel.innerHTML = "";
+    });
+
+    if (payment.status === "pending") {
+        $("approvePaymentButton").addEventListener(
+            "click",
+            () => approvePayment(payment.id)
+        );
+
+        $("rejectPaymentButton").addEventListener(
+            "click",
+            () => rejectPayment(payment.id)
+        );
+    }
+
+    panel.scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+    });
+}
+
+/* =========================================================
+   15. APPROVE PAYMENT
+========================================================= */
+
+async function approvePayment(paymentId) {
+    const confirmed = window.confirm(
+        "Confirm that you have verified this payment and want to approve it?"
+    );
+
+    if (!confirmed) return;
+
+    const button = $("approvePaymentButton");
+
+    if (button) {
+        button.disabled = true;
+        button.textContent = "Processing...";
+    }
+
+    try {
+        const {
+            data,
+            error
+        } = await state.supabase.rpc(
+            "admin_approve_payment",
+            {
+                p_payment_id: paymentId
+            }
+        );
+
+        if (error) throw error;
+
+        if (!data?.success) {
+            throw new Error(
+                "The payment approval could not be completed."
+            );
+        }
+
+        const voucherCode = data.voucher_code || "";
+
+        window.alert(
+            "Payment approved successfully.\n\n" +
+            "Plan: " + getPlanName(data.plan) + "\n" +
+            "Generated voucher: " + voucherCode +
+            "\n\nThe customer must redeem this voucher " +
+            "before accessing the dashboard."
+        );
+
+        $("paymentDetailPanel").hidden = true;
+
+        await refreshDashboard();
+
+    } catch (error) {
+        console.error("Payment approval failed:", error);
+
+        window.alert(
+            error.message || "Unable to approve this payment."
+        );
+
+        if (button) {
+            button.disabled = false;
+            button.textContent = "Approve and generate voucher";
+        }
+    }
+}
+
+/* =========================================================
+   16. REJECT PAYMENT
+========================================================= */
+
+async function rejectPayment(paymentId) {
+    const reason = window.prompt(
+        "Enter the reason for rejecting this payment:"
+    );
+
+    if (reason === null) return;
+
+    if (reason.trim().length < 3) {
+        window.alert(
+            "Please enter a clear rejection reason."
+        );
+        return;
+    }
+
+    try {
+        const {
+            data,
+            error
+        } = await state.supabase.rpc(
+            "admin_reject_payment",
+            {
+                p_payment_id: paymentId,
+                p_reason: reason.trim()
+            }
+        );
+
+        if (error) throw error;
+
+        if (!data?.success) {
+            throw new Error(
+                "The payment rejection could not be completed."
+            );
+        }
+
+        window.alert("Payment rejected.");
+
+        $("paymentDetailPanel").hidden = true;
+
+        await refreshDashboard();
+
+    } catch (error) {
+        console.error("Payment rejection failed:", error);
+
+        window.alert(
+            error.message || "Unable to reject this payment."
+        );
+    }
+}
+
+/* =========================================================
+   17. VOUCHER STATUS
+========================================================= */
+
+function getVoucherStatus(voucher) {
+    if (!voucher.is_active) {
+        return "revoked";
+    }
+
+    if (
+        voucher.expires_at &&
+        new Date(voucher.expires_at) <= new Date()
+    ) {
+        return "expired";
+    }
+
+    if (
+        Number(voucher.used_count || 0) >=
+        Number(voucher.max_uses || 1)
+    ) {
+        return "redeemed";
+    }
+
+    return "unused";
+}
+
+/* =========================================================
+   18. VOUCHER FILTERING
+========================================================= */
+
+function getFilteredVouchers() {
+    const search = $("voucherSearch").value
+        .trim()
+        .toLowerCase();
+
+    const plan = $("voucherPlanFilter").value;
+    const status = $("voucherStatusFilter").value;
+
+    return state.vouchers.filter(voucher => {
+        const voucherStatus = getVoucherStatus(voucher);
+
+        const matchesSearch =
+            !search ||
+            String(voucher.code || "")
+                .toLowerCase()
+                .includes(search);
+
+        const matchesPlan =
+            plan === "all" || voucher.plan === plan;
+
+        const matchesStatus =
+            status === "all" ||
+            voucherStatus === status;
+
+        return (
+            matchesSearch &&
+            matchesPlan &&
+            matchesStatus
+        );
+    });
+}
+
+/* =========================================================
+   19. VOUCHER TABLE AND STATISTICS
+========================================================= */
+
+function renderVouchers() {
+    const table = $("vouchersTable");
+    const vouchers = getFilteredVouchers();
+
+    const unused = state.vouchers.filter(
+        item => getVoucherStatus(item) === "unused"
+    );
+
+    const redeemed = state.vouchers.filter(
+        item => getVoucherStatus(item) === "redeemed"
+    );
+
+    const revoked = state.vouchers.filter(
+        item => getVoucherStatus(item) === "revoked"
+    );
+
+    $("voucherCountAll").textContent =
+        state.vouchers.length;
+
+    $("voucherCountUnused").textContent =
+        unused.length;
+
+    $("voucherCountRedeemed").textContent =
+        redeemed.length;
+
+    $("voucherCountRevoked").textContent =
+        revoked.length;
+
+    if (!vouchers.length) {
+        showTableMessage(
+            "vouchersTable",
+            6,
+            "No matching vouchers were found."
+        );
+        return;
+    }
+
+    table.innerHTML = vouchers.map(voucher => {
+        const status = getVoucherStatus(voucher);
+
+        return `
+            <tr>
+                <td>
+                    <strong>${escapeHTML(voucher.code)}</strong>
+                </td>
+
+                <td>
+                    ${escapeHTML(getPlanName(voucher.plan))}
+                </td>
+
+                <td>${formatDate(voucher.created_at)}</td>
+
+                <td>${formatDate(voucher.expires_at)}</td>
+
+                <td>${statusBadge(status)}</td>
+
+                <td>
+                    ${
+                        voucher.is_active
+                            ? `
+                                <button
+                                    type="button"
+                                    class="danger-button"
+                                    data-voucher-action="revoke"
+                                    data-id="${escapeHTML(voucher.id)}"
+                                >
+                                    Revoke
+                                </button>
+                            `
+                            : "—"
+                    }
+                </td>
+            </tr>
+        `;
+    }).join("");
+
+    table.querySelectorAll("[data-voucher-action='revoke']")
+        .forEach(button => {
+            button.addEventListener("click", () => {
+                deactivateVoucher(button.dataset.id);
+            });
+        });
+}
+
+/* =========================================================
+   20. CREATE VOUCHER
+========================================================= */
+
+async function createVoucher() {
+    const plan = window.prompt(
+        "Choose a plan:\nstandard\nadvanced\npro"
+    );
+
+    if (plan === null) return;
+
+    const normalizedPlan = plan.trim().toLowerCase();
+
+    if (!PLAN_PRICES[normalizedPlan]) {
+        window.alert(
+            "Invalid plan. Use standard, advanced or pro."
+        );
+        return;
+    }
+
+    const expiryInput = window.prompt(
+        "Enter expiry date and time (optional).\n" +
+        "Example: 2027-01-30T23:59\n" +
+        "Leave blank for no expiry."
+    );
+
+    if (expiryInput === null) return;
+
+    let expiresAt = null;
+
+    if (expiryInput.trim()) {
+        const expiryDate = new Date(expiryInput);
+
+        if (
+            Number.isNaN(expiryDate.getTime()) ||
+            expiryDate <= new Date()
+        ) {
+            window.alert(
+                "Enter a valid future expiry date."
+            );
+            return;
+        }
+
+        expiresAt = expiryDate.toISOString();
+    }
+
+    const usesInput = window.prompt(
+        "Maximum number of redemptions?",
+        "1"
+    );
+
+    if (usesInput === null) return;
+
+    const maxUses = Number(usesInput);
+
+    if (
+        !Number.isInteger(maxUses) ||
+        maxUses < 1 ||
+        maxUses > 1000
+    ) {
+        window.alert(
+            "Enter a whole number between 1 and 1000."
+        );
+        return;
+    }
+
+    try {
+        const {
+            data,
+            error
+        } = await state.supabase.rpc(
+            "admin_create_voucher",
+            {
+                p_plan: normalizedPlan,
+                p_expires_at: expiresAt,
+                p_max_uses: maxUses
+            }
+        );
+
+        if (error) throw error;
+
+        if (!data?.success) {
+            throw new Error(
+                "Voucher creation failed."
+            );
+        }
+
+        window.alert(
+            "Voucher created successfully.\n\n" +
+            "Code: " + data.code + "\n" +
+            "Plan: " + getPlanName(data.plan) + "\n" +
+            "Maximum uses: " + maxUses
+        );
+
+        await refreshDashboard();
+
+    } catch (error) {
+        console.error("Voucher creation failed:", error);
+
+        window.alert(
+            error.message || "Unable to create voucher."
+        );
+    }
+}
+
+/* =========================================================
+   21. REVOKE VOUCHER
+
+   We deactivate vouchers rather than deleting records.
+   This preserves the audit trail and redemption history.
+========================
+*/
