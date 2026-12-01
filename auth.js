@@ -839,6 +839,51 @@ async function checkUserAccess(user) {
         return;
 
     }
+       /* =====================================
+       ADMIN AUTHORIZATION CHECK
+    ===================================== */
+
+    if (
+        user.email?.toLowerCase() ===
+        "techpotter4@gmail.com"
+    ) {
+
+        const {
+            data: isAdmin,
+            error: adminError
+        } = await supabaseClient.rpc(
+            "is_lifetrack_admin"
+        );
+
+        if (adminError) {
+
+            console.error(
+                "Admin authorization check failed:",
+                adminError
+            );
+
+            showAuthMessage(
+                "We could not verify administrator access. Please try again."
+            );
+
+            return;
+
+        }
+
+        if (isAdmin === true) {
+
+            window.location.replace("admin.html");
+            return;
+
+        }
+
+        showAuthMessage(
+            "This account is not registered as a LifeTrack administrator."
+        );
+
+        return;
+
+    }
 
 
     /* CHECK USER SUBSCRIPTION */
