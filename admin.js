@@ -1313,3 +1313,118 @@ async function deactivateVoucher(voucherId) {
         );
     }
 }
+/* =========================================================
+   22. CUSTOMER FILTERING
+========================================================= */
+
+function getFilteredCustomers() {
+    const search = $("customerSearch").value
+        .trim()
+        .toLowerCase();
+
+    const plan = $("customerPlanFilter").value;
+
+    return state.profiles.filter(profile => {
+        const subscription = state.subscriptions.find(
+            item => item.user_id === profile.id
+        );
+
+        const customerPlan = subscription?.plan || "";
+
+        const searchable = [
+            profile.username,
+            profile.email,
+            profile.whatsapp
+        ].join(" ").toLowerCase();
+
+        const matchesSearch =
+            !search || searchable.includes(search);
+
+        const matchesPlan =
+            plan === "all" || customerPlan === plan;
+
+        return matchesSearch && matchesPlan;
+    });
+}
+
+/* =========================================================
+   23. CUSTOMER TABLE
+========================================================= */
+
+function renderCustomers() {
+    const table = $("customersTable");
+    const customers = getFilteredCustomers();
+
+    if (!customers.length) {
+        showTableMessage(
+            "customersTable",
+            6,
+            "No matching customer profiles were found."
+        );
+        return;
+    }
+
+    table.innerHTML = customers.map(profile => {
+        const subscription = state.subscriptions.find(
+            item => item.user_id === profile.id
+        );
+
+        const plan = subscription?.plan
+            ? getPlanName(subscription.plan)
+            : "No plan";
+
+        const status = subscription?.status || "pending";
+
+        return `
+            <tr>
+                <td>
+                    <strong>
+                        ${escapeHTML(profile.username || "Customer")}
+                    </strong>
+                </td>
+
+                <td>${escapeHTML(profile.email || "—")}</td>
+
+                <td>${escapeHTML(profile.whatsapp || "—")}</td>
+
+                <td>
+                    ${escapeHTML(plan)}
+                    <br>
+                    ${statusBadge(status)}
+                </td>
+
+                <td>${formatDate(profile.created_at)}</td>
+
+                <td>
+                    ${
+                        profile.email
+                            ? `
+                                <button
+                                    type="button"
+                                    data-customer-action="notify"
+                                    data-email="${escapeHTML(profile.email)}"
+                                >
+                                    Notify
+                                </button>
+                            `
+                            : "—"
+                    }
+                </td>
+            </tr>
+        `;
+    }).join("");
+
+    table.querySelectorAll("[data-customer-action='notify']")
+        .forEach(button => {
+            button.addEventListener("click", () => {
+                openIndividualNotification(
+                    button.dataset.email
+                );
+            });
+        });
+}
+
+/* =========================================================
+   END OF PART 2
+   Paste Part 3 directly below this section.
+========================================================= */
