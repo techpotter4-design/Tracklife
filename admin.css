@@ -773,3 +773,723 @@ tbody tr:hover {
    END OF PART 1
    Continue with Part 2
 ========================= */
+
+/* =========================================================
+   LIFETRACK ADMIN DASHBOARD
+   Main stylesheet
+   Part 2 of 2
+========================================================= */
+
+/* =========================
+   16. FILTER BARS
+========================= */
+
+.filter-bar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 11px;
+    margin-bottom: 18px;
+}
+
+.filter-bar input {
+    flex: 1 1 240px;
+}
+
+.filter-bar select {
+    flex: 0 1 175px;
+}
+
+/* =========================
+   17. INPUTS AND FORMS
+========================= */
+
+input,
+select,
+textarea {
+    width: 100%;
+    min-width: 0;
+    outline: none;
+    border: 1px solid var(--border-dark);
+    border-radius: 9px;
+    background: #ffffff;
+    color: var(--text);
+    font-size: 12px;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+input,
+select {
+    min-height: 43px;
+    padding: 0 13px;
+}
+
+textarea {
+    min-height: 120px;
+    padding: 12px 13px;
+    resize: vertical;
+    line-height: 1.6;
+}
+
+input::placeholder,
+textarea::placeholder {
+    color: #a0aaba;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+input:disabled,
+select:disabled,
+textarea:disabled {
+    background: #f1f5f9;
+    color: #94a3b8;
+    cursor: not-allowed;
+}
+
+select {
+    cursor: pointer;
+}
+
+/* =========================
+   18. BUTTONS
+========================= */
+
+.primary-button,
+.secondary-button {
+    min-height: 42px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    padding: 0 17px;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    font-size: 11px;
+    font-weight: 700;
+    transition: 0.2s ease;
+}
+
+.primary-button {
+    background: var(--primary);
+    color: #ffffff;
+    box-shadow: 0 3px 8px rgba(37, 99, 235, 0.15);
+}
+
+.primary-button:hover {
+    background: var(--primary-dark);
+    box-shadow: 0 5px 14px rgba(37, 99, 235, 0.22);
+    transform: translateY(-1px);
+}
+
+.secondary-button {
+    border-color: var(--border-dark);
+    background: #ffffff;
+    color: #475569;
+}
+
+.secondary-button:hover {
+    border-color: #b8c9e5;
+    background: #f8fbff;
+    color: var(--primary);
+}
+
+.primary-button:active,
+.secondary-button:active {
+    transform: scale(0.98);
+}
+
+/* =========================
+   19. PAYMENT DETAIL PANEL
+========================= */
+
+.payment-detail-panel {
+    margin-top: 20px;
+    padding: 22px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    box-shadow: var(--shadow-sm);
+}
+
+.payment-detail-panel h3 {
+    margin-bottom: 15px;
+    font-family: "Manrope", sans-serif;
+    font-size: 16px;
+    font-weight: 800;
+}
+
+.payment-detail-panel h4 {
+    margin: 20px 0 10px;
+    font-size: 12px;
+}
+
+.payment-detail-panel p {
+    margin: 7px 0;
+    color: var(--text-secondary);
+    font-size: 12px;
+    overflow-wrap: anywhere;
+}
+
+.payment-detail-panel img {
+    max-width: 100%;
+    max-height: 350px;
+    margin-top: 12px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    object-fit: contain;
+}
+
+.payment-detail-panel button {
+    margin: 12px 8px 0 0;
+}
+
+/* =========================
+   20. STATUS LABELS
+========================= */
+
+.status,
+.payment-status,
+.voucher-status {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 5px 9px;
+    border-radius: 30px;
+    background: var(--info-bg);
+    color: var(--info);
+    font-size: 9px;
+    font-weight: 800;
+    text-transform: capitalize;
+}
+
+.status.pending,
+.payment-status.pending,
+.voucher-status.pending {
+    background: var(--warning-bg);
+    color: var(--warning);
+}
+
+.status.approved,
+.status.active,
+.payment-status.approved,
+.voucher-status.redeemed {
+    background: var(--success-bg);
+    color: var(--success);
+}
+
+.status.rejected,
+.status.revoked,
+.payment-status.rejected,
+.voucher-status.revoked {
+    background: var(--danger-bg);
+    color: var(--danger);
+}
+
+.status.unused,
+.voucher-status.unused {
+    background: var(--info-bg);
+    color: var(--info);
+}
+
+/* =========================
+   21. NOTIFICATION LAYOUT
+========================= */
+
+.notification-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(280px, 0.85fr);
+    align-items: start;
+    gap: 20px;
+}
+
+.notification-compose {
+    overflow: hidden;
+}
+
+.notification-compose form {
+    display: flex;
+    flex-direction: column;
+    padding: 21px;
+}
+
+.notification-compose form label {
+    margin: 13px 0 7px;
+    color: #475569;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.notification-compose form label:first-child {
+    margin-top: 0;
+}
+
+.notification-compose form input,
+.notification-compose form select,
+.notification-compose form textarea {
+    width: 100%;
+}
+
+.notification-compose form textarea {
+    min-height: 145px;
+}
+
+.notification-compose form select {
+    min-height: 44px;
+}
+
+#individualRecipientField {
+    margin-top: 10px;
+}
+
+.send-notification-button {
+    width: 100%;
+    min-height: 46px;
+    margin-top: 21px;
+    font-size: 12px;
+}
+
+.form-feedback {
+    min-height: 20px;
+    margin-top: 10px;
+    color: var(--text-secondary);
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+.form-feedback.success {
+    color: var(--success);
+}
+
+.form-feedback.error {
+    color: var(--danger);
+}
+
+/* =========================
+   22. NOTIFICATION HISTORY
+========================= */
+
+.notification-history-panel {
+    overflow: hidden;
+}
+
+#notificationHistory {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+}
+
+#notificationHistory > div {
+    padding: 16px 19px;
+    border-bottom: 1px solid var(--border);
+}
+
+#notificationHistory > div:last-child {
+    border-bottom: 0;
+}
+
+#notificationHistory h4 {
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+#notificationHistory p {
+    margin-top: 5px;
+    color: var(--text-secondary);
+    font-size: 11px;
+    overflow-wrap: anywhere;
+}
+
+#notificationHistory small {
+    display: block;
+    margin-top: 8px;
+    color: var(--text-muted);
+    font-size: 10px;
+}
+
+/* =========================
+   23. CUSTOMER AND VOUCHER
+       ACTION BUTTONS
+========================= */
+
+.table-container button {
+    min-height: 30px;
+    margin: 2px;
+    padding: 5px 9px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: #ffffff;
+    color: var(--text-secondary);
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.table-container button:hover {
+    border-color: #b9cdf3;
+    background: var(--primary-light);
+    color: var(--primary);
+}
+
+.table-container button.danger-button {
+    border-color: #f4c9ce;
+    background: var(--danger-bg);
+    color: var(--danger);
+}
+
+.table-container button.success-button {
+    border-color: #c5ead5;
+    background: var(--success-bg);
+    color: var(--success);
+}
+
+/* =========================
+   24. SETTINGS
+========================= */
+
+.settings-panel {
+    max-width: 650px;
+    overflow: hidden;
+}
+
+.settings-information {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    padding: 23px 21px;
+}
+
+.settings-information span {
+    color: var(--text-secondary);
+    font-size: 11px;
+}
+
+.settings-information strong {
+    color: var(--text);
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+.settings-logout {
+    margin: 0 21px 22px;
+    border-color: #f0c8cc;
+    color: var(--danger);
+}
+
+.settings-logout:hover {
+    border-color: var(--danger);
+    background: var(--danger-bg);
+    color: var(--danger);
+}
+
+/* =========================
+   25. FOOTER
+========================= */
+
+.admin-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 17px 34px;
+    border-top: 1px solid var(--border);
+    background: #ffffff;
+    color: var(--text-muted);
+    font-size: 10px;
+}
+
+/* =========================
+   26. SCROLLBARS
+========================= */
+
+.admin-sidebar::-webkit-scrollbar,
+.table-container::-webkit-scrollbar {
+    width: 5px;
+    height: 5px;
+}
+
+.admin-sidebar::-webkit-scrollbar-thumb {
+    border-radius: 10px;
+    background: #34445d;
+}
+
+.table-container::-webkit-scrollbar-thumb {
+    border-radius: 10px;
+    background: #cbd5e1;
+}
+
+/* =========================
+   27. TABLET RESPONSIVENESS
+========================= */
+
+@media (max-width: 1100px) {
+    :root {
+        --sidebar-width: 225px;
+    }
+
+    .admin-content {
+        padding: 25px 22px;
+    }
+
+    .admin-topbar {
+        padding: 14px 22px;
+    }
+
+    .statistics-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .overview-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .notification-layout {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* =========================
+   28. MOBILE RESPONSIVENESS
+========================= */
+
+@media (max-width: 760px) {
+    :root {
+        --topbar-height: 70px;
+    }
+
+    .admin-sidebar {
+        width: 275px;
+        max-width: 85vw;
+        transform: translateX(-100%);
+    }
+
+    .admin-sidebar.open {
+        transform: translateX(0);
+    }
+
+    .sidebar-overlay.active {
+        display: block;
+    }
+
+    .admin-main {
+        margin-left: 0;
+    }
+
+    .admin-topbar {
+        min-height: var(--topbar-height);
+        justify-content: flex-start;
+        gap: 13px;
+        padding: 12px 15px;
+    }
+
+    .mobile-menu-button {
+        display: inline-flex;
+    }
+
+    .topbar-heading {
+        min-width: 0;
+    }
+
+    .topbar-heading h1 {
+        font-size: 18px;
+    }
+
+    .topbar-heading > span {
+        font-size: 8px;
+    }
+
+    .topbar-actions {
+        gap: 8px;
+        margin-left: auto;
+    }
+
+    .topbar-date {
+        display: none;
+    }
+
+    .admin-content {
+        padding: 22px 15px;
+    }
+
+    .welcome-section {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 13px;
+    }
+
+    .welcome-section h2 {
+        font-size: 19px;
+    }
+
+    .section-intro {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .section-intro h2 {
+        font-size: 19px;
+    }
+
+    .section-intro > button {
+        width: 100%;
+    }
+
+    .statistics-grid {
+        gap: 11px;
+    }
+
+    .stat-card {
+        padding: 15px;
+    }
+
+    .stat-card-top {
+        align-items: flex-start;
+        font-size: 10px;
+    }
+
+    .stat-card-top i {
+        width: 30px;
+        height: 30px;
+        font-size: 12px;
+    }
+
+    .stat-card > strong {
+        font-size: 23px;
+    }
+
+    .compact-stats .stat-card {
+        padding: 14px;
+    }
+
+    .compact-stats .stat-card > strong {
+        font-size: 21px;
+    }
+
+    .filter-bar {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .filter-bar input,
+    .filter-bar select,
+    .filter-bar button {
+        width: 100%;
+        flex: auto;
+    }
+
+    .voucher-summary {
+        gap: 7px;
+        padding: 13px;
+    }
+
+    .voucher-summary > div {
+        padding: 12px 8px;
+    }
+
+    .voucher-summary span {
+        font-size: 9px;
+    }
+
+    .voucher-summary strong {
+        font-size: 19px;
+    }
+
+    .panel-heading {
+        padding: 15px;
+    }
+
+    .notification-compose form {
+        padding: 16px;
+    }
+
+    .payment-detail-panel {
+        padding: 16px;
+    }
+
+    .admin-footer {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 5px;
+        padding: 15px;
+    }
+}
+
+/* =========================
+   29. SMALL MOBILE DEVICES
+========================= */
+
+@media (max-width: 420px) {
+    .admin-content {
+        padding: 18px 11px;
+    }
+
+    .statistics-grid {
+        gap: 9px;
+    }
+
+    .stat-card {
+        padding: 12px;
+    }
+
+    .stat-card-top {
+        font-size: 9px;
+    }
+
+    .stat-card > strong {
+        font-size: 21px;
+    }
+
+    .compact-stats .stat-card > strong {
+        font-size: 19px;
+    }
+
+    .system-status {
+        font-size: 9px;
+    }
+
+    .topbar-heading h1 {
+        font-size: 16px;
+    }
+
+    .icon-button,
+    .mobile-menu-button {
+        width: 36px;
+        height: 36px;
+    }
+
+    .voucher-summary {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+/* =========================
+   30. ACCESSIBILITY
+========================= */
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+    outline: 3px solid rgba(37, 99, 235, 0.2);
+    outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
+/* =========================
+   END OF ADMIN CSS
+========================= */
+
