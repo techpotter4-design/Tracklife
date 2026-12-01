@@ -246,7 +246,7 @@
 
                     window.lifeTrackUser = null;
 
-                    window.location.replace("auth.html");
+                    document.location.replace("auth.html");
 
                 } catch (error) {
                     console.error(
