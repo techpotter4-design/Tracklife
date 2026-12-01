@@ -440,7 +440,45 @@
 
                 </section>
 
-                                                <option value="individual">Individual customer</option>
+                <!-- NOTIFICATIONS -->
+
+                <section class="admin-view" id="view-notifications">
+
+                    <div class="section-intro">
+                        <div>
+                            <h2>Notification Centre</h2>
+                            <p>Send announcements and updates to LifeTrack customers.</p>
+                        </div>
+                    </div>
+
+                    <div class="notification-layout">
+
+                        <article class="admin-panel notification-compose">
+
+                            <div class="panel-heading">
+                                <div>
+                                    <h3>Compose Notification</h3>
+                                    <p>Choose who should receive your message.</p>
+                                </div>
+                                <i class="fa-solid fa-paper-plane panel-icon"></i>
+                            </div>
+
+                            <form id="notificationForm">
+
+                                <label for="notificationTitle">Notification Title</label>
+                                <input type="text" id="notificationTitle" maxlength="120" placeholder="Enter notification title" required>
+
+                                <label for="notificationMessage">Message</label>
+                                <textarea id="notificationMessage" rows="6" maxlength="3000" placeholder="Write your message to customers..." required></textarea>
+
+                                <label for="notificationAudience">Recipients</label>
+                                <select id="notificationAudience" required>
+                                    <option value="all">All registered users</option>
+                                    <option value="standard">Standard subscribers</option>
+                                    <option value="advanced">Advanced subscribers</option>
+                                    <option value="pro">Pro subscribers</option>
+                                    <option value="individual">Individual customer</option>
+                                                        <option value="individual">Individual customer</option>
                                 </select>
 
                                 <div id="individualRecipientField" hidden>
@@ -596,4 +634,4 @@
     </div>
 
 </body>
-</html>               
+</html>
