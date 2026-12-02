@@ -401,28 +401,69 @@
     </div>
 
     <!-- Image Viewer -->
+    
+    <!-- Notification Image Viewer -->
     <div
         id="notification-image-viewer"
-        class="image-viewer"
+        class="notification-image-viewer"
         aria-hidden="true"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Notification image viewer"
     >
 
-        <button
-            type="button"
-            id="close-image-viewer"
-            class="close-image-viewer"
-            aria-label="Close image"
-        >
-            ×
-        </button>
+        <div class="notification-viewer-content">
 
-        <img
-            id="notification-viewer-image"
-            src=""
-            alt="Notification attachment"
-        >
+            <button
+                type="button"
+                id="close-image-viewer"
+                class="notification-viewer-close"
+                aria-label="Close image viewer"
+            >
+                &times;
+            </button>
+
+            <img
+                id="notification-viewer-image"
+                src=""
+                alt="Notification attachment"
+                hidden
+            >
+
+        </div>
 
     </div>
+
+    <!-- Notification Detail Dialog -->
+    <div
+        id="notification-detail-modal"
+        class="notification-detail-modal"
+        aria-hidden="true"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Notification details"
+    >
+
+        <div class="notification-detail-panel">
+
+            <button
+                type="button"
+                id="close-notification-modal"
+                class="notification-modal-close"
+                aria-label="Close notification"
+            >
+                &times;
+            </button>
+
+            <div
+                id="notification-detail-content"
+                class="notification-detail-content"
+            ></div>
+
+        </div>
+
+    </div>
+    
 
     <!-- Notification Detail Dialog -->
     <div
