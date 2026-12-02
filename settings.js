@@ -97,7 +97,7 @@
 
             currentSubscription = user.subscription || null;
 
-            await loadProfile();
+            await withTimeout(loadProfile(), 8000);
             populateSubscription();
 
             initializeTheme();
