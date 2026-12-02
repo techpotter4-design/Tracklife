@@ -1061,4 +1061,77 @@ body.dark-theme {
     }
 
     .notification-card h3 {
+        font-size: 15px;
+    }
+
+    .notification-card-bottom {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .notification-card-actions {
+        width: 100%;
+    }
+
+    .notification-action {
+        flex: 1;
+    }
+
+    .notification-modal-panel {
+        padding: 26px 19px;
+        border-radius: 15px;
+    }
+
+    .notification-detail-title {
+        font-size: 21px;
+    }
+
+    .app-footer {
+        flex-direction: column;
+        gap: 7px;
+    }
+}
+
+/* =========================================================
+   SMALL MOBILE
+========================================================= */
+
+@media (max-width: 390px) {
+    .notifications-content {
+        padding-right: 11px;
+        padding-left: 11px;
+    }
+
+    .notification-welcome {
+        padding: 20px 16px;
+    }
+
+    .welcome-mark {
+        display: none;
+    }
+
+    .notification-stat {
+        padding: 12px 9px;
+    }
+
+    .notification-stat strong {
+        font-size: 21px;
+    }
+
+    .filter-button {
+        padding: 7px 10px;
+        font-size: 10px;
+    }
+
+    .notification-card-actions {
+        flex-direction: column;
+    }
+
+    .notification-action {
+        width: 100%;
+        flex: auto;
+    }
+}
+
+
         
