@@ -1871,8 +1871,7 @@ window.setTimeout(() => {
 
             taskWriteStorage("focus_stats", statistics);
 
-            taskShowFeedback("Focus session completed. Take a b
-reak.");
+            taskShowFeedback("Focus session completed. Take a break.");
             focusIsBreak = true;
             focusRemaining = getBreakDuration() * 60;
         } else {
