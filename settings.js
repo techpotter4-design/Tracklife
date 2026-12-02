@@ -47,17 +47,17 @@
             button.textContent = button.dataset.originalText || "Save";
         }
     }
-
-    function showApplication() {
-        if (loadingScreen) {
-            loadingScreen.classList.add("hide");
-        }
-
-        if (appContainer) {
-            appContainer.classList.add("ready");
-        }
+   function showApplication() {
+    if (loadingScreen) {
+        loadingScreen.classList.add("hide");
     }
 
+    if (appContainer) {
+        appContainer.classList.add("ready");
+    }
+   }
+
+    
     function showApplicationError(message) {
         showApplication();
 
