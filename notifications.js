@@ -1454,4 +1454,20 @@
             );
         }
     }
-   
+       /* =====================================================
+       CLEANUP
+    ===================================================== */
+
+    window.addEventListener("beforeunload", () => {
+        if (notificationChannel && supabase) {
+            supabase.removeChannel(notificationChannel);
+        }
+
+        clearTimeout(toastTimer);
+    });
+
+    /* =====================================================
+       END OF LIFETRACK NOTIFICATION CENTRE
+    ===================================================== */
+
+})();
