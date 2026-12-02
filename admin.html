@@ -470,7 +470,38 @@
 
                                 <label for="notificationMessage">Message</label>
                                 <textarea id="notificationMessage" rows="6" maxlength="3000" placeholder="Write your message to customers..." required></textarea>
+                                
+<label for="notificationImage">Image Attachment (Optional)</label>
 
+<input
+    type="file"
+    id="notificationImage"
+    accept="image/jpeg,image/png,image/webp,image/gif"
+>
+
+<div
+    id="notificationImagePreview"
+    class="notification-image-preview"
+    hidden
+>
+    <img
+        id="notificationPreviewImage"
+        src=""
+        alt="Notification image preview"
+    >
+
+    <button
+        type="button"
+        id="removeNotificationImage"
+    >
+        Remove image
+    </button>
+</div>
+
+<small class="form-hint">
+    JPEG, PNG, WebP or GIF. Maximum file size: 5 MB.
+</small>
+                                
                                 <label for="notificationAudience">Recipients</label>
                                 <select id="notificationAudience" required>
                                     <option value="all">All registered users</option>
