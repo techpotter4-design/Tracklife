@@ -744,4 +744,385 @@
         const filtered = getFilteredTasks();
 
         renderTaskList(filtered);
+        
+        renderKanban(filtered);
+    }
+
+    /* ======================================
+       8. TASK CARDS
+    ====================================== */
+
+    function taskCard(task) {
+        const statusLabels = {
+            pending: "To Do",
+            in_progress: "In Progress",
+            completed: "Completed"
+        };
+
+        const priorityLabels = {
+            low: "Low",
+            normal: "Normal",
+            high: "High"
+        };
+
+        const overdue =
+            task.task_date < todayString() &&
+            task.status !== "completed";
+
+        const actionButtons = task.status === "completed"
+            ? `
+                <button type="button"
+                    data-task-action="pending"
+                    data-task-id="${escapeHTML(task.id)}">
+                    Reopen
+                </button>
+            `
+            : `
+                <button type="button"
+                    data-task-action="complete"
+                    data-task-id="${escapeHTML(task.id)}">
+                    Complete
+                </button>
+            `;
+
+        return `
+            <article class="task-card ${overdue ? "overdue" : ""}">
+
+                <div class="task-card-main">
+
+                    <div class="task-card-heading">
+                        <h4>${escapeHTML(task.title)}</h4>
+
+                        <span class="task-priority ${escapeHTML(task.priority)}">
+                            ${escapeHTML(
+                                priorityLabels[task.priority] || "Normal"
+                            )}
+                        </span>
+                    </div>
+
+                    ${
+                        task.description
+                            ? `<p>${escapeHTML(task.description)}</p>`
+                            : ""
+                    }
+
+                    <div class="task-card-meta">
+
+                        <span>
+                            ${escapeHTML(task.category || "General")}
+                        </span>
+
+                        <span>
+                            ${escapeHTML(task.task_date || "")}
+                        </span>
+
+                        ${
+                            task.due_time
+                                ? `<span>${escapeHTML(
+                                    String(task.due_time).slice(0, 5)
+                                )}</span>`
+                                : ""
+                        }
+
+                        ${overdue ? "<strong>Overdue</strong>" : ""}
+
+                        <span>
+                            ${escapeHTML(
+                                statusLabels[task.status] || task.status
+                            )}
+                        </span>
+
+                    </div>
+
+                </div>
+
+                <div class="task-card-actions">
+
+                    ${actionButtons}
+
+                    <button type="button"
+                        data-task-action="edit"
+                        data-task-id="${escapeHTML(task.id)}">
+                        Edit
+                    </button>
+
+                    <button type="button"
+                        data-task-action="delete"
+                        data-task-id="${escapeHTML(task.id)}">
+                        Delete
+                    </button>
+
+                </div>
+
+            </article>
+        `;
+    }
+
+    /* ======================================
+       9. TASK LIST
+    ====================================== */
+
+    function renderTaskList(filtered) {
+        const container = elements.taskList;
+
+        if (!container) {
+            return;
+        }
+
+        const count = $("taskListCount");
+
+        if (count) {
+            count.textContent = filtered.length +
+                (filtered.length === 1 ? " task" : " tasks");
+        }
+
+        if (!filtered.length) {
+            container.innerHTML = `
+                <div class="empty-state">
+                    <h3>No matching tasks</h3>
+                    <p>Create a task or adjust your filters.</p>
+                </div>
+            `;
+
+            return;
+        }
+
+        container.innerHTML = filtered.map(taskCard).join("");
+    }
+
+    /* ======================================
+       10. KANBAN BOARD
+    ====================================== */
+
+    function renderKanban(filtered) {
+        const columns = [
+            {
+                status: "pending",
+                container: "kanbanPending",
+                count: "kanbanPendingCount"
+            },
+            {
+                status: "in_progress",
+                container: "kanbanProgress",
+                count: "kanbanProgressCount"
+            },
+            {
+                status: "completed",
+                container: "kanbanCompleted",
+                count: "kanbanCompletedCount"
+            }
+        ];
+
+        columns.forEach(column => {
+            const matching = filtered.filter(
+                task => task.status === column.status
+            );
+
+            const container = $(column.container);
+            const count = $(column.count);
+
+            if (count) {
+                count.textContent = String(matching.length);
+            }
+
+            if (container) {
+                container.innerHTML = matching.length
+                    ? matching.map(taskCard).join("")
+                    : "<p class='empty-state'>No tasks here.</p>";
+            }
+        });
+    }
+
+    /* ======================================
+       11. TASK STATISTICS
+    ====================================== */
+
+    function renderStatistics() {
+        const todayTasks = tasks.filter(
+            task => task.task_date === todayString()
+        );
+
+        const completedToday = todayTasks.filter(
+            task => task.status === "completed"
+        );
+
+        const inProgress = tasks.filter(
+            task => task.status === "in_progress"
+        );
+
+        const overdue = tasks.filter(task =>
+            task.task_date < todayString() &&
+            task.status !== "completed"
+        );
+
+        setText("totalTasks", tasks.length);
+
+        setText(
+            "completedTasks",
+            tasks.filter(task => task.status === "completed").length
+        );
+
+        setText("inProgressTasks", inProgress.length);
+        setText("overdueTasks", overdue.length);
+
+        const percentage = todayTasks.length
+            ? Math.round(
+                completedToday.length / todayTasks.length * 100
+            )
+            : 0;
+
+        setText("dailyProgressPercent", percentage + "%");
+
+        setText(
+            "dailyProgressText",
+            completedToday.length + " of " +
+            todayTasks.length + " tasks completed"
+        );
+
+        setText(
+            "remainingTasks",
+            (todayTasks.length - completedToday.length) + " remaining"
+        );
+
+        const progressBar = $("dailyProgressBar");
+
+        if (progressBar) {
+            progressBar.style.width = percentage + "%";
+        }
+    }
+
+    /* ======================================
+       12. CALENDAR
+    ====================================== */
+
+    function initializeCalendar() {
+        $("previousMonth")?.addEventListener("click", () => {
+            calendarDate.setMonth(calendarDate.getMonth() - 1);
+            renderCalendar();
+        });
+
+        $("nextMonth")?.addEventListener("click", () => {
+            calendarDate.setMonth(calendarDate.getMonth() + 1);
+            renderCalendar();
+        });
+    }
+
+    function renderCalendar() {
+        const calendar = elements.taskCalendar;
+
+        if (!calendar) {
+            return;
+        }
+
+        const year = calendarDate.getFullYear();
+        const month = calendarDate.getMonth();
+
+        const firstDay = new Date(year, month, 1).getDay();
+        const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+        const label = $("calendarMonthLabel");
+
+        if (label) {
+            label.textContent = calendarDate.toLocaleDateString(
+                "en-KE",
+                {
+                    month: "long",
+                    year: "numeric"
+                }
+            );
+        }
+
+        calendar.querySelectorAll(".calendar-date").forEach(item => {
+            item.remove();
+        });
+
+        // Empty spaces before the first day.
+        for (let i = 0; i < firstDay; i++) {
+            const blank = document.createElement("div");
+
+            blank.className = "calendar-date calendar-empty";
+
+            calendar.appendChild(blank);
+        }
+
+        // Calendar dates.
+        for (let day = 1; day <= daysInMonth; day++) {
+            const date = new Date(year, month, day);
+            const key = dateString(date);
+
+            const dayTasks = tasks.filter(
+                task => task.task_date === key
+            );
+
+            const cell = document.createElement("button");
+
+            cell.type = "button";
+            cell.className = "calendar-date";
+
+            cell.classList.toggle(
+                "is-today",
+                key === todayString()
+            );
+
+            cell.setAttribute(
+                "aria-label",
+                key + ", " + dayTasks.length + " tasks"
+            );
+
+            cell.innerHTML = `
+                <span>${day}</span>
+
+                ${
+                    dayTasks.length
+                        ? `<small>${dayTasks.length} task${
+                            dayTasks.length === 1 ? "" : "s"
+                        }</small>`
+                        : ""
+                }
+            `;
+
+            cell.addEventListener("click", () => {
+                const matching = tasks.filter(
+                    task => task.task_date === key
+                );
+
+                // Switch to list view.
+                document.querySelectorAll("[data-task-view]").forEach(button => {
+                    button.classList.toggle(
+                        "active",
+                        button.dataset.taskView === "list"
+                    );
+                });
+
+                document.querySelectorAll(".task-view-content").forEach(view => {
+                    view.classList.remove("active");
+                });
+
+                $("taskListView")?.classList.add("active");
+
+                // Display tasks scheduled for the selected date.
+                renderTaskList(matching);
+
+                showFeedback(
+                    matching.length
+                        ? matching.length +
+                          " task(s) scheduled for " + key + "."
+                        : "No tasks scheduled for " + key + "."
+                );
+
+                $("taskListView")?.scrollIntoView({
+                    behavior: "smooth",
+                    block: "start"
+                });
+            });
+
+            calendar.appendChild(cell);
+        }
+    }
+
+    /* ======================================
+       END OF PART 1
+       PART 2 CONTINUES BELOW.
+    ====================================== */
+
    
