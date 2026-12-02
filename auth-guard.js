@@ -272,6 +272,12 @@
 
     protectPage();
 
-})();
+window.setTimeout(() => {
+    if (!initialized) {
+        showAccessError(
+            "Account verification is taking too long. Please refresh and try again. Your session or subscription check is not completing."
+        );
+    }
+}, 15000);
 
                
