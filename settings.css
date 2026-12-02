@@ -616,3 +616,9 @@
         font-size: 14px;
     }
 }
+/* Hide the Settings loading screen after initialization */
+.app-loading.hide {
+    display: none !important;
+    visibility: hidden;
+    pointer-events: none;
+}
