@@ -315,25 +315,91 @@ window.setTimeout(() => {
        4. LOAD TASKS FROM SUPABASE
     ====================================== */
 
-    const queryPromise = supabase
-    .from("lifetrack_tasks")
-    .select("*")
-    .eq("user_id", currentUser.id)
-    .order("task_date", { ascending: true })
-    .order("created_at", { ascending: false });
+    
+    /* ======================================
+       4. LOAD TASKS FROM SUPABASE
+    ====================================== */
 
-const timeoutPromise = new Promise((_, reject) => {
-    setTimeout(() => {
-        reject(new Error(
-            "The task database request timed out."
-        ));
-    }, 15000);
-});
+    async function loadTasks() {
+        if (!currentUser) {
+            return;
+        }
 
-const { data, error } = await Promise.race([
-    queryPromise,
-    timeoutPromise
-]);
+        if (elements.taskList) {
+            elements.taskList.innerHTML = `
+                <div class="empty-state">
+                    <p>Loading your tasks...</p>
+                </div>
+            `;
+        }
+
+        let timeoutId;
+
+        try {
+            const queryPromise = supabase
+                .from("lifetrack_tasks")
+                .select("*")
+                .eq("user_id", currentUser.id)
+                .order("task_date", { ascending: true })
+                .order("created_at", { ascending: false });
+
+            const timeoutPromise = new Promise((_, reject) => {
+                timeoutId = window.setTimeout(() => {
+                    reject(new Error(
+                        "Task database request timed out. Check your connection and database access."
+                    ));
+                }, 15000);
+            });
+
+            const { data, error } = await Promise.race([
+                queryPromise,
+                timeoutPromise
+            ]);
+
+            if (error) {
+                throw error;
+            }
+
+            tasks = data || [];
+
+            renderEverything();
+            showApplication();
+
+        } catch (error) {
+            console.error("Task loading failed:", error);
+
+            if (elements.taskList) {
+                elements.taskList.innerHTML = `
+                    <div class="empty-state">
+                        <h3>Unable to load tasks</h3>
+                        <p>${escapeHTML(
+                            error.message || "Check your connection and try again."
+                        )}</p>
+                        <button type="button" id="retryTaskLoad">
+                            Retry
+                        </button>
+                    </div>
+                `;
+
+                $("retryTaskLoad")?.addEventListener(
+                    "click",
+                    loadTasks
+                );
+            }
+
+            showApplication();
+
+            showFeedback(
+                "Your tasks could not be loaded.",
+                "error"
+            );
+
+        } finally {
+            if (timeoutId) {
+                window.clearTimeout(timeoutId);
+            }
+        }
+        }
 
     /* ======================================
        5. CREATE AND UPDATE TASKS
