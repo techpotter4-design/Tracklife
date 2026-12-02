@@ -176,12 +176,34 @@
     }
 
     document.addEventListener("lifetrack:ready", event => {
+    try {
         initializePage(event.detail);
-    });
-
-    if (window.lifeTrackUser) {
-        initializePage(window.lifeTrackUser);
+    } catch (error) {
+        console.error("Tasks initialization failed:", error);
+        showApplicationError(
+            "Tasks could not start: " + error.message
+        );
     }
+});
+
+if (window.lifeTrackUser) {
+    try {
+        initializePage(window.lifeTrackUser);
+    } catch (error) {
+        console.error("Tasks initialization failed:", error);
+        showApplicationError(
+            "Tasks could not start: " + error.message
+        );
+    }
+}
+
+window.setTimeout(() => {
+    if (!initialized) {
+        showApplicationError(
+            "Authentication did not finish loading. Refresh the page and try again."
+        );
+    }
+}, 15000);
 
     function setInitialDates() {
         const today = todayString();
@@ -293,64 +315,25 @@
        4. LOAD TASKS FROM SUPABASE
     ====================================== */
 
-    async function loadTasks() {
-        if (!currentUser) {
-            return;
-        }
+    const queryPromise = supabase
+    .from("lifetrack_tasks")
+    .select("*")
+    .eq("user_id", currentUser.id)
+    .order("task_date", { ascending: true })
+    .order("created_at", { ascending: false });
 
-        if (elements.taskList) {
-            elements.taskList.innerHTML = `
-                <div class="empty-state">
-                    <p>Loading your tasks...</p>
-                </div>
-            `;
-        }
+const timeoutPromise = new Promise((_, reject) => {
+    setTimeout(() => {
+        reject(new Error(
+            "The task database request timed out."
+        ));
+    }, 15000);
+});
 
-        try {
-            const { data, error } = await supabase
-                .from("lifetrack_tasks")
-                .select("*")
-                .eq("user_id", currentUser.id)
-                .order("task_date", { ascending: true })
-                .order("created_at", { ascending: false });
-
-            if (error) {
-                throw error;
-            }
-
-            tasks = data || [];
-
-            renderEverything();
-            showApplication();
-
-        } catch (error) {
-            console.error("Task loading failed:", error);
-
-            if (elements.taskList) {
-                elements.taskList.innerHTML = `
-                    <div class="empty-state">
-                        <h3>Unable to load tasks</h3>
-                        <p>Check your connection and try again.</p>
-                        <button type="button" id="retryTaskLoad">
-                            Retry
-                        </button>
-                    </div>
-                `;
-
-                $("retryTaskLoad")?.addEventListener(
-                    "click",
-                    loadTasks
-                );
-            }
-
-            showApplication();
-
-            showFeedback(
-                "Your tasks could not be loaded.",
-                "error"
-            );
-        }
-    }
+const { data, error } = await Promise.race([
+    queryPromise,
+    timeoutPromise
+]);
 
     /* ======================================
        5. CREATE AND UPDATE TASKS
