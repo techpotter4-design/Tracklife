@@ -616,3 +616,21 @@
         font-size: 14px;
     }
 }
+/* Fix settings loading screen */
+.app-loading.hide {
+    display: none !important;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+/* Settings initialization error */
+.settings-error-notice {
+    margin: 16px;
+    padding: 14px;
+    border: 1px solid rgba(220, 38, 38, 0.25);
+    border-radius: 10px;
+    background: rgba(220, 38, 38, 0.08);
+    color: var(--danger);
+    font-size: 13px;
+    line-height: 1.6;
+}
