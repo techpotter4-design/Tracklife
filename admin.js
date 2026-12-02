@@ -1856,6 +1856,8 @@ async function initializeAdminPage() {
 
         initializeNavigation();
         initializeDashboardControls();
+       initializeNotificationImageUpload();
+       
 
         $("currentDate").textContent =
             new Intl.DateTimeFormat("en-KE", {
