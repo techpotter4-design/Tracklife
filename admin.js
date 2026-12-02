@@ -1656,6 +1656,106 @@ function renderHistory() {
         </tr>
     `).join("");
 }
+   
+/* =========================================================
+   NOTIFICATION IMAGE PREVIEW AND VALIDATION
+========================================================= */
+
+let notificationImagePreviewUrl = null;
+
+function initializeNotificationImageUpload() {
+    const input = $("notificationImage");
+    const preview = $("notificationImagePreview");
+    const previewImage = $("notificationPreviewImage");
+    const removeButton = $("removeNotificationImage");
+    const form = $("notificationForm");
+
+    if (!input || !preview || !previewImage || !removeButton) {
+        console.error(
+            "Notification image upload elements are missing."
+        );
+        return;
+    }
+
+    const allowedTypes = [
+        "image/jpeg",
+        "image/png",
+        "image/webp",
+        "image/gif"
+    ];
+
+    const maximumSize = 5 * 1024 * 1024;
+
+    function clearPreview() {
+        if (notificationImagePreviewUrl) {
+            URL.revokeObjectURL(
+                notificationImagePreviewUrl
+            );
+
+            notificationImagePreviewUrl = null;
+        }
+
+        input.value = "";
+        previewImage.removeAttribute("src");
+        preview.hidden = true;
+    }
+
+    input.addEventListener("change", () => {
+        const file = input.files?.[0];
+
+        if (!file) {
+            clearPreview();
+            return;
+        }
+
+        if (!allowedTypes.includes(file.type)) {
+            clearPreview();
+
+            showNotificationFeedback(
+                "Choose a JPEG, PNG, WebP or GIF image.",
+                "error"
+            );
+
+            return;
+        }
+
+        if (file.size > maximumSize) {
+            clearPreview();
+
+            showNotificationFeedback(
+                "The image must not exceed 5 MB.",
+                "error"
+            );
+
+            return;
+        }
+
+        if (notificationImagePreviewUrl) {
+            URL.revokeObjectURL(
+                notificationImagePreviewUrl
+            );
+        }
+
+        notificationImagePreviewUrl =
+            URL.createObjectURL(file);
+
+        previewImage.src = notificationImagePreviewUrl;
+
+        preview.hidden = false;
+    });
+
+    removeButton.addEventListener(
+        "click",
+        clearPreview
+    );
+
+    if (form) {
+        form.addEventListener("reset", () => {
+            window.setTimeout(clearPreview, 0);
+        });
+    }
+}
+   
 
 /* =========================================================
    28. FILTER AND ACTION LISTENERS
