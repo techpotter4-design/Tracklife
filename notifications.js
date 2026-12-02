@@ -129,37 +129,124 @@
    LOAD USER NOTIFICATIONS
 ===================================================== */
 
-/* =====================================================
-   LOADING STATE
-===================================================== */
 
-function showLoadingState() {
+    /* =====================================================
+       LOAD NOTIFICATIONS
+    ===================================================== */
 
-    if (elements.loading) {
-        elements.loading.hidden = false;
+    async function loadNotifications() {
+        if (!supabase || !currentUser) {
+            throw new Error(
+                "Supabase or authenticated user is unavailable."
+            );
+        }
+
+        showLoadingState();
+
+        try {
+            const { data, error } = await supabase
+                .from("notification_recipients")
+                .select(`
+                    id,
+                    notification_id,
+                    user_id,
+                    read_at,
+                    created_at,
+                    notification:notifications!inner (
+                        id,
+                        title,
+                        category,
+                        message,
+                        is_urgent,
+                        status,
+                        created_at,
+                        sent_at,
+                        attachment_path
+                    )
+                `)
+                .eq("user_id", currentUser.id)
+                .order("created_at", {
+                    ascending: false
+                });
+
+            if (error) {
+                throw error;
+            }
+
+            notifications = (data || [])
+                .filter(row =>
+                    row.notification &&
+                    row.notification.status === "sent"
+                )
+                .map(row => {
+                    const item = row.notification;
+
+                    return {
+                        recipientId: row.id,
+                        notificationId: row.notification_id,
+                        userId: row.user_id,
+                        readAt: row.read_at,
+                        receivedAt: row.created_at,
+                        title: item.title || "Notification",
+                        category: item.category || "updates",
+                        message: item.message || "",
+                        isUrgent: Boolean(item.is_urgent),
+                        status: item.status,
+                        createdAt: item.created_at,
+                        sentAt: item.sent_at,
+                        attachmentPath: item.attachment_path || null
+                    };
+                });
+
+            updateStatistics();
+            renderNotifications();
+
+            return notifications;
+
+        } catch (error) {
+            console.error(
+                "Loading notifications failed:",
+                error
+            );
+
+            showError(
+                "We couldn't load your notifications. " +
+                (error.message || "Please try again.")
+            );
+
+            throw error;
+
+        } finally {
+            hideLoading();
+        }
     }
 
-    if (elements.app) {
-        elements.app.hidden = false;
-        elements.app.classList.remove("ready");
+    /* =====================================================
+       LOADING STATE
+    ===================================================== */
+
+    function showLoadingState() {
+        if (elements.loading) {
+            elements.loading.hidden = false;
+        }
+
+        if (elements.app) {
+            elements.app.hidden = false;
+            elements.app.classList.add("ready");
+        }
     }
-}
 
-/* =====================================================
-   HIDE LOADING AND SHOW APPLICATION
-===================================================== */
+    function hideLoading() {
+        if (elements.loading) {
+            elements.loading.hidden = true;
+        }
 
-function hideLoading() {
-
-    if (elements.loading) {
-        elements.loading.hidden = true;
-    }
-
-    if (elements.app) {
-        elements.app.hidden = false;
-        elements.app.classList.add("ready");
-    }
-}
+        if (elements.app) {
+            elements.app.hidden = false;
+            elements.app.classList.add("ready");
+        }
+               }
+   
 
     /* =====================================================
        PROFILE INFORMATION
@@ -989,30 +1076,6 @@ function hideLoading() {
             : "You're all caught up. New notifications will appear here.";
 
         elements.feed.replaceChildren();
-    }
-
-    /* =====================================================
-       LOADING STATE
-    ===================================================== */
-
-    function showLoadingState() {
-        if (elements.loading) {
-            elements.loading.hidden = false;
-        }
-
-        if (elements.app) {
-            elements.app.hidden = true;
-        }
-    }
-
-    function hideLoading() {
-        if (elements.loading) {
-            elements.loading.hidden = true;
-        }
-
-        if (elements.app) {
-            elements.app.hidden = false;
-        }
     }
 
     /* =====================================================
