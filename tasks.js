@@ -171,7 +171,7 @@
         initializeQuickActions();
 
         setInitialDates();
-        loadLocalFocusData();
+        
         loadTasks();
     }
 
