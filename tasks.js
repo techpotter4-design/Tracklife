@@ -1654,9 +1654,7 @@
        FOCUS TIMER
     ====================================== */
 
-    let focusInterval = null;
-    let focusRemaining = 25 * 60;
-    let focusRunning = false;
+    
     let focusIsBreak = false;
 
     function initializeFocusTimer() {
