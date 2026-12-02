@@ -1825,5 +1825,437 @@
             taskWriteStorage("focus_stats", statistics);
 
             taskShowFeedback("Focus session completed. Take a b
+reak.");
+            focusIsBreak = true;
+            focusRemaining = getBreakDuration() * 60;
+        } else {
+            taskShowFeedback("Break completed. Ready for another session.");
+
+            focusIsBreak = false;
+            focusRemaining = getFocusDuration() * 60;
+        }
+
+        updateFocusDisplay();
+        renderFocusStatistics();
+        saveFocusState();
+    }
+
+
+    function updateFocusDisplay() {
+        const timer = taskElement("focusTimer");
+
+        if (!timer) {
+            return;
+        }
+
+        const minutes = Math.floor(focusRemaining / 60);
+        const seconds = focusRemaining % 60;
+
+        timer.textContent =
+            `${String(minutes).padStart(2, "0")}:` +
+            `${String(seconds).padStart(2, "0")}`;
+
+        const label = taskElement("focusSessionLabel");
+
+        if (label) {
+            label.textContent = focusIsBreak
+                ? "Break time"
+                : "Focus time";
+        }
+    }
+
+
+    function saveFocusState() {
+        taskWriteStorage("focus_state", {
+            date: taskToday(),
+            remaining: focusRemaining,
+            isBreak: focusIsBreak
+        });
+    }
+
+
+    function renderFocusStatistics() {
+        const statistics = taskReadStorage("focus_stats", {
+            date: taskToday(),
+            minutes: 0,
+            sessions: 0
+        });
+
+        const todayStats = statistics.date === taskToday()
+            ? statistics
+            : { minutes: 0, sessions: 0 };
+
+        const minutesElement = taskElement("todayFocusMinutes");
+        const sessionsElement = taskElement("completedFocusSessions");
+
+        if (minutesElement) {
+            minutesElement.textContent = `${todayStats.minutes} min`;
+        }
+
+        if (sessionsElement) {
+            sessionsElement.textContent = todayStats.sessions;
+        }
+
+        const targetElement = taskElement("focusDailyTarget");
+
+        if (targetElement) {
+            targetElement.textContent =
+                `${Number(targetElement.value || 120)} min`;
+        }
+    }
+
+
+    /* ======================================
+       TASK REMINDERS
+    ====================================== */
+
+    function initializeReminders() {
+        const saveButton = taskElement("saveReminder");
+
+        if (!saveButton) {
+            return;
+        }
+
+        saveButton.addEventListener("click", saveTaskReminder);
+
+        renderLocalReminders();
+
+        window.setInterval(checkTaskReminders, 30000);
+    }
+
+
+    function saveTaskReminder() {
+        const taskId = taskElement("reminderTask")?.value;
+        const dateTime = taskElement("reminderDateTime")?.value;
+
+        if (!taskId || !dateTime) {
+            taskShowFeedback("Select a task and reminder date.", "error");
+            return;
+        }
+
+        const reminderDate = new Date(dateTime);
+
+        if (
+            Number.isNaN(reminderDate.getTime()) ||
+            reminderDate.getTime() <= Date.now()
+        ) {
+            taskShowFeedback("Choose a valid future reminder time.", "error");
+            return;
+        }
+
+        const selectedTask = tasks.find(
+            task => String(task.id) === String(taskId)
+        );
+
+        if (!selectedTask) {
+            taskShowFeedback("The selected task could not be found.", "error");
+            return;
+        }
+
+        const reminders = taskReadStorage("task_reminders", []);
+
+        reminders.push({
+            id: `reminder_${Date.now()}`,
+            taskId,
+            title: selectedTask.title,
+            dateTime: reminderDate.toISOString(),
+            notified: false
+        });
+
+        taskWriteStorage("task_reminders", reminders);
+
+        renderLocalReminders();
+        taskShowFeedback("Reminder saved.");
+    }
+
+
+    function renderLocalReminders() {
+        const container = taskElement("taskReminderList");
+
+        if (!container) {
+            return;
+        }
+
+        const reminders = taskReadStorage("task_reminders", []);
+
+        if (!reminders.length) {
+            container.innerHTML = "<p>No reminders scheduled.</p>";
+            return;
+        }
+
+        container.innerHTML = reminders
+            .sort((a, b) => new Date(a.dateTime) - new Date(b.dateTime))
+            .map(reminder => `
+                <div class="task-reminder-item">
+                    <div>
+                        <strong>${taskEscape(reminder.title)}</strong>
+                        <p>${taskEscape(
+                            new Date(reminder.dateTime).toLocaleString()
+                        )}</p>
+                        <small>
+                            ${reminder.notified ? "Reminder delivered" : "Scheduled"}
+                        </small>
+                    </div>
+
+                    <button
+                        type="button"
+                        data-delete-reminder="${taskEscape(reminder.id)}"
+                    >
+                        Delete
+                    </button>
+                </div>
+            `).join("");
+
+        container.querySelectorAll("[data-delete-reminder]")
+            .forEach(button => {
+                button.addEventListener("click", () => {
+                    deleteTaskReminder(button.dataset.deleteReminder);
+                });
+            });
+    }
+
+
+    function deleteTaskReminder(reminderId) {
+        const reminders = taskReadStorage("task_reminders", []);
+
+        const updated = reminders.filter(
+            reminder => reminder.id !== reminderId
+        );
+
+        taskWriteStorage("task_reminders", updated);
+        renderLocalReminders();
+
+        taskShowFeedback("Reminder deleted.");
+    }
+
+
+    function checkTaskReminders() {
+        const reminders = taskReadStorage("task_reminders", []);
+        const now = Date.now();
+
+        let changed = false;
+
+        reminders.forEach(reminder => {
+            if (
+                !reminder.notified &&
+                new Date(reminder.dateTime).getTime() <= now
+            ) {
+                reminder.notified = true;
+                changed = true;
+
+                showBrowserReminder(reminder);
+            }
+        });
+
+        if (changed) {
+            taskWriteStorage("task_reminders", reminders);
+            renderLocalReminders();
+        }
+    }
+
+
+    function showBrowserReminder(reminder) {
+        taskShowFeedback(`Reminder: ${reminder.title}`);
+
+        if (!("Notification" in window)) {
+            return;
+        }
+
+        if (Notification.permission === "granted") {
+            new Notification("LifeTrack Task Reminder", {
+                body: reminder.title
+            });
+
+            return;
+        }
+
+        if (Notification.permission === "default") {
+            Notification.requestPermission();
+        }
+    }
+
+
+    /* ======================================
+       TASK HISTORY
+    ====================================== */
+
+    function initializeHistory() {
+        taskElement("showCompletedTasks")?.addEventListener("click", () => {
+            renderHistory("completed");
+        });
+
+        taskElement("showArchivedTasks")?.addEventListener("click", () => {
+            renderHistory("archived");
+        });
+
+        taskElement("exportTasks")?.addEventListener("click", exportTasksCSV);
+
+        renderHistory("completed");
+    }
+
+
+    function renderHistory(type = "completed") {
+        const container = taskElement("taskHistoryList");
+
+        if (!container) {
+            return;
+        }
+
+        const historyTasks = type === "completed"
+            ? taskGetCompletedTasks()
+            : taskReadStorage("archived_tasks", []);
+
+        if (!historyTasks.length) {
+            container.innerHTML = `
+                <p>
+                    ${type === "completed"
+                        ? "No completed tasks yet."
+                        : "No archived tasks available."}
+                </p>
+            `;
+
+            return;
+        }
+
+        container.innerHTML = historyTasks.map(task => `
+            <div class="task-history-item">
+                <div>
+                    <strong>${taskEscape(task.title)}</strong>
+                    <p>${taskEscape(task.description || "")}</p>
+                    <small>${taskEscape(taskFormatDate(task.task_date))}</small>
+                </div>
+
+                <span>${taskEscape(task.status || type)}</span>
+            </div>
+        `).join("");
+    }
+
+
+    /* ======================================
+       CSV EXPORT
+    ====================================== */
+
+    function exportTasksCSV() {
+        if (!tasks.length) {
+            taskShowFeedback("There are no tasks to export.", "error");
+            return;
+        }
+
+        const columns = [
+            "Title",
+            "Description",
+            "Date",
+            "Due Time",
+            "Priority",
+            "Status",
+            "Category",
+            "Created At",
+            "Completed At"
+        ];
+
+        const rows = tasks.map(task => [
+            task.title,
+            task.description,
+            task.task_date,
+            task.due_time,
+            task.priority,
+            task.status,
+            task.category,
+            task.created_at,
+            task.completed_at
+        ]);
+
+        const escapeCSV = value => {
+            const text = String(value ?? "");
+            return `"${text.replace(/"/g, '""')}"`;
+        };
+
+        const csv = [
+            columns.map(escapeCSV).join(","),
+            ...rows.map(row => row.map(escapeCSV).join(","))
+        ].join("\n");
+
+        const blob = new Blob(
+            ["\uFEFF" + csv],
+            { type: "text/csv;charset=utf-8;" }
+        );
+
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+
+        link.href = url;
+        link.download = `lifetrack-tasks-${taskToday()}.csv`;
+
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+
+        URL.revokeObjectURL(url);
+
+        taskShowFeedback("Tasks exported successfully.");
+    }
+
+
+    /* ======================================
+       QUICK ACTIONS
+    ====================================== */
+
+    function initializeQuickActions() {
+        taskElement("quickAddTask")?.addEventListener("click", () => {
+            taskElement("taskFormSection")?.scrollIntoView({
+                behavior: "smooth",
+                block: "start"
+            });
+
+            taskElement("taskTitle")?.focus();
+        });
+
+        taskElement("startFocusSession")?.addEventListener("click", () => {
+            taskElement("focusSection")?.scrollIntoView({
+                behavior: "smooth",
+                block: "center"
+            });
+        });
+
+        taskElement("openDailyPlanner")?.addEventListener("click", () => {
+            taskElement("dailyPlannerSection")?.scrollIntoView({
+                behavior: "smooth",
+                block: "center"
+            });
+        });
+    }
+
+
+    /* ======================================
+       ADVANCED FEATURE REFRESH
+    ====================================== */
+
+    function refreshAdvancedTaskFeatures() {
+        renderTaskSelectors();
+        renderAnalytics();
+        renderHistory("completed");
+        renderLocalReminders();
+        renderDailyPlan();
+        renderFocusStatistics();
+    }
+
+
+    /* ======================================
+       CLEANUP
+    ====================================== */
+
+    window.addEventListener("beforeunload", () => {
+        if (focusInterval) {
+            window.clearInterval(focusInterval);
+        }
+    });
+
+
+    /* ======================================
+       END OF TASKS.JS
+    ====================================== */
+
+})();
+
 
    
