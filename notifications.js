@@ -1404,6 +1404,11 @@
        MOBILE NAVIGATION
     ===================================================== */
 
+    
+    /* =====================================================
+       MOBILE NAVIGATION
+    ===================================================== */
+
     function initializeNavigationEvents() {
         const menuToggle = $("menu-toggle");
         const sidebar = $("sidebar");
@@ -1414,17 +1419,18 @@
         }
 
         function closeSidebar() {
-            sidebar.classList.remove("active");
+            sidebar.classList.remove("open");
 
             if (sidebarOverlay) {
                 sidebarOverlay.classList.remove("active");
             }
 
             menuToggle.setAttribute("aria-expanded", "false");
+            document.body.style.overflow = "";
         }
 
         menuToggle.addEventListener("click", () => {
-            const isOpen = sidebar.classList.toggle("active");
+            const isOpen = sidebar.classList.toggle("open");
 
             if (sidebarOverlay) {
                 sidebarOverlay.classList.toggle("active", isOpen);
@@ -1434,6 +1440,9 @@
                 "aria-expanded",
                 String(isOpen)
             );
+
+            document.body.style.overflow =
+                isOpen ? "hidden" : "";
         });
 
         if (sidebarOverlay) {
@@ -1442,6 +1451,16 @@
                 closeSidebar
             );
         }
+
+        document.querySelectorAll(".nav-link").forEach(link => {
+            link.addEventListener("click", closeSidebar);
+        });
+
+        document.addEventListener("keydown", event => {
+            if (event.key === "Escape") {
+                closeSidebar();
+            }
+        });
     }
 
     /* =====================================================
