@@ -125,12 +125,19 @@
        LOAD NOTIFICATIONS
     ===================================================== */
 
-    async function loadNotifications() {
-        if (!currentUser) {
-            return;
-        }
+    /* =====================================================
+   LOAD USER NOTIFICATIONS
+===================================================== */
 
-        showLoadingState();
+async function loadNotifications() {
+
+    if (!currentUser) {
+        return;
+    }
+
+    showLoadingState();
+
+    try {
 
         const { data, error } = await supabase
             .from("notification_recipients")
@@ -164,6 +171,7 @@
         notifications = (data || [])
             .filter(item => item.notification)
             .map(item => ({
+
                 recipientId: item.id,
                 notificationId: item.notification_id,
                 userId: item.user_id,
@@ -186,11 +194,29 @@
 
                 attachmentPath:
                     item.notification.attachment_path || null
+
             }));
 
         updateStatistics();
         renderNotifications();
+
+    } catch (error) {
+
+        console.error(
+            "LifeTrack: Failed to load notifications:",
+            error
+        );
+
+        showError(
+            "Unable to load notifications. Please try again."
+        );
+
+    } finally {
+
+        hideLoading();
+
     }
+}
 
     /* =====================================================
        PROFILE INFORMATION
