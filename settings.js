@@ -489,5 +489,134 @@
             "success"
         );
     }
+   /* ======================================
+       SUBSCRIPTION DETAILS
+    ====================================== */
+
+    function populateSubscription() {
+        const subscription = currentSubscription || {};
+        const plan = subscription.plan || currentUser.plan || "Unknown";
+        const status = subscription.status || "Active";
+        const expiry = subscription.ends_at || subscription.endsAt;
+
+        const formattedExpiry = expiry
+            ? new Date(expiry).toLocaleDateString("en-KE", {
+                day: "numeric",
+                month: "long",
+                year: "numeric"
+            })
+            : "Not specified";
+
+        if ($("settings-current-plan")) {
+            $("settings-current-plan").textContent = formatPlan(plan);
+        }
+
+        if ($("settings-subscription-status")) {
+            $("settings-subscription-status").textContent = status;
+        }
+
+        if ($("settings-subscription-expiry")) {
+            $("settings-subscription-expiry").textContent = formattedExpiry;
+        }
+
+        if ($("sidebar-user-plan")) {
+            $("sidebar-user-plan").textContent = formatPlan(plan);
+        }
+
+        if ($("subscription-plan")) {
+            $("subscription-plan").textContent = formatPlan(plan);
+        }
+
+        if ($("subscription-expiry")) {
+            $("subscription-expiry").textContent =
+                expiry ? `Expires ${formattedExpiry}` : "Active membership";
+        }
+    }
+
+    function formatPlan(plan) {
+        const value = String(plan || "").toLowerCase();
+
+        if (value === "pro" || value === "premium") return "Pro";
+        if (value === "advanced") return "Advanced";
+        if (value === "standard") return "Standard";
+
+        return plan || "Unknown";
+    }
+
+    /* ======================================
+       MOBILE NAVIGATION
+    ====================================== */
+
+    function initializeNavigation() {
+        const menuToggle = $("menu-toggle");
+        const sidebar = $("sidebar");
+        const overlay = $("sidebar-overlay");
+
+        function closeSidebar() {
+            sidebar?.classList.remove("open");
+            overlay?.classList.remove("active");
+            document.body.style.overflow = "";
+        }
+
+        if (menuToggle) {
+            menuToggle.addEventListener("click", () => {
+                sidebar?.classList.add("open");
+                overlay?.classList.add("active");
+                document.body.style.overflow = "hidden";
+            });
+        }
+
+        overlay?.addEventListener("click", closeSidebar);
+
+        document
+            .querySelectorAll(".app-navigation .nav-link")
+            .forEach((link) => {
+                link.addEventListener("click", closeSidebar);
+            });
+
+        document.addEventListener("keydown", (event) => {
+            if (event.key === "Escape") closeSidebar();
+        });
+    }
+
+    /* ======================================
+       ACCOUNT DELETION REQUEST
+       This sends a request only. It does not
+       delete the user's authentication record.
+    ====================================== */
+
+    function initializeAccountDeletion() {
+        const button = $("request-account-deletion");
+
+        if (!button) return;
+
+        button.addEventListener("click", () => {
+            const confirmed = window.confirm(
+                "This will open an email request to Potter Tech Creation. Your account will not be deleted automatically. Do you want to continue?"
+            );
+
+            if (!confirmed) return;
+
+            const subject = encodeURIComponent(
+                "LifeTrack account deletion request"
+            );
+
+            const body = encodeURIComponent(
+                `Hello Potter Tech Creation,\n\nI would like to request deletion of my LifeTrack account and associated personal data.\n\nAccount email: ${currentUser.email || "Not available"}\nUser ID: ${currentUser.id}\n\nPlease advise on the next steps.\n\nThank you.`
+            );
+
+            window.location.href =
+                `mailto:pottertech4@gmail.com?subject=${subject}&body=${body}`;
+
+            setStatus(
+                "privacy-settings-status",
+                "Your email application has been opened to prepare the deletion request.",
+                "success"
+            );
+        });
+    }
+
+})();
+
 
       
