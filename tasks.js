@@ -1125,4 +1125,705 @@
        PART 2 CONTINUES BELOW.
     ====================================== */
 
+    /* ======================================
+       PART 2 — ADVANCED TASK FEATURES
+    ====================================== */
+
+    /* ======================================
+       SHARED HELPERS
+    ====================================== */
+
+    function taskElement(id) {
+        return document.getElementById(id);
+    }
+
+    function taskEscape(value) {
+        return String(value ?? "").replace(/[&<>"']/g, character => {
+            const entities = {
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#039;"
+            };
+
+            return entities[character];
+        });
+    }
+
+    function taskStorageKey(name) {
+        const userId = currentUser?.id || "guest";
+        return `lifetrack_${name}_${userId}`;
+    }
+
+    function taskReadStorage(name, fallback = []) {
+        try {
+            const stored = localStorage.getItem(taskStorageKey(name));
+            return stored ? JSON.parse(stored) : fallback;
+        } catch (error) {
+            console.error(`Unable to read ${name}:`, error);
+            return fallback;
+        }
+    }
+
+    function taskWriteStorage(name, value) {
+        try {
+            localStorage.setItem(
+                taskStorageKey(name),
+                JSON.stringify(value)
+            );
+
+            return true;
+        } catch (error) {
+            console.error(`Unable to save ${name}:`, error);
+            return false;
+        }
+    }
+
+    function taskToday() {
+        const now = new Date();
+        const year = now.getFullYear();
+        const month = String(now.getMonth() + 1).padStart(2, "0");
+        const day = String(now.getDate()).padStart(2, "0");
+
+        return `${year}-${month}-${day}`;
+    }
+
+    function taskFormatDate(dateValue) {
+        if (!dateValue) {
+            return "No date";
+        }
+
+        const date = new Date(`${dateValue}T00:00:00`);
+
+        if (Number.isNaN(date.getTime())) {
+            return "Invalid date";
+        }
+
+        return date.toLocaleDateString(undefined, {
+            day: "numeric",
+            month: "short",
+            year: "numeric"
+        });
+    }
+
+    function taskShowFeedback(message, type = "success") {
+        const feedback = taskElement("taskFeedback");
+
+        if (!feedback) {
+            console.log(message);
+            return;
+        }
+
+        feedback.textContent = message;
+        feedback.dataset.type = type;
+        feedback.classList.add("show");
+
+        window.clearTimeout(feedback._hideTimer);
+
+        feedback._hideTimer = window.setTimeout(() => {
+            feedback.classList.remove("show");
+        }, 3500);
+    }
+
+    function taskGetCompletedTasks() {
+        return tasks.filter(task => task.status === "completed");
+    }
+
+    function taskGetPendingTasks() {
+        return tasks.filter(task => task.status !== "completed");
+    }
+
+
+    /* ======================================
+       TASK SELECTORS
+    ====================================== */
+
+    function renderTaskSelectors() {
+        const focusSelect = taskElement("focusTask");
+        const reminderSelect = taskElement("reminderTask");
+        const subtaskSelect = taskElement("subtaskParent");
+
+        const availableTasks = tasks.filter(
+            task => task.status !== "completed"
+        );
+
+        const options = availableTasks.map(task => {
+            return `
+                <option value="${taskEscape(task.id)}">
+                    ${taskEscape(task.title)}
+                </option>
+            `;
+        }).join("");
+
+        [focusSelect, reminderSelect, subtaskSelect].forEach(select => {
+            if (!select) {
+                return;
+            }
+
+            const previousValue = select.value;
+
+            select.innerHTML = `
+                <option value="">Select a task</option>
+                ${options}
+            `;
+
+            if (
+                previousValue &&
+                availableTasks.some(
+                    task => String(task.id) === previousValue
+                )
+            ) {
+                select.value = previousValue;
+            }
+        });
+    }
+
+
+    /* ======================================
+       TASK ANALYTICS
+    ====================================== */
+
+    let taskCompletionChart = null;
+    let taskCategoryChart = null;
+
+    function renderAnalytics() {
+        const total = tasks.length;
+        const completed = taskGetCompletedTasks().length;
+        const pending = total - completed;
+
+        const completionRate = total
+            ? Math.round((completed / total) * 100)
+            : 0;
+
+        const rateElement = taskElement("taskCompletionRate");
+
+        if (rateElement) {
+            rateElement.textContent = `${completionRate}%`;
+        }
+
+        const completedDates = taskGetCompletedTasks()
+            .map(task => task.completed_at || task.updated_at)
+            .filter(Boolean)
+            .map(value => new Date(value).toISOString().slice(0, 10));
+
+        const uniqueDates = [...new Set(completedDates)];
+
+        let streak = 0;
+        const dateCursor = new Date();
+
+        while (true) {
+            const dateString = dateCursor.toISOString().slice(0, 10);
+
+            if (!uniqueDates.includes(dateString)) {
+                if (streak === 0) {
+                    dateCursor.setDate(dateCursor.getDate() - 1);
+
+                    const yesterday = dateCursor
+                        .toISOString()
+                        .slice(0, 10);
+
+                    if (uniqueDates.includes(yesterday)) {
+                        streak++;
+                        dateCursor.setDate(dateCursor.getDate() - 1);
+                        continue;
+                    }
+                }
+
+                break;
+            }
+
+            streak++;
+            dateCursor.setDate(dateCursor.getDate() - 1);
+        }
+
+        const streakElement = taskElement("taskStreak");
+
+        if (streakElement) {
+            streakElement.textContent = streak;
+        }
+
+        const lastSevenDays = [];
+
+        for (let index = 6; index >= 0; index--) {
+            const date = new Date();
+            date.setDate(date.getDate() - index);
+
+            const key = date.toISOString().slice(0, 10);
+
+            const count = tasks.filter(task => {
+                const completedDate = task.completed_at ||
+                    task.updated_at;
+
+                return (
+                    task.status === "completed" &&
+                    completedDate &&
+                    new Date(completedDate).toISOString().slice(0, 10) === key
+                );
+            }).length;
+
+            lastSevenDays.push({
+                label: date.toLocaleDateString(undefined, {
+                    weekday: "short"
+                }),
+                count
+            });
+        }
+
+        const average = lastSevenDays.reduce(
+            (sum, day) => sum + day.count,
+            0
+        ) / 7;
+
+        const averageElement = taskElement("averageDailyTasks");
+
+        if (averageElement) {
+            averageElement.textContent = average.toFixed(1);
+        }
+
+        const productivity = total
+            ? Math.min(
+                100,
+                Math.round(
+                    (completionRate * 0.7) +
+                    (Math.min(average, 5) * 6)
+                )
+            )
+            : 0;
+
+        const productivityElement = taskElement("productivityScore");
+
+        if (productivityElement) {
+            productivityElement.textContent = `${productivity}%`;
+        }
+
+        renderTaskCharts(lastSevenDays, completed, pending);
+        renderProductivityInsights(completionRate, streak, average);
+    }
+
+
+    function renderTaskCharts(weeklyData, completed, pending) {
+        if (typeof Chart === "undefined") {
+            return;
+        }
+
+        const completionCanvas = taskElement("taskCompletionChart");
+        const categoryCanvas = taskElement("taskCategoryChart");
+
+        if (completionCanvas) {
+            if (taskCompletionChart) {
+                taskCompletionChart.destroy();
+            }
+
+            taskCompletionChart = new Chart(completionCanvas, {
+                type: "bar",
+                data: {
+                    labels: weeklyData.map(day => day.label),
+                    datasets: [{
+                        label: "Completed tasks",
+                        data: weeklyData.map(day => day.count),
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                precision: 0
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        if (categoryCanvas) {
+            const categories = {};
+
+            tasks.forEach(task => {
+                const category = task.category || "Uncategorized";
+                categories[category] = (categories[category] || 0) + 1;
+            });
+
+            if (taskCategoryChart) {
+                taskCategoryChart.destroy();
+            }
+
+            taskCategoryChart = new Chart(categoryCanvas, {
+                type: "doughnut",
+                data: {
+                    labels: Object.keys(categories),
+                    datasets: [{
+                        data: Object.values(categories)
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false
+                }
+            });
+        }
+    }
+
+
+    function renderProductivityInsights(rate, streak, average) {
+        const container = taskElement("productivityInsights");
+
+        if (!container) {
+            return;
+        }
+
+        const insights = [];
+
+        if (tasks.length === 0) {
+            insights.push("Create your first task to begin tracking your productivity.");
+        } else if (rate >= 80) {
+            insights.push("Excellent work. You are completing most of your tasks.");
+        } else if (rate >= 50) {
+            insights.push("Good progress. Keep working towards completing your remaining tasks.");
+        } else {
+            insights.push("Focus on completing a few important tasks before adding more.");
+        }
+
+        if (streak > 0) {
+            insights.push(`You have completed tasks for ${streak} consecutive day(s).`);
+        } else {
+            insights.push("Complete a task today to start building your productivity streak.");
+        }
+
+        if (average >= 3) {
+            insights.push("Your recent task completion rate is strong.");
+        } else {
+            insights.push("Try setting three realistic priorities for each day.");
+        }
+
+        container.innerHTML = insights.map(insight => `
+            <div class="productivity-insight">
+                ${taskEscape(insight)}
+            </div>
+        `).join("");
+    }
+
+
+    /* ======================================
+       DAILY PLANNER
+    ====================================== */
+
+    function initializePlanner() {
+        const form = taskElement("dailyPlannerForm");
+
+        if (!form) {
+            return;
+        }
+
+        const savedPlans = taskReadStorage("daily_plans", {});
+        const todayPlan = savedPlans[taskToday()];
+
+        if (todayPlan) {
+            const intention = taskElement("morningIntention");
+            const priorities = taskElement("topPriorities");
+            const challenges = taskElement("dailyChallenges");
+
+            if (intention) {
+                intention.value = todayPlan.intention || "";
+            }
+
+            if (priorities) {
+                priorities.value = todayPlan.priorities || "";
+            }
+
+            if (challenges) {
+                challenges.value = todayPlan.challenges || "";
+            }
+        }
+
+        form.addEventListener("submit", event => {
+            event.preventDefault();
+
+            const plan = {
+                intention: taskElement("morningIntention")?.value.trim() || "",
+                priorities: taskElement("topPriorities")?.value.trim() || "",
+                challenges: taskElement("dailyChallenges")?.value.trim() || "",
+                updatedAt: new Date().toISOString()
+            };
+
+            const plans = taskReadStorage("daily_plans", {});
+            plans[taskToday()] = plan;
+
+            if (!taskWriteStorage("daily_plans", plans)) {
+                taskShowFeedback("Unable to save your daily plan.", "error");
+                return;
+            }
+
+            renderDailyPlan();
+            taskShowFeedback("Daily plan saved successfully.");
+        });
+
+        renderDailyPlan();
+    }
+
+
+    function renderDailyPlan() {
+        const container = taskElement("dailyPlanDisplay");
+
+        if (!container) {
+            return;
+        }
+
+        const plans = taskReadStorage("daily_plans", {});
+        const plan = plans[taskToday()];
+
+        if (!plan) {
+            container.innerHTML = "<p>No daily plan created yet.</p>";
+            return;
+        }
+
+        container.innerHTML = `
+            <div class="daily-plan-item">
+                <strong>Today's intention</strong>
+                <p>${taskEscape(plan.intention || "Not set")}</p>
+            </div>
+
+            <div class="daily-plan-item">
+                <strong>Top priorities</strong>
+                <p>${taskEscape(plan.priorities || "Not set")}</p>
+            </div>
+
+            <div class="daily-plan-item">
+                <strong>Challenges</strong>
+                <p>${taskEscape(plan.challenges || "Not set")}</p>
+            </div>
+        `;
+    }
+
+
+    /* ======================================
+       DAILY REFLECTION
+    ====================================== */
+
+    function initializeReflection() {
+        const form = taskElement("reflectionForm");
+
+        if (!form) {
+            return;
+        }
+
+        const reflections = taskReadStorage("reflections", {});
+        const saved = reflections[taskToday()];
+
+        if (saved) {
+            taskElement("reflectionWins").value = saved.wins || "";
+            taskElement("reflectionLessons").value = saved.lessons || "";
+            taskElement("reflectionImprovements").value = saved.improvements || "";
+            taskElement("tomorrowPriorities").value = saved.tomorrow || "";
+        }
+
+        form.addEventListener("submit", event => {
+            event.preventDefault();
+
+            const reflection = {
+                wins: taskElement("reflectionWins")?.value.trim() || "",
+                lessons: taskElement("reflectionLessons")?.value.trim() || "",
+                improvements: taskElement("reflectionImprovements")?.value.trim() || "",
+                tomorrow: taskElement("tomorrowPriorities")?.value.trim() || "",
+                updatedAt: new Date().toISOString()
+            };
+
+            const allReflections = taskReadStorage("reflections", {});
+            allReflections[taskToday()] = reflection;
+
+            if (!taskWriteStorage("reflections", allReflections)) {
+                taskShowFeedback("Unable to save your reflection.", "error");
+                return;
+            }
+
+            taskShowFeedback("Daily reflection saved.");
+        });
+    }
+
+
+    /* ======================================
+       FOCUS TIMER
+    ====================================== */
+
+    let focusInterval = null;
+    let focusRemaining = 25 * 60;
+    let focusRunning = false;
+    let focusIsBreak = false;
+
+    function initializeFocusTimer() {
+        const startButton = taskElement("focusStart");
+        const pauseButton = taskElement("focusPause");
+        const resetButton = taskElement("focusReset");
+        const skipButton = taskElement("focusSkip");
+
+        if (!startButton) {
+            return;
+        }
+
+        const saved = taskReadStorage("focus_state", null);
+
+        if (saved && saved.date === taskToday()) {
+            focusRemaining = Number(saved.remaining) || 25 * 60;
+            focusIsBreak = Boolean(saved.isBreak);
+        } else {
+            focusRemaining = getFocusDuration() * 60;
+        }
+
+        updateFocusDisplay();
+        renderFocusStatistics();
+
+        startButton.addEventListener("click", startFocusTimer);
+
+        pauseButton?.addEventListener("click", pauseFocusTimer);
+
+        resetButton?.addEventListener("click", resetFocusTimer);
+
+        skipButton?.addEventListener("click", skipFocusSession);
+
+        taskElement("focusDuration")?.addEventListener("change", () => {
+            if (!focusRunning && !focusIsBreak) {
+                focusRemaining = getFocusDuration() * 60;
+                updateFocusDisplay();
+            }
+        });
+    }
+
+
+    function getFocusDuration() {
+        const input = taskElement("focusDuration");
+        const value = Number(input?.value || 25);
+
+        return Math.max(1, Math.min(value, 180));
+    }
+
+
+    function getBreakDuration() {
+        const input = taskElement("breakDuration");
+        const value = Number(input?.value || 5);
+
+        return Math.max(1, Math.min(value, 60));
+    }
+
+
+    function startFocusTimer() {
+        if (focusRunning) {
+            return;
+        }
+
+        focusRunning = true;
+
+        const status = taskElement("focusStatus");
+
+        if (status) {
+            status.textContent = focusIsBreak
+                ? "Break in progress"
+                : "Focus session in progress";
+        }
+
+        focusInterval = window.setInterval(() => {
+            if (focusRemaining > 0) {
+                focusRemaining--;
+                updateFocusDisplay();
+                saveFocusState();
+                return;
+            }
+
+            completeFocusSession();
+        }, 1000);
+
+        updateFocusDisplay();
+    }
+
+
+    function pauseFocusTimer() {
+        if (focusInterval) {
+            window.clearInterval(focusInterval);
+        }
+
+        focusInterval = null;
+        focusRunning = false;
+
+        const status = taskElement("focusStatus");
+
+        if (status) {
+            status.textContent = "Timer paused";
+        }
+
+        saveFocusState();
+    }
+
+
+    function resetFocusTimer() {
+        pauseFocusTimer();
+
+        focusIsBreak = false;
+        focusRemaining = getFocusDuration() * 60;
+
+        updateFocusDisplay();
+        saveFocusState();
+
+        const status = taskElement("focusStatus");
+
+        if (status) {
+            status.textContent = "Ready to focus";
+        }
+    }
+
+
+    function skipFocusSession() {
+        pauseFocusTimer();
+
+        if (focusIsBreak) {
+            focusIsBreak = false;
+            focusRemaining = getFocusDuration() * 60;
+        } else {
+            focusIsBreak = true;
+            focusRemaining = getBreakDuration() * 60;
+        }
+
+        updateFocusDisplay();
+        saveFocusState();
+
+        const status = taskElement("focusStatus");
+
+        if (status) {
+            status.textContent = focusIsBreak
+                ? "Break ready"
+                : "Focus session ready";
+        }
+    }
+
+
+    function completeFocusSession() {
+        pauseFocusTimer();
+
+        if (!focusIsBreak) {
+            const statistics = taskReadStorage("focus_stats", {
+                date: taskToday(),
+                minutes: 0,
+                sessions: 0
+            });
+
+            if (statistics.date !== taskToday()) {
+                statistics.date = taskToday();
+                statistics.minutes = 0;
+                statistics.sessions = 0;
+            }
+
+            statistics.minutes += getFocusDuration();
+            statistics.sessions += 1;
+
+            taskWriteStorage("focus_stats", statistics);
+
+            taskShowFeedback("Focus session completed. Take a b
+
    
