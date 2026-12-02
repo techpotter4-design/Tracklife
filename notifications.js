@@ -721,5 +721,286 @@
         const anotherOverlayOpen =
             (elements.detailModal && !elements.detailModal.hidden) ||
             (elements.imageViewer && !elements.imageViewer.hidden);
+        if (!anotherOverlayOpen) {
+            document.body.style.overflow = previousBodyOverflow;
+        }
+    }
+
+    function openImageViewer(imageUrl, altText = "Notification attachment") {
+        if (!elements.imageViewer || !elements.viewerImage || !imageUrl) {
+            return;
+        }
+
+        elements.viewerImage.src = imageUrl;
+        elements.viewerImage.alt = altText;
+
+        openOverlay(elements.imageViewer);
+    }
+
+    function closeImageViewer() {
+        if (!elements.imageViewer) {
+            return;
+        }
+
+        closeOverlay(elements.imageViewer);
+
+        if (elements.viewerImage) {
+            elements.viewerImage.src = "";
+        }
+    }
+
+    function closeNotificationDetails() {
+        closeOverlay(elements.detailModal);
+    }
+    /* =====================================================
+       MARK NOTIFICATION AS READ
+    ===================================================== */
+
+    async function markNotificationAsRead(notification) {
+        if (!notification || notification.readAt) {
+            return;
+        }
+
+        const { error } = await supabase
+            .from("notification_recipients")
+            .update({
+                read_at: new Date().toISOString()
+            })
+            .eq("id", notification.recipientId)
+            .eq("user_id", currentUser.id);
+
+        if (error) {
+            console.error("Mark as read failed:", error);
+            showToast("Could not update notification.", "error");
+            return;
+        }
+
+        notification.readAt = new Date().toISOString();
+
+        updateStatistics();
+        renderNotifications();
+    }
+
+    /* =====================================================
+       MARK ALL AS READ
+    ===================================================== */
+
+    async function markAllNotificationsAsRead() {
+        const unreadItems = notifications.filter(
+            item => !item.readAt
+        );
+
+        if (unreadItems.length === 0) {
+            showToast("You have no unread notifications.");
+            return;
+        }
+
+        const { error } = await supabase
+            .from("notification_recipients")
+            .update({
+                read_at: new Date().toISOString()
+            })
+            .eq("user_id", currentUser.id)
+            .is("read_at", null);
+
+        if (error) {
+            console.error("Mark all as read failed:", error);
+            showToast("Unable to update notifications.", "error");
+            return;
+        }
+
+        const readTime = new Date().toISOString();
+
+        notifications.forEach(item => {
+            if (!item.readAt) {
+                item.readAt = readTime;
+            }
+        });
+
+        selectedIds.clear();
+
+        updateStatistics();
+        renderNotifications();
+
+        showToast("All notifications marked as read.");
+    }
+
+    /* =====================================================
+       BULK MARK AS READ
+    ===================================================== */
+
+    async function markSelectedAsRead() {
+        if (selectedIds.size === 0) {
+            showToast("Select notifications first.");
+            return;
+        }
+
+        const selectedItems = notifications.filter(
+            item =>
+                selectedIds.has(item.notificationId) &&
+                !item.readAt
+        );
+
+        if (selectedItems.length === 0) {
+            showToast("Selected notifications are already read.");
+            return;
+        }
+
+        const recipientIds = selectedItems.map(
+            item => item.recipientId
+        );
+
+        const { error } = await supabase
+            .from("notification_recipients")
+            .update({
+                read_at: new Date().toISOString()
+            })
+            .in("id", recipientIds)
+            .eq("user_id", currentUser.id);
+
+        if (error) {
+            console.error("Bulk update failed:", error);
+            showToast("Unable to update selected notifications.", "error");
+            return;
+        }
+
+        const readTime = new Date().toISOString();
+
+        selectedItems.forEach(item => {
+            item.readAt = readTime;
+        });
+
+        selectedIds.clear();
+        selectionMode = false;
+
+        updateStatistics();
+        renderNotifications();
+
+        showToast("Selected notifications marked as read.");
+    }
+    /* =====================================================
+       SELECTION MODE
+    ===================================================== */
+
+    function toggleSelectionMode() {
+        selectionMode = !selectionMode;
+
+        selectedIds.clear();
+
+        renderNotifications();
+        updateBulkToolbar();
+    }
+
+    function handleSelectionChange(event) {
+        const checkbox = event.target.closest(
+            "[data-select-id]"
+        );
+
+        if (!checkbox) {
+            return;
+        }
+
+        const notificationId = checkbox.dataset.selectId;
+
+        if (checkbox.checked) {
+            selectedIds.add(notificationId);
+        } else {
+            selectedIds.delete(notificationId);
+        }
+
+        updateBulkToolbar();
+    }
+
+    function selectAllVisibleNotifications(checked) {
+        const visibleNotifications = getFilteredNotifications();
+
+        visibleNotifications.forEach(item => {
+            if (checked) {
+                selectedIds.add(item.notificationId);
+            } else {
+                selectedIds.delete(item.notificationId);
+            }
+        });
+
+        renderNotifications();
+    }
+
+    function updateBulkToolbar() {
+        if (elements.bulkToolbar) {
+            elements.bulkToolbar.hidden =
+                !selectionMode || selectedIds.size === 0;
+        }
+
+        if (elements.selectedCount) {
+            elements.selectedCount.textContent =
+                selectedIds.size;
+        }
+
+        if (elements.selectAll) {
+            const visible = getFilteredNotifications();
+
+            elements.selectAll.checked =
+                visible.length > 0 &&
+                visible.every(item =>
+                    selectedIds.has(item.notificationId)
+                );
+        }
+    }
+
+    function cancelSelection() {
+        selectionMode = false;
+        selectedIds.clear();
+
+        renderNotifications();
+        updateBulkToolbar();
+    }
+    /* =====================================================
+       SEARCH
+    ===================================================== */
+
+    function handleNotificationSearch() {
+        searchTerm = elements.search
+            ? elements.search.value.trim().toLowerCase()
+            : "";
+
+        renderNotifications();
+    }
+
+    /* =====================================================
+       FILTERS
+    ===================================================== */
+
+    function setNotificationFilter(filter) {
+        activeFilter = filter || "all";
+
+        document.querySelectorAll(
+            ".filter-button, .category-chip"
+        ).forEach(button => {
+            const isActive =
+                button.dataset.filter === activeFilter;
+
+            button.classList.toggle("active", isActive);
+            button.setAttribute(
+                "aria-pressed",
+                String(isActive)
+            );
+        });
+
+        selectedIds.clear();
+
+        renderNotifications();
+    }
+
+    /* =====================================================
+       SORTING
+    ===================================================== */
+
+    function handleNotificationSort() {
+        sortMode = elements.sort
+            ? elements.sort.value
+            : "newest";
+
+        renderNotifications();
+    }
 
    
