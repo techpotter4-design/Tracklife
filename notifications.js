@@ -129,92 +129,35 @@
    LOAD USER NOTIFICATIONS
 ===================================================== */
 
-async function loadNotifications() {
+/* =====================================================
+   LOADING STATE
+===================================================== */
 
-    if (!currentUser) {
-        return;
+function showLoadingState() {
+
+    if (elements.loading) {
+        elements.loading.hidden = false;
     }
 
-    showLoadingState();
+    if (elements.app) {
+        elements.app.hidden = false;
+        elements.app.classList.remove("ready");
+    }
+}
 
-    try {
+/* =====================================================
+   HIDE LOADING AND SHOW APPLICATION
+===================================================== */
 
-        const { data, error } = await supabase
-            .from("notification_recipients")
-            .select(`
-                id,
-                notification_id,
-                user_id,
-                read_at,
-                created_at,
-                notification:notifications!inner (
-                    id,
-                    title,
-                    category,
-                    message,
-                    is_urgent,
-                    status,
-                    created_at,
-                    sent_at,
-                    attachment_path
-                )
-            `)
-            .eq("user_id", currentUser.id)
-            .order("created_at", {
-                ascending: false
-            });
+function hideLoading() {
 
-        if (error) {
-            throw error;
-        }
+    if (elements.loading) {
+        elements.loading.hidden = true;
+    }
 
-        notifications = (data || [])
-            .filter(item => item.notification)
-            .map(item => ({
-
-                recipientId: item.id,
-                notificationId: item.notification_id,
-                userId: item.user_id,
-
-                readAt: item.read_at,
-                receivedAt: item.created_at,
-
-                title: item.notification.title || "",
-                category: item.notification.category || "updates",
-                message: item.notification.message || "",
-
-                isUrgent: Boolean(
-                    item.notification.is_urgent
-                ),
-
-                status: item.notification.status,
-
-                createdAt: item.notification.created_at,
-                sentAt: item.notification.sent_at,
-
-                attachmentPath:
-                    item.notification.attachment_path || null
-
-            }));
-
-        updateStatistics();
-        renderNotifications();
-
-    } catch (error) {
-
-        console.error(
-            "LifeTrack: Failed to load notifications:",
-            error
-        );
-
-        showError(
-            "Unable to load notifications. Please try again."
-        );
-
-    } finally {
-
-        hideLoading();
-
+    if (elements.app) {
+        elements.app.hidden = false;
+        elements.app.classList.add("ready");
     }
 }
 
