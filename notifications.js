@@ -1002,5 +1002,456 @@
 
         renderNotifications();
     }
+    /* =====================================================
+       EMPTY STATE
+    ===================================================== */
 
+    function showEmptyState() {
+        if (!elements.empty) {
+            return;
+        }
+
+        elements.empty.hidden = false;
+
+        const hasNotifications = notifications.length > 0;
+
+        elements.empty.textContent = hasNotifications
+            ? "No notifications match your search or filter."
+            : "You're all caught up. New notifications will appear here.";
+
+        elements.feed.replaceChildren();
+    }
+
+    /* =====================================================
+       LOADING STATE
+    ===================================================== */
+
+    function showLoadingState() {
+        if (elements.loading) {
+            elements.loading.hidden = false;
+        }
+
+        if (elements.app) {
+            elements.app.hidden = true;
+        }
+    }
+
+    function hideLoading() {
+        if (elements.loading) {
+            elements.loading.hidden = true;
+        }
+
+        if (elements.app) {
+            elements.app.hidden = false;
+        }
+    }
+
+    /* =====================================================
+       ERROR STATE
+    ===================================================== */
+
+    function showError(message) {
+        if (!elements.feed) {
+            console.error(message);
+            return;
+        }
+
+        const errorMessage = document.createElement("div");
+
+        errorMessage.className = "feed-state error";
+        errorMessage.textContent = message;
+
+        elements.feed.replaceChildren(errorMessage);
+    }
+
+    /* =====================================================
+       TOAST MESSAGES
+    ===================================================== */
+
+    function showToast(message, type = "success") {
+        if (!elements.toast) {
+            console.log(message);
+            return;
+        }
+
+        clearTimeout(toastTimer);
+
+        elements.toast.textContent = message;
+        elements.toast.className =
+            `notification-toast ${type}`;
+
+        elements.toast.hidden = false;
+
+        toastTimer = setTimeout(() => {
+            elements.toast.hidden = true;
+        }, 3500);
+    }
+    /* =====================================================
+       EXPORT NOTIFICATIONS AS CSV
+    ===================================================== */
+
+    function exportNotifications() {
+        if (notifications.length === 0) {
+            showToast("There are no notifications to export.");
+            return;
+        }
+
+        const headers = [
+            "Title",
+            "Category",
+            "Message",
+            "Priority",
+            "Status",
+            "Date Received"
+        ];
+
+        const rows = notifications.map(item => [
+            item.title,
+            item.category,
+            item.message,
+            item.isUrgent ? "Important" : "Normal",
+            item.readAt ? "Read" : "Unread",
+            item.sentAt || item.createdAt || item.receivedAt
+        ]);
+
+        const escapeCSV = value =>
+            `"${String(value ?? "").replace(/"/g, '""')}"`;
+
+        const csv = [
+            headers,
+            ...rows
+        ].map(row =>
+            row.map(escapeCSV).join(",")
+        ).join("\n");
+
+        const blob = new Blob(
+            ["\uFEFF" + csv],
+            { type: "text/csv;charset=utf-8;" }
+        );
+
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+
+        link.href = url;
+        link.download = "lifetrack-notifications.csv";
+
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+
+        URL.revokeObjectURL(url);
+
+        showToast("Notification export downloaded.");
+    }
+    /* =====================================================
+       INITIALIZE EVENT LISTENERS
+    ===================================================== */
+
+    function initializeEvents() {
+
+        if (elements.search) {
+            elements.search.addEventListener(
+                "input",
+                handleNotificationSearch
+            );
+        }
+
+        if (elements.sort) {
+            elements.sort.addEventListener(
+                "change",
+                handleNotificationSort
+            );
+        }
+
+        document.querySelectorAll(
+            ".filter-button, .category-chip"
+        ).forEach(button => {
+            button.addEventListener("click", () => {
+                setNotificationFilter(
+                    button.dataset.filter
+                );
+            });
+        });
+
+        if (elements.feed) {
+            elements.feed.addEventListener("click", handleFeedClick);
+
+            elements.feed.addEventListener(
+                "change",
+                handleSelectionChange
+            );
+        }
+
+        const bindClick = (id, callback) => {
+            const element = $(id);
+
+            if (element) {
+                element.addEventListener("click", callback);
+            }
+        };
+
+        bindClick(
+            "mark-all-read",
+            markAllNotificationsAsRead
+        );
+
+        bindClick(
+            "refresh-notifications",
+            refreshNotifications
+        );
+
+        bindClick(
+            "toggle-select-mode",
+            toggleSelectionMode
+        );
+
+        bindClick(
+            "bulk-mark-read",
+            markSelectedAsRead
+        );
+
+        bindClick(
+            "cancel-selection",
+            cancelSelection
+        );
+
+        bindClick(
+            "export-notifications",
+            exportNotifications
+        );
+
+        bindClick(
+            "close-notification-modal",
+            closeNotificationDetails
+        );
+
+        bindClick(
+            "close-image-viewer",
+            closeImageViewer
+        );
+
+        if (elements.selectAll) {
+            elements.selectAll.addEventListener(
+                "change",
+                event => {
+                    selectAllVisibleNotifications(
+                        event.target.checked
+                    );
+                }
+            );
+        }
+
+        if (elements.detailModal) {
+            elements.detailModal.addEventListener(
+                "click",
+                event => {
+                    if (event.target === elements.detailModal) {
+                        closeNotificationDetails();
+                    }
+                }
+            );
+        }
+
+        if (elements.imageViewer) {
+            elements.imageViewer.addEventListener(
+                "click",
+                event => {
+                    if (event.target === elements.imageViewer) {
+                        closeImageViewer();
+                    }
+                }
+            );
+        }
+
+        document.addEventListener("keydown", event => {
+            if (event.key !== "Escape") {
+                return;
+            }
+
+            if (
+                elements.imageViewer &&
+                !elements.imageViewer.hidden
+            ) {
+                closeImageViewer();
+                return;
+            }
+
+            if (
+                elements.detailModal &&
+                !elements.detailModal.hidden
+            ) {
+                closeNotificationDetails();
+            }
+        });
+
+        initializeNavigationEvents();
+        initializeThemeEvents();
+    }
+
+    /* =====================================================
+       FEED CLICK HANDLER
+    ===================================================== */
+
+    function handleFeedClick(event) {
+        const button = event.target.closest("[data-action]");
+
+        if (!button) {
+            return;
+        }
+
+        const action = button.dataset.action;
+        const notificationId = button.dataset.id;
+
+        const notification = notifications.find(
+            item => item.notificationId === notificationId
+        );
+
+        if (!notification) {
+            return;
+        }
+
+        if (action === "view") {
+            openNotificationDetails(notification);
+        }
+
+        if (action === "read") {
+            markNotificationAsRead(notification);
+        }
+    }
+    /* =====================================================
+       REFRESH NOTIFICATIONS
+    ===================================================== */
+
+    async function refreshNotifications() {
+        try {
+            await loadNotifications();
+            showToast("Notifications refreshed.");
+        } catch (error) {
+            console.error("Refresh failed:", error);
+            showToast("Could not refresh notifications.", "error");
+        }
+    }
+
+    /* =====================================================
+       REALTIME SUBSCRIPTION
+    ===================================================== */
+
+    function subscribeToNotifications() {
+        if (!supabase || !currentUser) {
+            return;
+        }
+
+        if (notificationChannel) {
+            supabase.removeChannel(notificationChannel);
+        }
+
+        notificationChannel = supabase
+            .channel(`notification-inbox-${currentUser.id}`)
+            .on(
+                "postgres_changes",
+                {
+                    event: "*",
+                    schema: "public",
+                    table: "notification_recipients",
+                    filter: `user_id=eq.${currentUser.id}`
+                },
+                async () => {
+                    try {
+                        await loadNotifications();
+                    } catch (error) {
+                        console.error(
+                            "Realtime notification refresh failed:",
+                            error
+                        );
+                    }
+                }
+            )
+            .subscribe();
+    }
+    /* =====================================================
+       MOBILE NAVIGATION
+    ===================================================== */
+
+    function initializeNavigationEvents() {
+        const menuToggle = $("menu-toggle");
+        const sidebar = $("sidebar");
+        const sidebarOverlay = $("sidebar-overlay");
+
+        if (!menuToggle || !sidebar) {
+            return;
+        }
+
+        function closeSidebar() {
+            sidebar.classList.remove("active");
+
+            if (sidebarOverlay) {
+                sidebarOverlay.classList.remove("active");
+            }
+
+            menuToggle.setAttribute("aria-expanded", "false");
+        }
+
+        menuToggle.addEventListener("click", () => {
+            const isOpen = sidebar.classList.toggle("active");
+
+            if (sidebarOverlay) {
+                sidebarOverlay.classList.toggle("active", isOpen);
+            }
+
+            menuToggle.setAttribute(
+                "aria-expanded",
+                String(isOpen)
+            );
+        });
+
+        if (sidebarOverlay) {
+            sidebarOverlay.addEventListener(
+                "click",
+                closeSidebar
+            );
+        }
+    }
+
+    /* =====================================================
+       THEME CONTROLS
+    ===================================================== */
+
+    function initializeThemeEvents() {
+        const mobileThemeToggle = $("mobile-theme-toggle");
+        const desktopThemeToggle = $("desktop-theme-toggle");
+
+        function toggleTheme() {
+            const isDark = document.body.classList.toggle(
+                "dark-theme"
+            );
+
+            document.documentElement.classList.toggle(
+                "dark-theme",
+                isDark
+            );
+
+            try {
+                localStorage.setItem(
+                    "lifetrack-theme",
+                    isDark ? "dark" : "light"
+                );
+            } catch (error) {
+                console.warn("Theme preference could not be saved.");
+            }
+        }
+
+        if (mobileThemeToggle) {
+            mobileThemeToggle.addEventListener(
+                "click",
+                toggleTheme
+            );
+        }
+
+        if (desktopThemeToggle) {
+            desktopThemeToggle.addEventListener(
+                "click",
+                toggleTheme
+            );
+        }
+    }
    
