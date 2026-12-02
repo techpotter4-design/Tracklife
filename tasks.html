@@ -565,4 +565,503 @@
 
                             <div class="calendar-day-label">Sun</div>
                             <div class="calendar-day-label">Mon</div>
-                            <div class="cal
+                            <div class="calendar-day-label">Tue</div>
+                            <div class="calendar-day-label">Wed</div>
+                            <div class="calendar-day-label">Thu</div>
+                            <div class="calendar-day-label">Fri</div>
+                            <div class="calendar-day-label">Sat</div>
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+                <!-- RECURRING TASKS -->
+                <section class="task-panel" id="recurringTasksSection">
+
+                    <div class="panel-heading">
+                        <div>
+                            <h2>Recurring Tasks</h2>
+                            <p>Build consistency by scheduling repeated responsibilities.</p>
+                        </div>
+                    </div>
+
+                    <form id="recurringTaskForm">
+
+                        <div class="form-grid">
+
+                            <div class="form-group">
+                                <label for="recurringTitle">Task Name</label>
+                                <input
+                                    type="text"
+                                    id="recurringTitle"
+                                    maxlength="160"
+                                    placeholder="e.g. Morning exercise"
+                                    required
+                                >
+                            </div>
+
+                            <div class="form-group">
+                                <label for="recurringFrequency">Frequency</label>
+                                <select id="recurringFrequency">
+                                    <option value="daily">Every day</option>
+                                    <option value="weekly">Every week</option>
+                                    <option value="monthly">Every month</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="recurringStartDate">Start Date</label>
+                                <input type="date" id="recurringStartDate">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="recurringEndDate">End Date</label>
+                                <input type="date" id="recurringEndDate">
+                            </div>
+
+                        </div>
+
+                        <button type="submit">
+                            Create Recurring Task
+                        </button>
+
+                    </form>
+
+                    <div id="recurringTaskList" class="recurring-task-list">
+                        <p class="empty-state">No recurring tasks created yet.</p>
+                    </div>
+
+                </section>
+
+                <!-- SUBTASKS AND CHECKLIST -->
+                <section class="task-panel" id="subtasksSection">
+
+                    <div class="panel-heading">
+                        <div>
+                            <h2>Task Checklist</h2>
+                            <p>Break larger responsibilities into smaller actions.</p>
+                        </div>
+                    </div>
+
+                    <form id="subtaskForm">
+
+                        <div class="form-grid">
+
+                            <div class="form-group">
+                                <label for="subtaskParent">Parent Task</label>
+                                <select id="subtaskParent" required>
+                                    <option value="">Select a task</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="subtaskTitle">Checklist Item</label>
+                                <input
+                                    type="text"
+                                    id="subtaskTitle"
+                                    maxlength="160"
+                                    placeholder="Add a smaller action"
+                                    required
+                                >
+                            </div>
+
+                        </div>
+
+                        <button type="submit">Add Checklist Item</button>
+
+                    </form>
+
+                    <div id="subtaskList" class="subtask-list">
+                        <p class="empty-state">Select a task to manage its checklist.</p>
+                    </div>
+
+                </section>
+
+                <!-- FOCUS TIMER -->
+                <section class="task-panel focus-panel" id="focusSection">
+
+                    <div class="panel-heading">
+                        <div>
+                            <h2>Focus Session</h2>
+                            <p>Protect your attention and work without distractions.</p>
+                        </div>
+                    </div>
+
+                    <div class="focus-task-selector">
+
+                        <label for="focusTask">Task to Focus On</label>
+
+                        <select id="focusTask">
+                            <option value="">General focus session</option>
+                        </select>
+
+                    </div>
+
+                    <div class="focus-timer-display">
+
+                        <span id="focusSessionLabel">Focus Time</span>
+
+                        <strong id="focusTimer">25:00</strong>
+
+                        <p id="focusStatus">Ready when you are.</p>
+
+                    </div>
+
+                    <div class="focus-settings">
+
+                        <div class="form-group">
+                            <label for="focusDuration">Work Minutes</label>
+                            <input
+                                type="number"
+                                id="focusDuration"
+                                min="1"
+                                max="180"
+                                value="25"
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label for="breakDuration">Break Minutes</label>
+                            <input
+                                type="number"
+                                id="breakDuration"
+                                min="1"
+                                max="60"
+                                value="5"
+                            >
+                        </div>
+
+                    </div>
+
+                    <div class="focus-controls">
+
+                        <button type="button" id="focusStart">
+                            Start
+                        </button>
+
+                        <button type="button" id="focusPause">
+                            Pause
+                        </button>
+
+                        <button type="button" id="focusReset">
+                            Reset
+                        </button>
+
+                        <button type="button" id="focusSkip">
+                            Skip Session
+                        </button>
+
+                    </div>
+
+                    <div class="focus-summary">
+
+                        <div>
+                            <span>Today's Focus</span>
+                            <strong id="todayFocusMinutes">0 min</strong>
+                        </div>
+
+                        <div>
+                            <span>Completed Sessions</span>
+                            <strong id="completedFocusSessions">0</strong>
+                        </div>
+
+                        <div>
+                            <span>Daily Target</span>
+                            <strong id="focusDailyTarget">120 min</strong>
+                        </div>
+
+                    </div>
+
+                </section>
+
+                <!-- DAILY PLANNER -->
+                <section class="task-panel" id="dailyPlannerSection">
+
+                    <div class="panel-heading">
+                        <div>
+                            <h2>Daily Planner</h2>
+                            <p>Decide what matters before your day gets busy.</p>
+                        </div>
+                    </div>
+
+                    <form id="dailyPlannerForm">
+
+                        <div class="form-group">
+                            <label for="morningIntention">Today's Intention</label>
+                            <textarea
+                                id="morningIntention"
+                                rows="3"
+                                placeholder="What kind of day do you want to create?"
+                            ></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="topPriorities">Top Priorities</label>
+                            <textarea
+                                id="topPriorities"
+                                rows="4"
+                                placeholder="Write the three most important things you must accomplish..."
+                            ></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="dailyChallenges">Expected Challenges</label>
+                            <textarea
+                                id="dailyChallenges"
+                                rows="3"
+                                placeholder="What could interrupt your progress?"
+                            ></textarea>
+                        </div>
+
+                        <button type="submit">Save Daily Plan</button>
+
+                    </form>
+
+                    <div id="dailyPlanDisplay" class="daily-plan-display"></div>
+
+                </section>
+
+                <!-- EVENING REFLECTION -->
+                <section class="task-panel" id="reflectionSection">
+
+                    <div class="panel-heading">
+                        <div>
+                            <h2>Daily Reflection</h2>
+                            <p>Review your day and learn from your progress.</p>
+                        </div>
+                    </div>
+
+                    <form id="reflectionForm">
+
+                        <div class="form-group">
+                            <label for="reflectionWins">What Went Well?</label>
+                            <textarea
+                                id="reflectionWins"
+                                rows="3"
+                                placeholder="Record your achievements today..."
+                            ></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="reflectionLessons">What Did You Learn?</label>
+                            <textarea
+                                id="reflectionLessons"
+                                rows="3"
+                                placeholder="Write down important lessons..."
+                            ></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="reflectionImprovements">What Can Improve?</label>
+                            <textarea
+                                id="reflectionImprovements"
+                                rows="3"
+                                placeholder="Identify what you could do better..."
+                            ></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="tomorrowPriorities">Tomorrow's Priorities</label>
+                            <textarea
+                                id="tomorrowPriorities"
+                                rows="3"
+                                placeholder="Prepare for your next day..."
+                            ></textarea>
+                        </div>
+
+                        <button type="submit">Save Reflection</button>
+
+                    </form>
+
+                </section>
+
+                <!-- TASK REMINDERS -->
+                <section class="task-panel" id="remindersSection">
+
+                    <div class="panel-heading">
+                        <div>
+                            <h2>Task Reminders</h2>
+                            <p>Keep important deadlines visible.</p>
+                        </div>
+                    </div>
+
+                    <div class="reminder-settings">
+
+                        <div class="form-group">
+                            <label for="reminderTask">Select Task</label>
+                            <select id="reminderTask">
+                                <option value="">Choose a task</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="reminderDateTime">Reminder Date and Time</label>
+                            <input
+                                type="datetime-local"
+                                id="reminderDateTime"
+                            >
+                        </div>
+
+                    </div>
+
+                    <button type="button" id="saveReminder">
+                        Set Reminder
+                    </button>
+
+                    <div id="taskReminderList" class="task-reminder-list">
+                        <p class="empty-state">No reminders scheduled.</p>
+                    </div>
+
+                </section>
+
+                <!-- PRODUCTIVITY ANALYTICS -->
+                <section class="task-panel" id="taskAnalyticsSection">
+
+                    <div class="panel-heading">
+                        <div>
+                            <h2>Productivity Analytics</h2>
+                            <p>Understand your work patterns and progress.</p>
+                        </div>
+                    </div>
+
+                    <div class="analytics-summary-grid">
+
+                        <div class="analytics-summary-card">
+                            <span>Completion Rate</span>
+                            <strong id="taskCompletionRate">0%</strong>
+                        </div>
+
+                        <div class="analytics-summary-card">
+                            <span>Current Streak</span>
+                            <strong id="taskStreak">0 days</strong>
+                        </div>
+
+                        <div class="analytics-summary-card">
+                            <span>Average Daily Tasks</span>
+                            <strong id="averageDailyTasks">0</strong>
+                        </div>
+
+                        <div class="analytics-summary-card">
+                            <span>Productivity Score</span>
+                            <strong id="productivityScore">0</strong>
+                        </div>
+
+                    </div>
+
+                    <div class="analytics-chart-container">
+                        <h3>Task Completion Trends</h3>
+                        <canvas id="taskCompletionChart"></canvas>
+                    </div>
+
+                    <div class="analytics-chart-container">
+                        <h3>Tasks by Category</h3>
+                        <canvas id="taskCategoryChart"></canvas>
+                    </div>
+
+                    <div class="analytics-insights" id="productivityInsights">
+                        <p>Your productivity insights will appear here as you record tasks.</p>
+                    </div>
+
+                </section>
+
+                <!-- TASK HISTORY AND EXPORT -->
+                <section class="task-panel" id="taskHistorySection">
+
+                    <div class="panel-heading">
+                        <div>
+                            <h2>Task History</h2>
+                            <p>Review completed work and manage archived tasks.</p>
+                        </div>
+                    </div>
+
+                    <div class="history-controls">
+
+                        <button type="button" id="showCompletedTasks">
+                            Completed Tasks
+                        </button>
+
+                        <button type="button" id="showArchivedTasks">
+                            Archived Tasks
+                        </button>
+
+                        <button type="button" id="exportTasks">
+                            Export Tasks CSV
+                        </button>
+
+                    </div>
+
+                    <div id="taskHistoryList" class="task-history-list">
+                        <p class="empty-state">Your task history will appear here.</p>
+                    </div>
+
+                </section>
+
+                <!-- PRODUCTIVITY GUIDANCE -->
+                <section class="task-panel productivity-guidance">
+
+                    <div class="panel-heading">
+                        <div>
+                            <h2>Improve Your Productivity</h2>
+                            <p>Practical principles for better daily execution.</p>
+                        </div>
+                    </div>
+
+                    <div class="guidance-grid">
+
+                        <article class="guidance-card">
+                            <h3>Prioritise Important Work</h3>
+                            <p>
+                                Identify the most valuable task and give it
+                                your attention before less important activities.
+                            </p>
+                        </article>
+
+                        <article class="guidance-card">
+                            <h3>Work in Focused Sessions</h3>
+                            <p>
+                                Set a clear work period, remove distractions,
+                                and take intentional breaks.
+                            </p>
+                        </article>
+
+                        <article class="guidance-card">
+                            <h3>Review Your Progress</h3>
+                            <p>
+                                Measure what you complete and adjust your
+                                planning based on what you learn.
+                            </p>
+                        </article>
+
+                        <article class="guidance-card">
+                            <h3>Make Consistency Your Goal</h3>
+                            <p>
+                                Small actions repeated consistently create
+                                meaningful long-term progress.
+                            </p>
+                        </article>
+
+                    </div>
+
+                </section>
+
+                <!-- PAGE FEEDBACK -->
+                <div
+                    class="task-feedback"
+                    id="taskFeedback"
+                    role="status"
+                    aria-live="polite"
+                ></div>
+
+            </div>
+
+        </main>
+
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="tasks.js"></script>
+
+</body>
+</html>
