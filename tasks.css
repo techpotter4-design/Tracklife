@@ -175,3 +175,4 @@ body.dark-theme{--lt-task-accent:#9b91ff;--lt-task-accent-soft:#2c2a4d}
 .lt-task-page .boot-screen[hidden] {
   display: none !important;
 }
+ /* Production refresh */ 
