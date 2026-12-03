@@ -937,3 +937,760 @@
   color: var(--cal-primary);
   background: var(--cal-primary-soft);
   border-radiu
+s: 8px;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.lt-calendar-page .upcoming-date strong {
+  margin: 0;
+  font-size: 15px;
+}
+
+/* =========================================================
+   CAPACITY AND SCHEDULE UTILIZATION
+   ========================================================= */
+
+.lt-calendar-page .capacity-meter {
+  width: 100%;
+  height: 9px;
+  margin: 12px 0 9px;
+  overflow: hidden;
+  background: #ececf4;
+  border-radius: 20px;
+}
+
+.lt-calendar-page .capacity-fill {
+  width: 0;
+  height: 100%;
+  background: var(--cal-primary);
+  border-radius: inherit;
+  transition: width .3s ease;
+}
+
+.lt-calendar-page .capacity-note {
+  color: var(--cal-muted);
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+/* =========================================================
+   CALENDAR INSIGHTS
+   ========================================================= */
+
+.lt-calendar-page .calendar-lower-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(260px, .85fr);
+  gap: 18px;
+  margin-bottom: 20px;
+}
+
+.lt-calendar-page .insight-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.lt-calendar-page .insight-card {
+  padding: 13px;
+  background: #fafaff;
+  border: 1px solid var(--cal-border);
+  border-radius: 10px;
+}
+
+.lt-calendar-page .insight-card span,
+.lt-calendar-page .insight-card small {
+  display: block;
+  color: var(--cal-muted);
+  font-size: 10px;
+}
+
+.lt-calendar-page .insight-card strong {
+  display: block;
+  margin: 7px 0 4px;
+  font-family: "Manrope", sans-serif;
+  font-size: 19px;
+  font-weight: 800;
+}
+
+.lt-calendar-page .chart-heading {
+  margin-bottom: 12px;
+}
+
+.lt-calendar-page .chart-heading h3 {
+  margin-bottom: 4px;
+  font-size: 13px;
+}
+
+.lt-calendar-page .chart-heading p {
+  margin-bottom: 0;
+  color: var(--cal-muted);
+  font-size: 10px;
+}
+
+.lt-calendar-page .calendar-chart-wrap {
+  position: relative;
+  width: 100%;
+  min-height: 210px;
+}
+
+.lt-calendar-page .calendar-chart-wrap canvas {
+  display: block;
+  width: 100% !important;
+  max-height: 240px;
+}
+
+.lt-calendar-page .chart-fallback {
+  padding: 30px 15px;
+  color: var(--cal-muted);
+  text-align: center;
+  font-size: 12px;
+}
+
+/* =========================================================
+   FEATURE LOCK
+   ========================================================= */
+
+.lt-calendar-page .feature-lock {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-top: 15px;
+  padding: 13px;
+  background: rgba(102, 87, 232, .07);
+  border: 1px solid rgba(102, 87, 232, .16);
+  border-radius: 10px;
+}
+
+.lt-calendar-page .lock-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  color: var(--cal-primary);
+  background: #fff;
+  border-radius: 8px;
+}
+
+.lt-calendar-page .feature-lock strong {
+  display: block;
+  margin-bottom: 5px;
+  font-size: 11px;
+}
+
+.lt-calendar-page .feature-lock p {
+  margin-bottom: 0;
+  color: var(--cal-muted);
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+/* =========================================================
+   WEEKLY REVIEW
+   ========================================================= */
+
+.lt-calendar-page .review-panel label {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--cal-text);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.lt-calendar-page .review-panel textarea {
+  width: 100%;
+  min-height: 145px;
+  resize: vertical;
+  padding: 12px;
+  color: var(--cal-text);
+  background: #fafaff;
+  border: 1px solid var(--cal-border);
+  border-radius: 10px;
+  outline: none;
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+.lt-calendar-page .review-panel textarea:focus {
+  border-color: var(--cal-primary);
+  box-shadow: 0 0 0 3px var(--cal-primary-soft);
+}
+
+.lt-calendar-page .review-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.lt-calendar-page .review-actions span {
+  color: var(--cal-muted);
+  font-size: 10px;
+}
+
+.lt-calendar-page .review-prompt {
+  margin-top: 18px;
+  padding: 13px;
+  background: #f7f7fc;
+  border-radius: 10px;
+}
+
+.lt-calendar-page .review-prompt strong {
+  display: block;
+  margin-bottom: 5px;
+  font-size: 11px;
+}
+
+.lt-calendar-page .review-prompt p {
+  margin-bottom: 0;
+  color: var(--cal-muted);
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+/* =========================================================
+   SUBSCRIPTION PLAN MATRIX
+   ========================================================= */
+
+.lt-calendar-page .plan-panel {
+  margin-bottom: 22px;
+}
+
+.lt-calendar-page .plan-matrix {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 13px;
+}
+
+.lt-calendar-page .plan-column {
+  padding: 17px;
+  background: #fafaff;
+  border: 1px solid var(--cal-border);
+  border-radius: 12px;
+}
+
+.lt-calendar-page .plan-column h3 {
+  margin-bottom: 5px;
+  font-family: "Manrope", sans-serif;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.lt-calendar-page .plan-price {
+  color: var(--cal-muted);
+  font-size: 10px;
+}
+
+.lt-calendar-page .plan-column ul {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin: 16px 0 0;
+  padding-left: 17px;
+  color: var(--cal-muted);
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.lt-calendar-page .plan-column li::marker {
+  color: var(--cal-primary);
+}
+
+/* =========================================================
+   FOOTER
+   ========================================================= */
+
+.lt-calendar-page .calendar-footer {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 17px 2px;
+  color: var(--cal-muted);
+  font-size: 10px;
+}
+
+/* =========================================================
+   TOAST NOTIFICATIONS
+   ========================================================= */
+
+.lt-calendar-page .calendar-toast {
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  z-index: 10001;
+  max-width: min(380px, calc(100vw - 35px));
+  padding: 13px 17px;
+  color: #fff;
+  background: #25283b;
+  border-radius: 10px;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, .18);
+  font-size: 12px;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(12px);
+  transition: opacity .2s ease, transform .2s ease;
+}
+
+.lt-calendar-page .calendar-toast.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* =========================================================
+   EVENT AND FEATURE DIALOGS
+   ========================================================= */
+
+.lt-calendar-page .calendar-dialog {
+  width: min(560px, calc(100% - 28px));
+  max-width: 560px;
+  max-height: 90vh;
+  padding: 0;
+  overflow-y: auto;
+  color: var(--cal-text);
+  background: #fff;
+  border: 1px solid var(--cal-border);
+  border-radius: 17px;
+  box-shadow: 0 20px 70px rgba(20, 25, 45, .22);
+}
+
+.lt-calendar-page .calendar-dialog::backdrop {
+  background: rgba(19, 23, 42, .52);
+  backdrop-filter: blur(3px);
+}
+
+.lt-calendar-page .calendar-dialog form {
+  padding: 23px;
+}
+
+.lt-calendar-page .dialog-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 21px 23px;
+  border-bottom: 1px solid var(--cal-border);
+}
+
+.lt-calendar-page .dialog-header h2 {
+  margin-bottom: 0;
+  font-family: "Manrope", sans-serif;
+  font-size: 19px;
+  font-weight: 800;
+}
+
+.lt-calendar-page .dialog-header .eyebrow {
+  margin-bottom: 5px;
+}
+
+.lt-calendar-page .form-field {
+  min-width: 0;
+  margin-bottom: 15px;
+}
+
+.lt-calendar-page .form-field label {
+  display: block;
+  margin-bottom: 7px;
+  color: var(--cal-text);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.lt-calendar-page .form-field input,
+.lt-calendar-page .form-field select,
+.lt-calendar-page .form-field textarea {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 40px;
+  padding: 10px 11px;
+  color: var(--cal-text);
+  background: #fafaff;
+  border: 1px solid var(--cal-border);
+  border-radius: 9px;
+  outline: none;
+  font-size: 11px;
+}
+
+.lt-calendar-page .form-field textarea {
+  resize: vertical;
+}
+
+.lt-calendar-page .form-field input:focus,
+.lt-calendar-page .form-field select:focus,
+.lt-calendar-page .form-field textarea:focus {
+  border-color: var(--cal-primary);
+  box-shadow: 0 0 0 3px var(--cal-primary-soft);
+}
+
+.lt-calendar-page .form-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.lt-calendar-page .check-field {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 10px 0 14px;
+  color: var(--cal-muted);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.lt-calendar-page .check-field input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--cal-primary);
+}
+
+.lt-calendar-page .advanced-event-fields {
+  margin-top: 15px;
+  padding: 15px;
+  background: #fafaff;
+  border: 1px solid var(--cal-border);
+  border-radius: 11px;
+}
+
+.lt-calendar-page .form-feedback {
+  min-height: 16px;
+  margin: 8px 0;
+  color: var(--cal-red);
+  font-size: 11px;
+}
+
+.lt-calendar-page .dialog-actions {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 15px;
+  padding-top: 15px;
+  border-top: 1px solid var(--cal-border);
+}
+
+.lt-calendar-page .dialog-action-spacer {
+  flex: 1;
+}
+
+.lt-calendar-page .feature-dialog {
+  width: min(430px, calc(100% - 28px));
+  padding-bottom: 22px;
+}
+
+.lt-calendar-page .feature-dialog > p {
+  padding: 18px 23px 5px;
+  color: var(--cal-muted);
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.lt-calendar-page .feature-plan-comparison {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  padding: 0 23px 18px;
+}
+
+.lt-calendar-page .feature-plan-comparison div {
+  padding: 12px;
+  background: #f7f7fc;
+  border-radius: 9px;
+}
+
+.lt-calendar-page .feature-plan-comparison span,
+.lt-calendar-page .feature-plan-comparison strong {
+  display: block;
+}
+
+.lt-calendar-page .feature-plan-comparison span {
+  margin-bottom: 6px;
+  color: var(--cal-muted);
+  font-size: 10px;
+}
+
+.lt-calendar-page .feature-plan-comparison strong {
+  font-size: 12px;
+}
+
+.lt-calendar-page .upgrade-link {
+  margin: 0 23px;
+}
+
+/* =========================================================
+   RESPONSIVE TABLET LAYOUT
+   ========================================================= */
+
+@media (max-width: 1100px) {
+  .lt-calendar-page .calendar-workspace {
+    grid-template-columns: minmax(0, 1fr) 250px;
+  }
+
+  .lt-calendar-page .main-content {
+    padding: 23px 20px;
+  }
+
+  .lt-calendar-page .calendar-day {
+    min-height: 95px;
+  }
+}
+
+@media (max-width: 850px) {
+  .lt-calendar-page .sidebar {
+    transform: translateX(-100%);
+    transition: transform .25s ease;
+    box-shadow: none;
+  }
+
+  .lt-calendar-page .sidebar.open {
+    transform: translateX(0);
+    box-shadow: 10px 0 35px rgba(0, 0, 0, .12);
+  }
+
+  .lt-calendar-page .mobile-scrim.show {
+    position: fixed;
+    inset: 0;
+    z-index: 999;
+    display: block;
+    background: rgba(20, 24, 40, .42);
+  }
+
+  .lt-calendar-page .main-content {
+    width: 100%;
+    margin-left: 0;
+    padding: 20px;
+  }
+
+  .lt-calendar-page .menu-toggle {
+    display: inline-flex;
+  }
+
+  .lt-calendar-page .calendar-workspace {
+    grid-template-columns: 1fr;
+  }
+
+  .lt-calendar-page .calendar-side-column {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+
+  .lt-calendar-page .calendar-lower-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* =========================================================
+   MOBILE LAYOUT
+   ========================================================= */
+
+@media (max-width: 600px) {
+  .lt-calendar-page .main-content {
+    padding: 15px 12px 25px;
+  }
+
+  .lt-calendar-page .topbar {
+    margin-bottom: 20px;
+  }
+
+  .lt-calendar-page .connection-status {
+    display: none;
+  }
+
+  .lt-calendar-page .welcome-section {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 13px;
+  }
+
+  .lt-calendar-page .welcome-section .btn-primary {
+    width: 100%;
+  }
+
+  .lt-calendar-page .stats-grid,
+  .lt-calendar-page .calendar-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+
+  .lt-calendar-page .stat-card {
+    padding: 13px;
+  }
+
+  .lt-calendar-page .stat-card strong {
+    font-size: 21px;
+  }
+
+  .lt-calendar-page .calendar-panel {
+    padding: 14px;
+  }
+
+  .lt-calendar-page .calendar-toolbar {
+    align-items: stretch;
+  }
+
+  .lt-calendar-page .calendar-toolbar-group {
+    width: 100%;
+  }
+
+  .lt-calendar-page .calendar-toolbar-group button {
+    flex: 1;
+  }
+
+  .lt-calendar-page .calendar-view-switcher {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .lt-calendar-page .calendar-view-switcher button {
+    flex: 1;
+    padding: 8px 5px;
+  }
+
+  .lt-calendar-page .calendar-filters {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .lt-calendar-page .calendar-filters input {
+    grid-column: 1 / -1;
+  }
+
+  .lt-calendar-page .calendar-period-control {
+    gap: 8px;
+  }
+
+  .lt-calendar-page .calendar-period-control h2 {
+    min-width: 0;
+    flex: 1;
+    font-size: 15px;
+  }
+
+  .lt-calendar-page .calendar-weekday {
+    padding: 8px 1px;
+    font-size: 8px;
+  }
+
+  .lt-calendar-page .calendar-day {
+    min-height: 70px;
+    padding: 4px 2px;
+  }
+
+  .lt-calendar-page .day-number {
+    width: 21px;
+    height: 21px;
+    margin-bottom: 3px;
+    font-size: 9px;
+  }
+
+  .lt-calendar-page .calendar-event {
+    padding: 3px 2px;
+    font-size: 7px;
+    border-left-width: 2px;
+  }
+
+  .lt-calendar-page .calendar-side-column {
+    grid-template-columns: 1fr;
+  }
+
+  .lt-calendar-page .plan-matrix {
+    grid-template-columns: 1fr;
+  }
+
+  .lt-calendar-page .calendar-lower-grid {
+    gap: 13px;
+  }
+
+  .lt-calendar-page .calendar-footer {
+    flex-direction: column;
+  }
+
+  .lt-calendar-page .calendar-dialog form {
+    padding: 16px;
+  }
+
+  .lt-calendar-page .dialog-header {
+    padding: 16px;
+  }
+
+  .lt-calendar-page .form-row {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .lt-calendar-page .dialog-actions {
+    flex-wrap: wrap;
+  }
+
+  .lt-calendar-page .dialog-actions button {
+    flex: 1;
+  }
+
+  .lt-calendar-page .dialog-action-spacer {
+    display: none;
+  }
+
+  .lt-calendar-page .feature-plan-comparison {
+    padding-right: 16px;
+    padding-left: 16px;
+  }
+
+  .lt-calendar-page .feature-dialog > p {
+    padding-right: 16px;
+    padding-left: 16px;
+  }
+}
+
+/* =========================================================
+   VERY SMALL SCREENS
+   ========================================================= */
+
+@media (max-width: 380px) {
+  .lt-calendar-page .calendar-day {
+    min-height: 60px;
+  }
+
+  .lt-calendar-page .calendar-event {
+    font-size: 6px;
+  }
+
+  .lt-calendar-page .insight-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .lt-calendar-page .calendar-filters {
+    grid-template-columns: 1fr;
+  }
+
+  .lt-calendar-page .calendar-filters input {
+    grid-column: auto;
+  }
+}
+
+/* =========================================================
+   ACCESSIBILITY AND REDUCED MOTION
+   ========================================================= */
+
+.lt-calendar-page button:focus-visible,
+.lt-calendar-page a:focus-visible,
+.lt-calendar-page input:focus-visible,
+.lt-calendar-page select:focus-visible,
+.lt-calendar-page textarea:focus-visible {
+  outline: 3px solid rgba(102, 87, 232, .35);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lt-calendar-page *,
+  .lt-calendar-page *::before,
+  .lt-calendar-page *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
