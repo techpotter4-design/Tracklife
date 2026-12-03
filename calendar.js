@@ -808,16 +808,12 @@
 
       const cell = document.createElement("div");
 
-cell.className = [
+    cell.className = [
   "calendar-day",
   day.getMonth() !== state.cursor.getMonth() ? "other-month" : "",
   sameDay(day, new Date()) ? "today" : "",
   sameDay(day, state.selected) ? "selected" : ""
 ].filter(Boolean).join(" ");
-      const number = document.createElement("span");
-      number.className = "day-number";
-      number.textContent = day.getDate();
-      cell.append(number);
 
       const eventContainer = document.createElement("div");
       eventContainer.className = "day-events";
