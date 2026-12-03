@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f6fb">
+  <meta name="description" content="Build consistent habits and meaningful routines with LifeTrack.">
+  <title>Habits & Routines | LifeTrack</title>
+  <link rel="icon" type="image/png" href="lifetrack-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="dashboard.css">
+  <link rel="stylesheet" href="habits.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase.js"></script>
+  <script src="auth-guard.js"></script>
+  <script defer src="habits.js"></script>
+</head>
+<body class="lt-habits-page">
+  <div class="boot-screen" id="habits-loading">
+    <img class="boot-logo" src="lifetrack-icon.png" alt="LifeTrack logo">
+    <strong>LifeTrack</strong>
+    <span>Preparing your habits and routines…</span>
+  </div>
+
+  <div class="shell" id="habits-shell">
+    <div class="mobile-scrim" id="sidebar-overlay"></div>
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="dashboard.html" aria-label="LifeTrack home">
+        <img class="brand-image" src="lifetrack-icon.png" alt="LifeTrack">
+        <span><b>LifeTrack</b><small>YOUR PERSONAL SYSTEM</small></span>
+      </a>
+      <div class="profile-mini">
+        <div class="avatar" id="profile-avatar">U</div>
+        <div class="profile-mini-copy"><strong id="sidebar-user-name">Your account</strong><span id="sidebar-user-plan">Checking plan…</span></div>
+        <span class="online-dot" title="Account session active"></span>
+      </div>
+      <nav class="nav-groups" aria-label="Main navigation">
+        <div class="nav-group">
+          <p class="nav-label">WORKSPACE</p>
+          <a class="nav-link" href="dashboard.html"><span class="nav-icon">⌂</span><span>Overview</span></a>
+          <a class="nav-link" href="tasks.html"><span class="nav-icon">☷</span><span>Tasks & planning</span></a>
+          <a class="nav-link" href="calendar.html"><span class="nav-icon">▦</span><span>Calendar & scheduling</span></a>
+          <a class="nav-link active" href="habits.html" aria-current="page"><span class="nav-icon">↗</span><span>Habits & routines</span><em class="nav-live">LIVE</em></a>
+          <a class="nav-link" href="notifications.html"><span class="nav-icon">♧</span><span>Notifications</span></a>
+        </div>
+        <div class="nav-group">
+          <p class="nav-label">LIFE AREAS</p>
+          <a class="nav-link" href="dashboard.html#feature-library"><span class="nav-icon">◎</span><span>Goals & milestones</span></a>
+          <a class="nav-link" href="dashboard.html#feature-library"><span class="nav-icon">▤</span><span>Money manager</span></a>
+          <a class="nav-link" href="dashboard.html#feature-library"><span class="nav-icon">♡</span><span>Health & wellbeing</span></a>
+        </div>
+        <div class="nav-group">
+          <p class="nav-label">YOUR ACCOUNT</p>
+          <a class="nav-link" href="settings.html"><span class="nav-icon">⚙</span><span>Settings & profile</span></a>
+          <a class="nav-link" href="pay.html"><span class="nav-icon">◇</span><span>Subscription</span></a>
+        </div>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="plan-box">
+          <div class="plan-box-top"><span>YOUR PLAN</span><span class="plan-status" id="plan-status">ACTIVE</span></div>
+          <strong id="subscription-plan">Loading…</strong>
+          <p id="subscription-expiry">Verifying subscription</p>
+          <a href="pay.html" class="plan-manage">Manage subscription <span>↗</span></a>
+        </div>
+        <button class="logout-button" id="logout-button" type="button"><span>↪</span> Sign out</button>
+        <p class="copyright">POTTER TECH CREATION · LIFETRACK</p>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <button class="mobile-menu" id="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false"><span></span><span></span><span></span></button>
+        <div class="breadcrumb"><span>MY WORKSPACE</span><i>/</i><strong>Habits & routines</strong></div>
+        <div class="topbar-actions">
+          <div class="sync-indicator"><span class="sync-dot" id="sync-dot"></span><span id="connection-label">Checking connection</span></div>
+          <a class="icon-button notification-button" href="notifications.html" aria-label="Notifications">♧</a>
+          <button class="icon-button theme-toggle" id="habits-theme-toggle" type="button" aria-label="Toggle dark or light mode"><span class="theme-icon">◐</span></button>
+          <a class="top-avatar" href="settings.html" id="topbar-avatar" aria-label="Profile settings">U</a>
+        </div>
+      </header>
+
+      <div class="content habits-content">
+        <section class="habits-hero">
+          <div class="hero-copy">
+            <p class="eyebrow"><span class="eyebrow-line"></span> SMALL ACTIONS, LONG-TERM CHANGE</p>
+            <h1>Build your <span>better rhythm.</span></h1>
+            <p>Turn the things that matter into repeatable habits. Organise your day with routines, track your consistency and learn from your progress.</p>
+            <div class="hero-actions">
+              <button class="hb-button hb-primary" id="add-habit-open" type="button">＋ Create a habit</button>
+              <button class="hb-button hb-secondary" id="add-routine-open" type="button">＋ Build a routine</button>
+            </div>
+          </div>
+          <div class="hero-brand">
+            <img src="lifetrack-icon.png" alt="LifeTrack logo">
+            <span>YOUR PERSONAL SYSTEM</span>
+            <strong id="hero-plan-name">STANDARD PLAN</strong>
+            <small id="hero-plan-caption">Your plan determines which tools you can use.</small>
+          </div>
+        </section>
+
+        <div class="hb-alert" id="habits-alert" role="status" hidden></div>
+
+        <section class="hb-metrics" aria-label="Habit summary">
+          <article class="hb-metric"><span class="metric-label">ACTIVE HABITS</span><strong id="metric-active">—</strong><small>Habits in your system</small></article>
+          <article class="hb-metric"><span class="metric-label">COMPLETED TODAY</span><strong id="metric-completed">—</strong><small id="metric-completed-note">Daily check-ins</small></article>
+          <article class="hb-metric"><span class="metric-label">TODAY'S RATE</span><strong id="metric-rate">—</strong><small>Of habits scheduled today</small></article>
+          <article class="hb-metric"><span class="metric-label">ACTIVE ROUTINES</span><strong id="metric-routines">—</strong><small>Daily systems you follow</small></article>
+        </section>
+
+        <section class="hb-section">
+          <div class="hb-section-heading">
+            <div><p class="eyebrow">YOUR DAILY PRACTICE</p><h2>Today's habits</h2><p>Check in as you complete each activity. Your history is saved to your account.</p></div>
+            <span class="hb-date-chip" id="today-label">TODAY</span>
+          </div>
+          <div class="hb-toolbar">
+            <div class="hb-tabs" role="tablist" aria-label="Habit filters">
+              <button class="hb-tab active" data-habit-filter="today" type="button">Today</button>
+              <button class="hb-tab" data-habit-filter="all" type="button">All habits</button>
+              <button class="hb-tab" data-habit-filter="completed" type="button">Completed</button>
+              <button class="hb-tab" data-habit-filter="archived" type="button">Archived</button>
+            </div>
+            <label class="hb-search"><span>⌕</span><input id="habit-search" type="search" placeholder="Search habits" aria-label="Search habits"></label>
+          </div>
+          <div class="hb-habit-list" id="habit-list"><div class="hb-empty">Your habits will appear here once you create your first one.</div></div>
+        </section>
+
+        <section class="hb-section">
+          <div class="hb-section-heading">
+            <div><p class="eyebrow">REPEATABLE SYSTEMS</p><h2>Your routines</h2><p>Arrange small steps into a morning, afternoon or evening sequence.</p></div>
+            <button class="hb-text-button" id="routine-create-inline" type="button">＋ New routine</button>
+          </div>
+          <div class="hb-routine-grid" id="routine-list"><div class="hb-empty">Create a routine to organise your day.</div></div>
+        </section>
+
+        <section class="hb-section hb-insights-section">
+          <div class="hb-section-heading">
+            <div><p class="eyebrow">YOUR CONSISTENCY</p><h2>Progress & insights</h2><p>Understand what you are practising and how regularly you are showing up.</p></div>
+            <span class="hb-tier-label" id="insights-tier">STANDARD OVERVIEW</span>
+          </div>
+          <div class="hb-insights-grid">
+            <article class="hb-panel">
+              <div class="hb-panel-head"><div><h3>Monthly consistency</h3><p>Your completed check-ins over the last 30 days.</p></div><span class="hb-panel-icon">↗</span></div>
+              <div class="hb-progress-summary"><strong id="month-rate">—</strong><span>completion rate</span></div>
+              <div class="hb-week-bars" id="weekly-bars"><span class="hb-empty-inline">Progress will appear as you log habits.</span></div>
+              <div class="hb-legend"><span><i></i> Completed check-ins</span><span>Last 7 days</span></div>
+            </article>
+            <article class="hb-panel">
+              <div class="hb-panel-head"><div><h3>Habit performance</h3><p>See which habits are becoming consistent.</p></div><span class="hb-tier-label" id="performance-tier">BASIC</span></div>
+              <div id="performance-list" class="hb-performance-list"><div class="hb-empty">Your performance summary will appear here.</div></div>
+            </article>
+          </div>
+        </section>
+
+        <section class="hb-section hb-plan-section">
+          <div class="hb-section-heading">
+            <div><p class="eyebrow">LIFETRACK MEMBERSHIP</p><h2>Tools available in your plan</h2><p>Explore the complete feature set. Restricted tools remain visible so you can see what each plan offers.</p></div>
+          </div>
+          <div class="hb-plan-switch" id="plan-switch" aria-label="Subscription comparison">
+            <button type="button" class="active" data-plan-preview="standard">Standard</button>
+            <button type="button" data-plan-preview="advanced">Advanced</button>
+            <button type="button" data-plan-preview="pro">Pro</button>
+          </div>
+          <div class="hb-feature-grid" id="plan-feature-grid"></div>
+          <div class="hb-upgrade-note" id="plan-upgrade-note">
+            <div><strong id="upgrade-note-title">Your plan, your pace.</strong><p id="upgrade-note-copy">Your active subscription determines which features are available to you.</p></div>
+            <a href="pay.html" class="hb-button hb-primary" id="upgrade-link">View plans</a>
+          </div>
+        </section>
+
+        <footer class="hb-footer"><span>LifeTrack · Potter Tech Creation</span><span>Your progress is private to your account.</span></footer>
+      </div>
+    </main>
+  </div>
+
+  <dialog class="hb-dialog" id="habit-dialog">
+    <form id="habit-form" method="dialog">
+      <div class="hb-dialog-head"><div><p class="eyebrow">HABIT SETUP</p><h2 id="habit-dialog-title">Create a habit</h2><p>Keep the target clear and realistic.</p></div><button class="hb-close" type="button" data-close-dialog="habit-dialog" aria-label="Close">×</button></div>
+      <input type="hidden" id="habit-id">
+      <label class="hb-field">Habit name<input id="habit-name" maxlength="90" required placeholder="e.g. Read for 20 minutes"></label>
+      <label class="hb-field">Description <span class="optional">Optional</span><textarea id="habit-description" rows="2" maxlength="300" placeholder="Why does this habit matter?"></textarea></label>
+      <div class="hb-form-grid">
+        <label class="hb-field">Category<select id="habit-category"><option>Personal growth</option><option>Health & fitness</option><option>Learning</option><option>Work & career</option><option>Finance</option><option>Wellbeing</option><option>Relationships</option><option>Other</option></select></label>
+        <label class="hb-field">Difficulty<select id="habit-difficulty"><option value="easy">Easy</option><option value="moderate" selected>Moderate</option><option value="challenging">Challenging</option></select></label>
+        <label class="hb-field">Schedule<select id="habit-frequency"><option value="daily">Every day</option><option value="weekdays">Weekdays</option><option value="weekends">Weekends</option><option value="weekly">Selected days</option></select></label>
+        <label class="hb-field">Daily target<input id="habit-target" type="number" min="0.1" max="100000" step="0.1" value="1" required></label>
+        <label class="hb-field">Target unit<input id="habit-unit" maxlength="24" value="times" placeholder="pages, minutes, glasses"></label>
+        <label class="hb-field">Preferred time<select id="habit-time"><option value="">Any time</option><option value="morning">Morning</option><option value="afternoon">Afternoon</option><option value="evening">Evening</option></select></label>
+      </div>
+      <fieldset class="hb-weekdays" id="weekday-field"><legend>Days of the week</legend>
+        <label><input type="checkbox" value="1" checked>Mon</label><label><input type="checkbox" value="2" checked>Tue</label><label><input type="checkbox" value="3" checked>Wed</label><label><input type="checkbox" value="4" checked>Thu</label><label><input type="checkbox" value="5" checked>Fri</label><label><input type="checkbox" value="6">Sat</label><label><input type="checkbox" value="0">Sun</label>
+      </fieldset>
+      <div class="hb-locked-fields" data-required-plan="advanced">
+        <div class="hb-locked-copy"><span class="hb-lock">⌑</span><div><strong>Habit stacking & reflection prompts</strong><small>Advanced tools for connecting habits to daily cues and reviewing progress.</small></div><span class="hb-tier-label">ADVANCED</span></div>
+        <label class="hb-field">Cue or trigger<input id="habit-cue" maxlength="160" placeholder="After I finish breakfast…"></label>
+        <label class="hb-field">Personal reward<input id="habit-reward" maxlength="160" placeholder="A short break after completing it"></label>
+        <div class="hb-lock-overlay"><strong>Advanced feature</strong><span>Upgrade to use habit cues, rewards and structured reflection.</span><a href="pay.html">Explore Advanced</a></div>
+      </div>
+      <div class="hb-dialog-actions"><button type="button" class="hb-button hb-secondary" data-close-dialog="habit-dialog">Cancel</button><button class="hb-button hb-primary" id="habit-save" type="submit">Save habit</button></div>
+      <p class="hb-form-message" id="habit-form-message" role="status"></p>
+    </form>
+  </dialog>
+
+  <dialog class="hb-dialog" id="routine-dialog">
+    <form id="routine-form" method="dialog">
+      <div class="hb-dialog-head"><div><p class="eyebrow">ROUTINE BUILDER</p><h2 id="routine-dialog-title">Build a routine</h2><p>Arrange your day into steps you can repeat.</p></div><button class="hb-close" type="button" data-close-dialog="routine-dialog" aria-label="Close">×</button></div>
+      <input type="hidden" id="routine-id">
+      <label class="hb-field">Routine name<input id="routine-name" maxlength="90" required placeholder="e.g. Morning reset"></label>
+      <label class="hb-field">Description <span class="optional">Optional</span><textarea id="routine-description" rows="2" maxlength="300" placeholder="What does this routine help you achieve?"></textarea></label>
+      <div class="hb-form-grid">
+        <label class="hb-field">Part of day<select id="routine-period"><option value="morning">Morning</option><option value="afternoon">Afternoon</option><option value="evening">Evening</option><option value="custom">Custom</option></select></label>
+        <label class="hb-field">Start time<input id="routine-time" type="time"></label>
+      </div>
+      <fieldset class="hb-weekdays" id="routine-weekdays"><legend>Repeat on</legend>
+        <label><input type="checkbox" value="1" checked>Mon</label><label><input type="checkbox" value="2" checked>Tue</label><label><input type="checkbox" value="3" checked>Wed</label><label><input type="checkbox" value="4" checked>Thu</label><label><input type="checkbox" value="5" checked>Fri</label><label><input type="checkbox" value="6">Sat</label><label><input type="checkbox" value="0">Sun</label>
+      </fieldset>
+      <div class="hb-routine-steps">
+        <div class="hb-step-heading"><strong>Routine steps</strong><button type="button" class="hb-text-button" id="add-routine-step">＋ Add step</button></div>
+        <div id="routine-step-fields"></div>
+      </div>
+      <div class="hb-locked-fields" data-required-plan="pro">
+        <div class="hb-locked-copy"><span class="hb-lock">⌑</span><div><strong>Time-blocking & step dependencies</strong><small>Plan exact durations and sequence advanced steps.</small></div><span class="hb-tier-label">PRO</span></div>
+        <div class="hb-lock-overlay"><strong>Pro routine tools</strong><span>Upgrade to Pro to unlock advanced time-blocking and dependencies.</span><a href="pay.html">Explore Pro</a></div>
+      </div>
+      <div class="hb-dialog-actions"><button type="button" class="hb-button hb-secondary" data-close-dialog="routine-dialog">Cancel</button><button class="hb-button hb-primary" id="routine-save" type="submit">Save routine</button></div>
+      <p class="hb-form-message" id="routine-form-message" role="status"></p>
+    </form>
+  </dialog>
+
+  <dialog class="hb-dialog hb-compact-dialog" id="checkin-dialog">
+    <form id="checkin-form" method="dialog">
+      <div class="hb-dialog-head"><div><p class="eyebrow">DAILY CHECK-IN</p><h2 id="checkin-title">Log your progress</h2><p>Record what you completed today.</p></div><button class="hb-close" type="button" data-close-dialog="checkin-dialog" aria-label="Close">×</button></div>
+      <input type="hidden" id="checkin-habit-id">
+      <label class="hb-field">Amount completed<input id="checkin-amount" type="number" min="0" step="0.1" value="1" required></label>
+      <label class="hb-field">Note <span class="optional">Optional</span><textarea id="checkin-note" rows="2" maxlength="400" placeholder="How did it go?"></textarea></label>
+      <div class="hb-dialog-actions"><button type="button" class="hb-button hb-secondary" data-close-dialog="checkin-dialog">Cancel</button><button class="hb-button hb-primary" type="submit">Save check-in</button></div>
+      <p class="hb-form-message" id="checkin-message" role="status"></p>
+    </form>
+  </dialog>
+
+  <div class="hb-toast" id="habits-toast" role="status" aria-live="polite"></div>
+</body>
+</html>
