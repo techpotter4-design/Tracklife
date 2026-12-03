@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f6fb">
+  <meta name="description" content="View important LifeTrack account updates and announcements.">
+  <title>Notifications | LifeTrack</title>
+  <link rel="icon" type="image/png" href="lifetrack-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="dashboard.css">
+  <link rel="stylesheet" href="notifications.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase.js"></script>
+  <script src="auth-guard.js"></script>
+  <script defer src="notifications.js"></script>
+</head>
+<body class="lt-notifications-page">
+  <div class="boot-screen" id="notifications-loading">
+    <img class="nt-boot-logo" src="lifetrack-icon.png" alt="LifeTrack logo">
+    <strong>LifeTrack</strong>
+    <span>Loading your notifications…</span>
+  </div>
+
+  <div class="shell" id="notifications-shell">
+    <div class="mobile-scrim" id="sidebar-overlay"></div>
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="dashboard.html" aria-label="LifeTrack home">
+        <img class="brand-image" src="lifetrack-icon.png" alt="LifeTrack">
+        <span><b>LifeTrack</b><small>YOUR PERSONAL SYSTEM</small></span>
+      </a>
+      <div class="profile-mini">
+        <div class="avatar" id="profile-avatar">U</div>
+        <div class="profile-mini-copy">
+          <strong id="sidebar-user-name">Your account</strong>
+          <span id="sidebar-user-plan">Checking plan…</span>
+        </div>
+        <span class="online-dot" title="Account session active"></span>
+      </div>
+
+      <nav class="nav-groups" aria-label="Main navigation">
+        <div class="nav-group">
+          <p class="nav-label">WORKSPACE</p>
+          <a class="nav-link" href="dashboard.html"><span class="nav-icon">⌂</span><span>Overview</span></a>
+          <a class="nav-link" href="tasks.html"><span class="nav-icon">☷</span><span>Tasks & planning</span></a>
+          <a class="nav-link" href="calendar.html"><span class="nav-icon">▦</span><span>Calendar & scheduling</span></a>
+          <a class="nav-link" href="habits.html"><span class="nav-icon">↗</span><span>Habits & routines</span></a>
+          <a class="nav-link active" href="notifications.html" aria-current="page"><span class="nav-icon">♧</span><span>Notifications</span><span class="nav-count" id="notification-count">0</span></a>
+        </div>
+        <div class="nav-group">
+          <p class="nav-label">LIFE AREAS</p>
+          <a class="nav-link" href="dashboard.html#feature-library"><span class="nav-icon">◎</span><span>Goals & milestones</span></a>
+          <a class="nav-link" href="dashboard.html#feature-library"><span class="nav-icon">▤</span><span>Money manager</span></a>
+          <a class="nav-link" href="dashboard.html#feature-library"><span class="nav-icon">♡</span><span>Health & wellbeing</span></a>
+        </div>
+        <div class="nav-group">
+          <p class="nav-label">YOUR ACCOUNT</p>
+          <a class="nav-link" href="settings.html"><span class="nav-icon">⚙</span><span>Settings & profile</span></a>
+          <a class="nav-link" href="pay.html"><span class="nav-icon">◇</span><span>Subscription</span></a>
+        </div>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <div class="plan-box">
+          <div class="plan-box-top"><span>YOUR PLAN</span><span class="plan-status" id="plan-status">ACTIVE</span></div>
+          <strong id="subscription-plan">Loading…</strong>
+          <p id="subscription-expiry">Verifying subscription</p>
+          <a href="pay.html" class="plan-manage">Manage subscription <span>↗</span></a>
+        </div>
+        <button class="logout-button" id="logout-button" type="button"><span>↪</span> Sign out</button>
+        <p class="copyright">POTTER TECH CREATION · LIFETRACK</p>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <button class="mobile-menu" id="menu-toggle" type="button" aria-label="Open menu"><span></span><span></span><span></span></button>
+        <div class="breadcrumb"><span>MY WORKSPACE</span><i>/</i><strong>Notifications</strong></div>
+        <div class="topbar-actions">
+          <div class="sync-indicator"><span class="sync-dot"></span><span id="connection-label">Connecting</span></div>
+          <button class="icon-button theme-toggle" id="theme-toggle" type="button" aria-label="Toggle dark or light mode"><span class="theme-icon">◐</span></button>
+          <a class="top-avatar" href="settings.html" id="topbar-avatar" aria-label="Profile settings">U</a>
+        </div>
+      </header>
+
+      <div class="content nt-content">
+        <section class="nt-heading">
+          <div>
+            <p class="eyebrow"><span class="eyebrow-line"></span> YOUR ACCOUNT UPDATES</p>
+            <h1>Notifications<span class="nt-period">.</span></h1>
+            <p class="welcome-subtitle">Important announcements and account updates from LifeTrack.</p>
+          </div>
+          <button class="nt-button nt-outline" id="refresh-notifications" type="button">↻ Refresh</button>
+        </section>
+
+        <section class="nt-stats" aria-label="Notification summary">
+          <article class="nt-stat">
+            <span class="nt-stat-icon nt-violet">♧</span>
+            <div><small>TOTAL UPDATES</small><strong id="total-count">0</strong></div>
+          </article>
+          <article class="nt-stat">
+            <span class="nt-stat-icon nt-blue">●</span>
+            <div><small>UNREAD</small><strong id="unread-count">0</strong></div>
+          </article>
+          <article class="nt-stat">
+            <span class="nt-stat-icon nt-amber">!</span>
+            <div><small>IMPORTANT</small><strong id="urgent-count">0</strong></div>
+          </article>
+        </section>
+
+        <section class="nt-panel">
+          <div class="nt-toolbar">
+            <div class="nt-tabs" role="group" aria-label="Filter notifications">
+              <button class="nt-tab active" type="button" data-filter="all" aria-pressed="true">All updates</button>
+              <button class="nt-tab" type="button" data-filter="unread" aria-pressed="false">Unread</button>
+              <button class="nt-tab" type="button" data-filter="urgent" aria-pressed="false">Important</button>
+            </div>
+            <div class="nt-tools">
+              <label class="nt-search">
+                <span aria-hidden="true">⌕</span>
+                <input id="notification-search" type="search" placeholder="Search updates…" autocomplete="off" aria-label="Search notifications">
+              </label>
+              <select id="notification-category" aria-label="Filter by category">
+                <option value="all">All categories</option>
+                <option value="general">General</option>
+                <option value="payment">Payment</option>
+                <option value="subscription">Subscription</option>
+                <option value="maintenance">Maintenance</option>
+                <option value="security">Security</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="nt-list-header">
+            <div><strong id="list-title">All updates</strong><span id="list-subtitle">Your latest account messages</span></div>
+            <button class="nt-text-button" id="mark-all-read" type="button" disabled>Mark all as read</button>
+          </div>
+
+          <div id="notification-feed" class="nt-feed" aria-live="polite">
+            <div class="nt-state"><span class="nt-spinner"></span><strong>Loading notifications</strong><p>Checking your account updates.</p></div>
+          </div>
+          <div class="nt-feed-footer"><span id="feed-count">0 updates</span><span>Updates are synced to your LifeTrack account.</span></div>
+        </section>
+
+        <footer class="page-footer">
+          <span>LifeTrack · Your personal operating system</span>
+          <a href="settings.html">Profile & settings</a>
+          <span>© 2026 Potter Tech Creation</span>
+        </footer>
+      </div>
+    </main>
+  </div>
+
+  <dialog class="nt-dialog" id="notification-dialog" aria-labelledby="dialog-title">
+    <div class="nt-dialog-head">
+      <div><span class="nt-dialog-kicker" id="dialog-category">LIFETRACK UPDATE</span><h2 id="dialog-title">Notification title</h2></div>
+      <button class="nt-close" type="button" id="close-notification" aria-label="Close notification">×</button>
+    </div>
+    <div class="nt-dialog-meta"><span id="dialog-date"></span><span id="dialog-priority"></span></div>
+    <div class="nt-dialog-message" id="dialog-message"></div>
+    <div class="nt-dialog-actions"><button class="nt-button nt-primary" type="button" id="dialog-done">Done</button></div>
+  </dialog>
+
+  <div class="nt-toast" id="notification-toast" role="status" aria-live="polite"></div>
+</body>
+</html>
