@@ -550,3 +550,355 @@
 
           </aside>
         </section>
+        
+        <!-- INSIGHTS AND PLANNING -->
+        <section class="calendar-lower-grid">
+
+          <!-- CALENDAR INSIGHTS -->
+          <article class="calendar-panel insights-panel">
+            <div class="panel-heading">
+              <div>
+                <span class="eyebrow">CALENDAR ANALYTICS</span>
+                <h2>Insights &amp; patterns</h2>
+                <p>Understand how your time is being used.</p>
+              </div>
+              <span class="plan-tag" id="chart-period-tag">This month</span>
+            </div>
+
+            <div class="insight-grid" id="insight-grid">
+              <div class="insight-card">
+                <span class="insight-label">Busiest day</span>
+                <strong id="insight-busiest">--</strong>
+                <small id="insight-busiest-note">Your busiest calendar day</small>
+              </div>
+
+              <div class="insight-card">
+                <span class="insight-label">Top category</span>
+                <strong id="insight-category">--</strong>
+                <small id="insight-category-note">Most scheduled activity</small>
+              </div>
+
+              <div class="insight-card">
+                <span class="insight-label">Free time</span>
+                <strong id="insight-free">--</strong>
+                <small id="insight-free-note">Available scheduled time</small>
+              </div>
+
+              <div class="insight-card">
+                <span class="insight-label">Schedule conflicts</span>
+                <strong id="insight-conflict">--</strong>
+                <small id="insight-conflict-note">Overlapping events</small>
+              </div>
+            </div>
+
+            <div class="chart-heading">
+              <div>
+                <h3>Time distribution</h3>
+                <p>See how your scheduled hours are distributed.</p>
+              </div>
+            </div>
+
+            <div class="calendar-chart-wrap">
+              <canvas id="calendar-insights-chart"></canvas>
+              <div id="chart-fallback" class="chart-fallback" hidden>
+                Insights will appear when enough calendar activity is available.
+              </div>
+            </div>
+
+            <div class="feature-lock" id="insights-lock" hidden>
+              <div class="lock-icon">✦</div>
+              <div>
+                <strong>Premium calendar insights</strong>
+                <p>Unlock deeper time-use patterns and historical analytics with Premium.</p>
+              </div>
+            </div>
+          </article>
+
+          <!-- WEEKLY REVIEW -->
+          <article class="calendar-panel review-panel">
+            <div class="panel-heading">
+              <div>
+                <span class="eyebrow">PERSONAL PLANNING</span>
+                <h2>Weekly review</h2>
+                <p>Reflect on your schedule and plan ahead.</p>
+              </div>
+            </div>
+
+            <label for="planning-review-note">Your weekly reflection</label>
+            <textarea
+              id="planning-review-note"
+              rows="7"
+              maxlength="3000"
+              placeholder="What went well this week? What needs attention? What will you improve next week?"
+            ></textarea>
+
+            <div class="review-actions">
+              <span id="review-note-status" role="status">Your reflection is not saved yet.</span>
+              <button type="button" class="btn-primary" id="save-review-note">
+                Save reflection
+              </button>
+            </div>
+
+            <div class="review-prompt">
+              <strong>Planning reminder</strong>
+              <p>Review unfinished activities, protect time for important work, and avoid overloading your schedule.</p>
+            </div>
+          </article>
+        </section>
+
+        <!-- PLAN ACCESS -->
+        <section class="calendar-panel plan-panel">
+          <div class="panel-heading">
+            <div>
+              <span class="eyebrow">LIFETRACK MEMBERSHIP</span>
+              <h2>Calendar features by plan</h2>
+              <p>Your subscription determines which advanced tools are available.</p>
+            </div>
+          </div>
+
+          <div class="plan-matrix">
+            <div class="plan-column">
+              <h3>Standard</h3>
+              <span class="plan-price">Core planning</span>
+              <ul>
+                <li>Personal calendar events</li>
+                <li>Month, week and day views</li>
+                <li>Categories and event search</li>
+                <li>Basic upcoming schedule</li>
+              </ul>
+            </div>
+
+            <div class="plan-column">
+              <h3>Advanced</h3>
+              <span class="plan-price">Enhanced scheduling</span>
+              <ul>
+                <li>Recurring events</li>
+                <li>Event reminders</li>
+                <li>Time blocking</li>
+                <li>Calendar export</li>
+                <li>Additional planning tools</li>
+              </ul>
+            </div>
+
+            <div class="plan-column">
+              <h3>Premium</h3>
+              <span class="plan-price">Deeper insights</span>
+              <ul>
+                <li>Advanced calendar analytics</li>
+                <li>Historical time-use insights</li>
+                <li>Premium planning intelligence</li>
+                <li>Unified AI Coach access</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <footer class="calendar-footer">
+          <span>LifeTrack Calendar</span>
+          <span>Your time. Your priorities. Your progress.</span>
+        </footer>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- NOTIFICATION TOAST -->
+  <div class="calendar-toast" id="calendar-toast" role="status" aria-live="polite"></div>
+
+  <!-- CREATE / EDIT EVENT DIALOG -->
+  <dialog class="calendar-dialog" id="event-dialog">
+    <form id="event-form" method="dialog">
+      <div class="dialog-header">
+        <div>
+          <span class="eyebrow">CALENDAR EVENT</span>
+          <h2 id="event-dialog-title">Create event</h2>
+        </div>
+        <button type="button" class="icon-button" id="close-event-dialog" aria-label="Close dialog">
+          &times;
+        </button>
+      </div>
+
+      <input type="hidden" id="event-id">
+
+      <div class="form-field">
+        <label for="event-title">Event title</label>
+        <input
+          type="text"
+          id="event-title"
+          maxlength="160"
+          placeholder="e.g. Complete networking assignment"
+          required
+        >
+      </div>
+
+      <div class="form-row">
+        <div class="form-field">
+          <label for="event-category">Category</label>
+          <select id="event-category" required>
+            <option value="personal">Personal</option>
+            <option value="work">Work</option>
+            <option value="study">Study</option>
+            <option value="business">Business</option>
+            <option value="health">Health</option>
+            <option value="family">Family</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+
+        <div class="form-field">
+          <label for="event-color">Event colour</label>
+          <select id="event-color">
+            <option value="#6657e8">Violet</option>
+            <option value="#2787d8">Blue</option>
+            <option value="#18a67a">Green</option>
+            <option value="#e39a35">Orange</option>
+            <option value="#dc5c72">Red</option>
+            <option value="#8b6abf">Purple</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-field">
+        <label for="event-description">Description</label>
+        <textarea
+          id="event-description"
+          rows="3"
+          maxlength="3000"
+          placeholder="Add useful details about this event..."
+        ></textarea>
+      </div>
+
+      <div class="form-row">
+        <div class="form-field">
+          <label for="event-start">Start</label>
+          <input type="datetime-local" id="event-start" required>
+        </div>
+
+        <div class="form-field">
+          <label for="event-end">End</label>
+          <input type="datetime-local" id="event-end" required>
+        </div>
+      </div>
+
+      <label class="check-field">
+        <input type="checkbox" id="event-all-day">
+        <span>All-day event</span>
+      </label>
+
+      <div class="form-field">
+        <label for="event-location">Location</label>
+        <input
+          type="text"
+          id="event-location"
+          maxlength="240"
+          placeholder="Add a location (optional)"
+        >
+      </div>
+
+      <!-- ADVANCED PLAN FIELDS -->
+      <div class="advanced-event-fields" id="advanced-event-fields">
+        <div class="form-field">
+          <label for="event-repeat">Repeat</label>
+          <select id="event-repeat">
+            <option value="none">Does not repeat</option>
+            <option value="daily">Daily</option>
+            <option value="weekly">Weekly</option>
+            <option value="monthly">Monthly</option>
+            <option value="yearly">Yearly</option>
+          </select>
+        </div>
+
+        <div class="form-field">
+          <label for="event-repeat-until">Repeat until</label>
+          <input type="date" id="event-repeat-until">
+        </div>
+
+        <div class="form-field">
+          <label for="event-reminder">Reminder</label>
+          <select id="event-reminder">
+            <option value="none">No reminder</option>
+            <option value="5">5 minutes before</option>
+            <option value="15">15 minutes before</option>
+            <option value="30">30 minutes before</option>
+            <option value="60">1 hour before</option>
+            <option value="1440">1 day before</option>
+          </select>
+        </div>
+
+        <label class="check-field">
+          <input type="checkbox" id="event-time-block">
+          <span>Mark as a protected time block</span>
+        </label>
+
+        <label class="check-field">
+          <input type="checkbox" id="enable-reminders">
+          <span>Enable calendar reminders</span>
+        </label>
+      </div>
+
+      <div class="feature-lock" id="event-advanced-lock" hidden>
+        <div>
+          <strong>Advanced scheduling tools</strong>
+          <p>Recurring events, reminders and time blocking require an Advanced or Premium plan.</p>
+        </div>
+      </div>
+
+      <p class="form-feedback" id="event-form-feedback" role="alert"></p>
+
+      <div class="dialog-actions">
+        <button type="button" class="btn-danger" id="delete-event" hidden>
+          Delete event
+        </button>
+        <span class="dialog-action-spacer"></span>
+        <button type="button" class="btn-secondary" id="cancel-event">
+          Cancel
+        </button>
+        <button type="submit" class="btn-primary" id="save-event">
+          Save event
+        </button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- FEATURE ACCESS DIALOG -->
+  <dialog class="calendar-dialog feature-dialog" id="calendar-feature-dialog">
+    <div class="dialog-header">
+      <div>
+        <span class="eyebrow">PLAN FEATURE</span>
+        <h2 id="calendar-feature-title">Feature unavailable</h2>
+      </div>
+      <button
+        type="button"
+        class="icon-button"
+        id="dismiss-feature-dialog"
+        aria-label="Close dialog"
+      >
+        &times;
+      </button>
+    </div>
+
+    <p id="calendar-feature-copy">
+      This feature is not included in your current subscription.
+    </p>
+
+    <div class="feature-plan-comparison">
+      <div>
+        <span>Your current plan</span>
+        <strong id="calendar-current-plan">Standard</strong>
+      </div>
+      <div>
+        <span>Required plan</span>
+        <strong id="calendar-required-plan">Advanced</strong>
+      </div>
+    </div>
+
+    <a href="pay.html" class="btn-primary upgrade-link">View upgrade options</a>
+  </dialog>
+
+  <script>
+    // Dialog fallback for browsers that do not support native dialog methods.
+    // The calendar application logic is handled by calendar.js.
+  </script>
+</body>
+</html>
+
