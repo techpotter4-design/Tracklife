@@ -1711,26 +1711,49 @@ function getItemsForDate(date) {
   });
 }
 
-function getFilteredItems(items) {
-  return items.filter(item => {
+
+function getFilteredItems(items = null) {
+  // Use supplied items, or combine all calendar events and tasks.
+  const sourceItems = Array.isArray(items)
+    ? items
+    : [
+        ...(Array.isArray(state.events) ? state.events : [])
+          .map(event => ({
+            ...event,
+            itemType: "event",
+            source: "event",
+            displayDate: getEventDate(event)
+          })),
+
+        ...(Array.isArray(state.tasks) ? state.tasks : [])
+          .map(task => ({
+            ...task,
+            itemType: "task",
+            source: "task",
+            displayDate: getTaskDateTime(task)
+          }))
+      ];
+
+  return sourceItems.filter(item => {
+    const itemType = item.itemType || item.source || "event";
+
     if (
       state.hideCompleted &&
-      item.itemType === "task" &&
+      itemType === "task" &&
       isTaskCompleted(item)
     ) {
       return false;
     }
 
-    if (state.sourceFilter !== "all") {
-      if (item.itemType !== state.sourceFilter) {
-        return false;
-      }
+    if (
+      state.sourceFilter !== "all" &&
+      itemType !== state.sourceFilter
+    ) {
+      return false;
     }
 
     if (state.categoryFilter !== "all") {
-      const category = String(
-        item.category || ""
-      ).toLowerCase();
+      const category = String(item.category || "").toLowerCase();
 
       if (category !== state.categoryFilter.toLowerCase()) {
         return false;
@@ -1738,18 +1761,14 @@ function getFilteredItems(items) {
     }
 
     if (state.searchTerm) {
-      if (!hasFeatureAccess("search")) {
-        return false;
-      }
+      if (!hasFeatureAccess("search")) return false;
 
       const searchText = [
         item.title,
         item.description,
         item.category,
         item.location
-      ]
-        .join(" ")
-        .toLowerCase();
+      ].join(" ").toLowerCase();
 
       if (!searchText.includes(state.searchTerm.toLowerCase())) {
         return false;
@@ -1758,7 +1777,8 @@ function getFilteredItems(items) {
 
     return true;
   });
-}
+                             }
+   
 
 /* =========================================================
    15. CALENDAR ELEMENT TARGETS
@@ -2650,26 +2670,27 @@ function handleCalendarDateChange() {
    30. ITEM DATE HELPERS
 ========================================================= */
 
+
 function getItemDate(item) {
   if (!item) return null;
 
-  if (item.source === "task") {
-    return getTaskDate(item);
-  }
+  const isTask =
+    item.itemType === "task" ||
+    item.source === "task";
 
-  return getEventDate(item);
+  return isTask ? getTaskDate(item) : getEventDate(item);
 }
 
 function getItemEnd(item) {
   if (!item) return null;
 
-  if (item.source === "task") {
-    return getTaskDateTime(item);
-  }
+  const isTask =
+    item.itemType === "task" ||
+    item.source === "task";
 
-  return getEventEnd(item);
+  return isTask ? getTaskDateTime(item) : getEventEnd(item);
 }
-
+   
 function getEventById(id) {
   return state.events.find(item => String(item.id) === String(id));
 }
