@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f6fb">
+  <meta name="description" content="LifeTrack Tasks & Responsibilities — your private personal planning workspace.">
+  <title>Tasks & Responsibilities | LifeTrack</title>
+  <link rel="icon" type="image/png" href="lifetrack-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="dashboard.css">
+  <link rel="stylesheet" href="tasks.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <script src="supabase.js"></script>
+  <script src="auth-guard.js"></script>
+  <script defer src="tasks.js"></script>
+</head>
+<body class="lt-task-page">
+  <div class="boot-screen" id="task-loading">
+    <img class="boot-logo" src="lifetrack-icon.png" alt="LifeTrack logo">
+    <strong>LifeTrack</strong>
+    <span>Securing your account and preparing Tasks…</span>
+  </div>
+
+  <div class="shell" id="task-shell">
+    <div class="mobile-scrim" id="sidebar-overlay"></div>
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="dashboard.html" aria-label="LifeTrack home">
+        <img class="brand-image" src="lifetrack-icon.png" alt="LifeTrack">
+        <span><b>LifeTrack</b><small>YOUR PERSONAL SYSTEM</small></span>
+      </a>
+
+      <div class="profile-mini">
+        <div class="avatar" id="profile-avatar">U</div>
+        <div class="profile-mini-copy">
+          <strong id="sidebar-user-name">Your account</strong>
+          <span id="sidebar-user-plan">Checking plan…</span>
+        </div>
+        <span class="online-dot" title="Account session active"></span>
+      </div>
+
+      <nav class="nav-groups" aria-label="Main navigation">
+        <div class="nav-group">
+          <p class="nav-label">WORKSPACE</p>
+          <a class="nav-link" href="dashboard.html"><span class="nav-icon">⌂</span><span>Overview</span></a>
+          <a class="nav-link active" href="tasks.html" aria-current="page"><span class="nav-icon">☷</span><span>Tasks & planning</span><em class="nav-live">LIVE</em></a>
+          <a class="nav-link" href="habits.html"><span class="nav-icon">↗</span><span>Habits & routines</span><em class="nav-live">LIVE</em></a>
+          <a class="nav-link" href="notifications.html"><span class="nav-icon">♧</span><span>Notifications</span></a>
+        </div>
+        <div class="nav-group">
+          <p class="nav-label">LIFE AREAS</p>
+          <a class="nav-link" href="dashboard.html#feature-library"><span class="nav-icon">◎</span><span>Goals & milestones</span></a>
+          <a class="nav-link" href="dashboard.html#feature-library"><span class="nav-icon">▤</span><span>Money manager</span></a>
+          <a class="nav-link" href="dashboard.html#feature-library"><span class="nav-icon">▦</span><span>Study & learning</span></a>
+          <a class="nav-link" href="dashboard.html#feature-library"><span class="nav-icon">♡</span><span>Wellbeing</span></a>
+          <a class="nav-link" href="dashboard.html#feature-library"><span class="nav-icon">▧</span><span>Career & business</span></a>
+          <a class="nav-link" href="dashboard.html#feature-library"><span class="nav-icon">⌂</span><span>Home & life admin</span></a>
+        </div>
+        <div class="nav-group">
+          <p class="nav-label">YOUR ACCOUNT</p>
+          <a class="nav-link" href="settings.html"><span class="nav-icon">⚙</span><span>Settings & profile</span></a>
+          <a class="nav-link" href="pay.html"><span class="nav-icon">◇</span><span>Subscription</span></a>
+        </div>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <div class="plan-box">
+          <div class="plan-box-top"><span>YOUR PLAN</span><span class="plan-status" id="plan-status">ACTIVE</span></div>
+          <strong id="subscription-plan">Loading…</strong>
+          <p id="subscription-expiry">Verifying subscription</p>
+          <a href="pay.html" class="plan-manage">Manage subscription <span>↗</span></a>
+        </div>
+        <button class="logout-button" id="logout-button" type="button"><span>↪</span> Sign out</button>
+        <p class="copyright">POTTER TECH CREATION · LIFETRACK</p>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <button class="mobile-menu" id="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false"><span></span><span></span><span></span></button>
+        <div class="breadcrumb"><span>MY WORKSPACE</span><i>/</i><strong>Tasks & responsibilities</strong></div>
+        <div class="topbar-actions">
+          <div class="sync-indicator"><span class="sync-dot" id="sync-dot"></span><span id="connection-label">Checking connection</span></div>
+          <a class="icon-button notification-button" href="notifications.html" aria-label="Notifications">♧</a>
+          <button class="icon-button theme-toggle" id="task-theme-toggle" type="button" aria-label="Toggle dark or light mode"><span class="theme-icon">◐</span></button>
+          <a class="top-avatar" href="settings.html" id="topbar-avatar" aria-label="Profile settings">U</a>
+        </div>
+      </header>
+
+      <div class="content task-content">
+        <section class="welcome-row task-welcome">
+          <div>
+            <p class="eyebrow"><span class="eyebrow-line"></span> PERSONAL PRODUCTIVITY</p>
+            <h1>Tasks & responsibilities<span class="wave">.</span></h1>
+            <p class="welcome-subtitle">Capture what matters, organise your workload and make steady progress—your way.</p>
+            <p class="task-private-note"><span class="privacy-dot"></span> Private workspace · only your account can access your task records</p>
+          </div>
+          <div class="date-card task-date-card"><span id="today-weekday">TODAY</span><strong id="today-date">—</strong><small id="today-timezone">Local time</small></div>
+        </section>
+
+        <div class="task-alert" id="task-alert" role="status" aria-live="polite" hidden></div>
+
+        <section class="task-metrics" aria-label="Task summary">
+          <article class="task-metric"><div class="metric-top"><span class="metric-icon violet">☷</span><span class="metric-caption">ALL TASKS</span></div><strong id="metric-total">—</strong><p>Saved in your workspace</p></article>
+          <article class="task-metric"><div class="metric-top"><span class="metric-icon mint">✓</span><span class="metric-caption">COMPLETED</span></div><strong id="metric-completed">—</strong><p id="metric-completed-note">Finished responsibilities</p></article>
+          <article class="task-metric"><div class="metric-top"><span class="metric-icon amber">◷</span><span class="metric-caption">IN PROGRESS</span></div><strong id="metric-progress">—</strong><p>Currently being worked on</p></article>
+          <article class="task-metric"><div class="metric-top"><span class="metric-icon rose">!</span><span class="metric-caption">OVERDUE</span></div><strong id="metric-overdue">—</strong><p>Unfinished past deadlines</p></article>
+        </section>
+
+        <section class="panel task-progress-panel">
+          <div class="panel-heading"><div><p class="eyebrow">DAILY MOMENTUM</p><h2>Today's progress</h2><p id="today-progress-caption">Your completed tasks for today will appear here.</p></div><strong class="progress-value" id="today-progress-value">0%</strong></div>
+          <div class="task-progress-track"><span id="today-progress-bar"></span></div>
+        </section>
+
+        <section class="task-workspace">
+          <article class="panel task-editor" id="task-editor">
+            <div class="panel-heading"><div><p class="eyebrow">QUICK CAPTURE</p><h2 id="task-form-title">Create a task</h2><p>Give the task a clear action and a realistic deadline.</p></div><span class="panel-chip">STANDARD INCLUDED</span></div>
+            <form id="task-form">
+              <input type="hidden" id="task-id">
+              <label class="field-label">Task title <span class="required-mark">*</span><input id="task-title" maxlength="160" required placeholder="e.g. Prepare the client installation report"></label>
+              <label class="field-label">Description <span class="optional-mark">OPTIONAL</span><textarea id="task-description" rows="3" maxlength="3000" placeholder="Add context, steps or useful notes"></textarea></label>
+              <div class="field-grid">
+                <label class="field-label">Due date <span class="required-mark">*</span><input id="task-date" type="date" required></label>
+                <label class="field-label">Due time <span class="optional-mark">OPTIONAL</span><input id="task-time" type="time"></label>
+                <label class="field-label">Priority<select id="task-priority"><option value="low">Low</option><option value="normal" selected>Normal</option><option value="high">High</option></select></label>
+                <label class="field-label">Category<input id="task-category" list="task-category-options" maxlength="60" value="Personal" placeholder="Choose or type a category"><datalist id="task-category-options"><option value="Personal"><option value="Work"><option value="Learning"><option value="Finance"><option value="Health"><option value="Business"><option value="Home"><option value="Family"><option value="Other"></datalist></label>
+                <label class="field-label field-span">Status<select id="task-status"><option value="pending">To do</option><option value="in_progress">In progress</option><option value="completed">Completed</option></select></label>
+              </div>
+
+              <div class="advanced-preview" id="advanced-preview">
+                <div class="advanced-preview-heading"><div><span class="eyebrow">ADVANCED WORKFLOW</span><h3>Plan tasks in greater detail</h3><p>These tools are visible to every customer. Access depends on the subscription attached to your account.</p></div><span class="tier-pill tier-advanced">ADVANCED+</span></div>
+                <div class="advanced-field-grid" id="advanced-fields">
+                  <label class="field-label">Checklist / subtasks<textarea id="task-checklist" rows="3" placeholder="One step per line"></textarea></label>
+                  <label class="field-label">Labels<input id="task-labels" placeholder="e.g. urgent, client, exam"></label>
+                  <label class="field-label">Repeat task<select id="task-recurrence"><option value="none">Does not repeat</option><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option></select></label>
+                  <label class="field-label">Estimated duration (minutes)<input id="task-estimate" type="number" min="1" max="1440" placeholder="e.g. 45"></label>
+                  <label class="field-label">Reminder date & time<input id="task-reminder" type="datetime-local"></label>
+                  <label class="field-label">Waiting for<input id="task-waiting-for" maxlength="160" placeholder="A decision, approval or dependency"></label>
+                  <label class="field-label">Delegated responsibility note<input id="task-delegated-to" maxlength="160" placeholder="Private note about responsibility"></label>
+                  <label class="field-label">Time block starts<input id="task-block-start" type="datetime-local"></label>
+                  <label class="field-label">Time block ends<input id="task-block-end" type="datetime-local"></label>
+                </div>
+                <div class="feature-lock-overlay" id="advanced-fields-lock" hidden>
+                  <div class="lock-symbol">◇</div><strong>Advanced planning tools</strong><p>Standard customers can preview these tools. Upgrade to Advanced or Premium to create and save this information.</p><button type="button" class="button button-primary" data-upgrade-feature="advanced">See Advanced access</button>
+                </div>
+                <div class="advanced-tools-actions"><button type="button" class="button button-quiet" id="enable-notifications">Enable browser reminders</button><p class="field-help" id="extension-status">Advanced task details require the task extension migration before they can sync across devices.</p></div>
+              </div>
+
+              <div class="form-actions"><button class="button button-primary" id="save-task" type="submit">Save task</button><button class="button button-quiet" id="cancel-edit" type="button" hidden>Cancel edit</button><span class="form-feedback" id="form-feedback" aria-live="polite"></span></div>
+            </form>
+          </article>
+
+          <article class="panel task-list-panel">
+            <div class="panel-heading task-list-heading"><div><p class="eyebrow">YOUR RESPONSIBILITIES</p><h2>Your task list</h2><p>Find, review and update your personal tasks.</p></div><span class="panel-chip" id="task-count">0 TASKS</span></div>
+            <div class="task-toolbar">
+              <label class="search-field"><span>⌕</span><input id="task-search" type="search" placeholder="Search your tasks" aria-label="Search tasks"></label>
+              <select id="filter-status" aria-label="Filter by status"><option value="all">All statuses</option><option value="pending">To do</option><option value="in_progress">In progress</option><option value="completed">Completed</option></select>
+              <select id="filter-priority" aria-label="Filter by priority"><option value="all">All priorities</option><option value="high">High priority</option><option value="normal">Normal priority</option><option value="low">Low priority</option></select>
+              <select id="filter-date" aria-label="Filter by due date"><option value="all">All dates</option><option value="today">Due today</option><option value="week">Next 7 days</option><option value="overdue">Overdue</option></select>
+            </div>
+            <div class="task-view-tabs" role="tablist" aria-label="Task views">
+              <button type="button" class="task-view-tab active" data-view="list" role="tab" aria-selected="true">List <span class="tab-plan">ALL PLANS</span></button>
+              <button type="button" class="task-view-tab" data-view="board" role="tab" aria-selected="false">Board <span class="tab-plan">ADVANCED+</span></button>
+              <button type="button" class="task-view-tab" data-view="calendar" role="tab" aria-selected="false">Calendar <span class="tab-plan">ADVANCED+</span></button>
+              <button type="button" class="task-view-tab" data-view="analytics" role="tab" aria-selected="false">Analytics <span class="tab-plan">PREMIUM</span></button>
+            </div>
+            <div class="task-view" id="list-view"><div class="task-list" id="task-list"><div class="empty-state">Loading your private tasks…</div></div></div>
+            <div class="task-view" id="board-view" hidden><div class="board-columns"><section><h3>To do <span id="board-pending-count">0</span></h3><div id="board-pending"></div></section><section><h3>In progress <span id="board-progress-count">0</span></h3><div id="board-progress"></div></section><section><h3>Completed <span id="board-completed-count">0</span></h3><div id="board-completed"></div></section></div></div>
+            <div class="task-view" id="calendar-view" hidden><div class="calendar-toolbar"><button type="button" class="button button-quiet" id="calendar-prev" aria-label="Previous month">←</button><strong id="calendar-month">—</strong><button type="button" class="button button-quiet" id="calendar-next" aria-label="Next month">→</button></div><div class="calendar-grid" id="calendar-grid"></div></div>
+            <div class="task-view" id="analytics-view" hidden><div class="analytics-cards"><article><span>Completion rate</span><strong id="analytics-rate">—</strong></article><article><span>Tasks this month</span><strong id="analytics-month">—</strong></article><article><span>Daily average</span><strong id="analytics-average">—</strong></article></div><div class="analytics-chart"><canvas id="task-analytics-chart" aria-label="Task completion trend chart"></canvas><div class="chart-empty" id="analytics-empty">Premium analytics will appear when verified task history is available.</div></div><p class="field-help" id="analytics-note">Premium analytics use your own saved task records.</p></div>
+            <div class="task-list-footer"><span id="task-record-note">Your records are private to your account.</span><button type="button" class="button button-quiet" id="export-tasks">Export CSV <span class="tab-plan">ADVANCED+</span></button></div>
+          </article>
+        </section>
+
+        <section class="panel focus-panel" id="focus-panel">
+          <div class="panel-heading"><div><p class="eyebrow">DEEP WORK</p><h2>Focus session</h2><p>Protect a block of time for one task at a time.</p></div><span class="tier-pill tier-advanced">ADVANCED+</span></div>
+          <div class="focus-layout"><div class="focus-clock" id="focus-clock">25:00</div><div class="focus-controls"><label class="field-label">Focus minutes<input id="focus-minutes" type="number" min="1" max="180" value="25"></label><button type="button" class="button button-primary" id="focus-start">Start focus</button><button type="button" class="button button-quiet" id="focus-pause">Pause</button><button type="button" class="button button-quiet" id="focus-reset">Reset</button></div><p class="field-help" id="focus-status">Timer runs on this device. It does not claim to track activity in other apps.</p></div>
+          <div class="feature-lock-overlay focus-lock" id="focus-lock" hidden><div class="lock-symbol">◇</div><strong>Focus sessions are an Advanced feature</strong><p>Upgrade to unlock the timer and focus workflow.</p><button type="button" class="button button-primary" data-upgrade-feature="advanced">View plans</button></div>
+        </section>
+
+        <section class="task-bottom-grid">
+          <article class="panel history-panel"><div class="panel-heading"><div><p class="eyebrow">YOUR TRACK RECORD</p><h2>Completed history</h2><p>Recent responsibilities you have finished.</p></div><span class="panel-chip">PERSONAL HISTORY</span></div><div id="completed-history" class="history-list"><div class="empty-state">Completed tasks will appear here.</div></div></article>
+          <article class="panel plan-access-panel"><div class="panel-heading"><div><p class="eyebrow">CLEAR SUBSCRIPTION ACCESS</p><h2>What your plan includes</h2><p>Every tool is listed. Your subscription determines what can be opened and saved.</p></div></div><div class="plan-access-summary" id="plan-access-summary"><span class="current-plan-dot"></span><span>Verifying your plan…</span></div><div class="plan-feature-list" id="plan-feature-list"></div><a class="button button-quiet plan-compare-link" href="pay.html">Compare subscription plans <span>→</span></a></article>
+        </section>
+
+        <section class="coach-banner task-coach-banner" id="premium-coach-card">
+          <div class="coach-orb"><span>✳</span></div><div class="coach-copy"><div class="coach-kicker">LIFETRACK INTELLIGENCE <span class="premium-tag">PREMIUM</span></div><h2>One AI Coach for your whole LifeTrack system.</h2><p>The unified AI Coach is a platform-wide Premium feature. This task page does not pretend to provide a separate or unfinished task chatbot.</p></div><div class="coach-action"><span class="coach-state" id="coach-state">PLATFORM-WIDE FEATURE</span><button type="button" class="button button-light" id="coach-info">About AI Coach <span>↗</span></button></div>
+        </section>
+
+        <footer class="page-footer task-footer"><span>LifeTrack · Tasks & responsibilities</span><span>Private by design · Potter Tech Creation</span><a href="settings.html">Profile & settings</a></footer>
+      </div>
+    </main>
+  </div>
+
+  <div class="task-toast" id="task-toast" role="status" aria-live="polite"></div>
+  <dialog class="feature-dialog" id="feature-dialog" aria-labelledby="feature-dialog-title">
+    <form method="dialog" class="dialog-close-form"><button class="dialog-close" aria-label="Close">×</button></form>
+    <div class="dialog-icon">◇</div><p class="eyebrow" id="feature-dialog-tier">PLAN ACCESS</p><h2 id="feature-dialog-title">Feature access</h2><p id="feature-dialog-copy">This feature is included in another plan.</p><div class="dialog-plan-row"><span>Your current plan</span><strong id="dialog-current-plan">—</strong></div><div class="dialog-plan-row"><span>Required plan</span><strong id="dialog-required-plan">—</strong></div><div class="dialog-actions"><a class="button button-primary" href="pay.html">Compare plans</a><button type="button" class="button button-quiet" id="dialog-dismiss">Maybe later</button></div>
+  </dialog>
+</body>
+</html>
