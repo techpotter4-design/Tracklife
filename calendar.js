@@ -1587,4 +1587,401 @@
     }
   }
 
-  /* ====================================================
+  
+  /* =====================================================
+     NAVIGATION, EXPORT AND WEEKLY REVIEW
+     ===================================================== */
+
+  function changePeriod(direction) {
+    if (state.view === "week") {
+      state.selected = addDays(state.selected, direction * 7);
+      state.cursor = new Date(state.selected);
+    } else if (state.view === "day") {
+      state.selected = addDays(state.selected, direction);
+      state.cursor = new Date(state.selected);
+    } else {
+      state.cursor = new Date(
+        state.cursor.getFullYear(),
+        state.cursor.getMonth() + direction,
+        1
+      );
+
+      state.selected = new Date(
+        state.cursor.getFullYear(),
+        state.cursor.getMonth(),
+        Math.min(
+          state.selected.getDate(),
+          new Date(
+            state.cursor.getFullYear(),
+            state.cursor.getMonth() + 1,
+            0
+          ).getDate()
+        )
+      );
+    }
+
+    renderAll();
+  }
+
+  function exportCalendar() {
+    if (!allowed("advanced")) {
+      showFeature(
+        "advanced",
+        "Calendar export",
+        "Calendar export requires an Advanced or Premium subscription."
+      );
+      return;
+    }
+
+    const rows = [
+      ["Title", "Category", "Start", "End", "Location", "Description"]
+    ];
+
+    state.events.forEach((event) => {
+      rows.push([
+        event.title,
+        event.category,
+        event.starts_at,
+        event.ends_at,
+        event.location || "",
+        event.description || ""
+      ]);
+    });
+
+    const csv = rows.map((row) =>
+      row.map((value) =>
+        `"${String(value ?? "").replace(/"/g, '""')}"`
+      ).join(",")
+    ).join("\r\n");
+
+    const blob = new Blob([csv], {
+      type: "text/csv;charset=utf-8"
+    });
+
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = `lifetrack-calendar-${dateKey(new Date())}.csv`;
+
+    document.body.append(link);
+    link.click();
+    link.remove();
+
+    URL.revokeObjectURL(url);
+
+    toast("Calendar exported successfully.", "success");
+  }
+
+  function saveWeeklyReview() {
+    const note = $("planning-review-note")?.value || "";
+    const status = $("review-note-status");
+
+    try {
+      localStorage.setItem(
+        `lifetrack-calendar-review-${state.user.id}`,
+        note
+      );
+
+      if (status) {
+        status.textContent = "Reflection saved on this device.";
+      }
+    } catch (error) {
+      console.error("Review save failed:", error);
+
+      if (status) {
+        status.textContent = "Could not save your reflection.";
+      }
+    }
+  }
+
+  function loadWeeklyReview() {
+    try {
+      const note = localStorage.getItem(
+        `lifetrack-calendar-review-${state.user.id}`
+      );
+
+      if ($("planning-review-note")) {
+        $("planning-review-note").value = note || "";
+      }
+    } catch (error) {
+      console.warn("Weekly review could not be loaded:", error);
+    }
+  }
+
+  /* =====================================================
+     REMINDERS
+     ===================================================== */
+
+  async function requestReminderPermission() {
+    if (!("Notification" in window)) {
+      toast("Notifications are not supported by this browser.", "warning");
+      return;
+    }
+
+    const permission = await Notification.requestPermission();
+
+    if (permission === "granted") {
+      toast("Calendar notifications enabled.", "success");
+    } else {
+      toast("Notification permission was not granted.", "warning");
+    }
+  }
+
+  function checkReminders() {
+    if (!("Notification" in window)) return;
+    if (Notification.permission !== "granted") return;
+
+    const now = Date.now();
+
+    state.events.forEach((event) => {
+      if (!event.reminder_minutes) return;
+
+      const reminderAt =
+        new Date(event.starts_at).getTime() -
+        event.reminder_minutes * 60000;
+
+      const key = `${event.id}:${event.starts_at}`;
+
+      if (
+        reminderAt <= now &&
+        reminderAt > now - 30000 &&
+        !state.remindersSeen.has(key)
+      ) {
+        state.remindersSeen.add(key);
+
+        new Notification("LifeTrack calendar reminder", {
+          body: event.title,
+          tag: key
+        });
+      }
+    });
+  }
+
+  function initializeReminders() {
+    if (state.reminderTimer) return;
+
+    state.reminderTimer = window.setInterval(
+      checkReminders,
+      30000
+    );
+  }
+
+  /* =====================================================
+     USER INTERFACE CONTROLS
+     ===================================================== */
+
+  function initializeControls() {
+    $("add-event-top")?.addEventListener(
+      "click",
+      openEventDialog
+    );
+
+    $("add-selected-day")?.addEventListener(
+      "click",
+      openEventDialog
+    );
+
+    $("close-event-dialog")?.addEventListener(
+      "click",
+      closeEventDialog
+    );
+
+    $("cancel-event")?.addEventListener(
+      "click",
+      closeEventDialog
+    );
+
+    $("event-form")?.addEventListener(
+      "submit",
+      saveEvent
+    );
+
+    $("delete-event")?.addEventListener(
+      "click",
+      deleteEvent
+    );
+
+    $("calendar-prev")?.addEventListener(
+      "click",
+      () => changePeriod(-1)
+    );
+
+    $("calendar-next")?.addEventListener(
+      "click",
+      () => changePeriod(1)
+    );
+
+    $("today-button")?.addEventListener("click", () => {
+      state.cursor = new Date();
+      state.selected = new Date();
+      renderAll();
+    });
+
+    document.querySelectorAll("[data-calendar-view]").forEach(
+      (button) => {
+        button.addEventListener("click", () => {
+          const view = button.dataset.calendarView;
+
+          if (!["month", "week", "day", "agenda"].includes(view)) {
+            return;
+          }
+
+          state.view = view;
+          renderAll();
+        });
+      }
+    );
+
+    [
+      "calendar-search",
+      "filter-category",
+      "filter-source",
+      "hide-completed"
+    ].forEach((id) => {
+      $(id)?.addEventListener("input", renderAll);
+      $(id)?.addEventListener("change", renderAll);
+    });
+
+    $("print-calendar")?.addEventListener(
+      "click",
+      () => window.print()
+    );
+
+    $("export-calendar")?.addEventListener(
+      "click",
+      exportCalendar
+    );
+
+    $("save-review-note")?.addEventListener(
+      "click",
+      saveWeeklyReview
+    );
+
+    $("enable-reminders")?.addEventListener(
+      "change",
+      (event) => {
+        if (event.target.checked && allowed("advanced")) {
+          requestReminderPermission();
+        }
+      }
+    );
+
+    $("dismiss-feature-dialog")?.addEventListener(
+      "click",
+      () => $("calendar-feature-dialog")?.close()
+    );
+
+    $("event-repeat")?.addEventListener("change", () => {
+      const until = $("event-repeat-until");
+
+      if (until) {
+        until.disabled =
+          !allowed("advanced") ||
+          $("event-repeat").value === "none";
+      }
+    });
+  }
+
+  /* =====================================================
+     AUTHENTICATION AND APPLICATION STARTUP
+     ===================================================== */
+
+  function resolvePlan(user) {
+    const subscription = user?.subscription || {};
+
+    const raw =
+      subscription.plan ||
+      user?.plan ||
+      user?.subscription_plan ||
+      "standard";
+
+    const plan = String(raw).toLowerCase();
+
+    if (plan === "premium" || plan === "pro") {
+      return "pro";
+    }
+
+    if (plan === "advanced") {
+      return "advanced";
+    }
+
+    return "standard";
+  }
+
+  async function initialize(user) {
+    if (!user?.id) {
+      showError("Your account could not be verified. Please sign in again.");
+      return;
+    }
+
+    if (!db) {
+      showError("Supabase is unavailable. Check supabase.js.");
+      return;
+    }
+
+    state.user = user;
+    state.plan = resolvePlan(user);
+
+    initializeTheme();
+    initializeNavigation();
+    initializeConnection();
+    initializeControls();
+
+    loadWeeklyReview();
+    updateAdvancedFields();
+
+    try {
+      await loadData();
+
+      initializeReminders();
+
+      showApp();
+
+    } catch (error) {
+      console.error("[LifeTrack Calendar]", error);
+
+      showError(
+        error.message || "Calendar initialization failed."
+      );
+    }
+  }
+
+  let started = false;
+
+  function start(user) {
+    if (started || !user) return;
+
+    started = true;
+
+    initialize(user).catch((error) => {
+      console.error("[LifeTrack Calendar]", error);
+
+      showError("Calendar could not initialize. Please refresh.");
+    });
+  }
+
+  /*
+   * IMPORTANT:
+   * auth-guard.js dispatches lifetrack:ready on DOCUMENT,
+   * not on WINDOW. Listen on document to receive it.
+   */
+
+  document.addEventListener("lifetrack:ready", (event) => {
+    start(event.detail || window.lifeTrackUser);
+  });
+
+  // Handles the case where authentication finished before this script.
+  if (window.lifeTrackUser) {
+    start(window.lifeTrackUser);
+  }
+
+  window.setTimeout(() => {
+    if (!started) {
+      showError(
+        "Authentication is taking too long. Please refresh the page."
+      );
+    }
+  }, 18000);
+
+})();
