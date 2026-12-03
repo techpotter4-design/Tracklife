@@ -72,6 +72,22 @@
             content.prepend(notice);
         }
     }
+   function withTimeout(promise, milliseconds) {
+    let timer;
+
+    return Promise.race([
+        promise,
+        new Promise((resolve, reject) => {
+            timer = setTimeout(() => {
+                reject(
+                    new Error("Profile loading timed out.")
+                );
+            }, milliseconds);
+        })
+    ]).finally(() => {
+        clearTimeout(timer);
+    });
+   }
 
     /* ======================================
        AUTHENTICATED INITIALIZATION
