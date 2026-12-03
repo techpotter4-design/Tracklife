@@ -1,0 +1,966 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f6fb">
+  <meta name="description" content="Organise your time and manage your personal schedule with LifeTrack.">
+  <title>Calendar & Scheduling | LifeTrack</title>
+
+  <link rel="icon" type="image/png" href="lifetrack-icon.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="dashboard.css">
+  <link rel="stylesheet" href="calendar.css">
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase.js"></script>
+  <script src="auth-guard.js"></script>
+  <script defer src="calendar.js"></script>
+</head>
+
+<body class="calendar-page">
+
+  <!-- AUTHENTICATION LOADER -->
+  <div class="boot-screen" id="calendar-loading" role="status" aria-live="polite">
+    <div class="boot-mark">L</div>
+    <strong>LifeTrack</strong>
+    <span>Securing your account and preparing Calendar...</span>
+  </div>
+
+  <!-- APPLICATION SHELL -->
+  <div class="shell" id="calendar-shell">
+
+    <div class="mobile-scrim" id="sidebar-overlay"></div>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+
+      <a class="brand" href="dashboard.html" aria-label="LifeTrack home">
+        <span class="brand-symbol">L</span>
+        <span>
+          <b>LifeTrack</b>
+          <small>YOUR PERSONAL SYSTEM</small>
+        </span>
+      </a>
+
+      <div class="profile-mini">
+        <div class="avatar" id="profile-avatar">U</div>
+        <div class="profile-mini-copy">
+          <strong id="sidebar-user-name">Your account</strong>
+          <span id="sidebar-user-plan">Checking plan...</span>
+        </div>
+        <span class="online-dot"></span>
+      </div>
+
+      <nav class="nav-groups" aria-label="Main navigation">
+
+        <div class="nav-group">
+          <p class="nav-label">WORKSPACE</p>
+
+          <a class="nav-link" href="dashboard.html">
+            <span class="nav-icon">⌂</span>
+            <span>Overview</span>
+          </a>
+
+          <a class="nav-link" href="tasks.html">
+            <span class="nav-icon">☷</span>
+            <span>Tasks & planning</span>
+            <em class="nav-live">LIVE</em>
+          </a>
+
+          <a class="nav-link active" href="calendar.html" aria-current="page">
+            <span class="nav-icon">▦</span>
+            <span>Calendar & scheduling</span>
+            <em class="nav-live">LIVE</em>
+          </a>
+
+          <a class="nav-link" href="habits.html">
+            <span class="nav-icon">↗</span>
+            <span>Habits & routines</span>
+          </a>
+
+          <a class="nav-link" href="notifications.html">
+            <span class="nav-icon">♧</span>
+            <span>Notifications</span>
+          </a>
+        </div>
+
+        <div class="nav-group">
+          <p class="nav-label">LIFE AREAS</p>
+
+          <a class="nav-link" href="dashboard.html#feature-library">
+            <span class="nav-icon">◎</span>
+            <span>Goals & milestones</span>
+          </a>
+
+          <a class="nav-link" href="dashboard.html#feature-library">
+            <span class="nav-icon">▤</span>
+            <span>Money manager</span>
+          </a>
+
+          <a class="nav-link" href="dashboard.html#feature-library">
+            <span class="nav-icon">▦</span>
+            <span>Study & learning</span>
+          </a>
+
+          <a class="nav-link" href="dashboard.html#feature-library">
+            <span class="nav-icon">♡</span>
+            <span>Wellbeing</span>
+          </a>
+
+          <a class="nav-link" href="dashboard.html#feature-library">
+            <span class="nav-icon">▧</span>
+            <span>Career & business</span>
+          </a>
+
+          <a class="nav-link" href="dashboard.html#feature-library">
+            <span class="nav-icon">⌂</span>
+            <span>Home & life admin</span>
+          </a>
+        </div>
+
+        <div class="nav-group">
+          <p class="nav-label">YOUR ACCOUNT</p>
+
+          <a class="nav-link" href="settings.html">
+            <span class="nav-icon">⚙</span>
+            <span>Settings & profile</span>
+          </a>
+
+          <a class="nav-link" href="pay.html">
+            <span class="nav-icon">◇</span>
+            <span>Subscription</span>
+          </a>
+        </div>
+
+      </nav>
+
+      <div class="sidebar-bottom">
+
+        <div class="plan-box">
+          <div class="plan-box-top">
+            <span>YOUR PLAN</span>
+            <span class="plan-status" id="plan-status">ACTIVE</span>
+          </div>
+
+          <strong id="subscription-plan">Loading...</strong>
+          <p id="subscription-expiry">Verifying subscription</p>
+
+          <a href="pay.html" class="plan-manage">
+            Manage subscription <span>↗</span>
+          </a>
+        </div>
+
+        <button class="logout-button" id="logout-button" type="button">
+          <span>↪</span> Sign out
+        </button>
+
+        <p class="copyright">POTTER TECH CREATION · LIFETRACK</p>
+      </div>
+    </aside>
+
+    <!-- MAIN AREA -->
+    <main class="main-area">
+
+      <header class="topbar">
+
+        <button
+          class="mobile-menu"
+          id="menu-toggle"
+          type="button"
+          aria-label="Open navigation"
+          aria-expanded="false"
+        >
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+
+        <div class="breadcrumb">
+          <span>MY WORKSPACE</span>
+          <i>/</i>
+          <strong>Calendar & scheduling</strong>
+        </div>
+
+        <div class="topbar-actions">
+
+          <div class="sync-indicator">
+            <span class="sync-dot" id="sync-dot"></span>
+            <span id="connection-label">Checking connection</span>
+          </div>
+
+          <a
+            href="notifications.html"
+            class="icon-button notification-button"
+            aria-label="Notifications"
+          >♧</a>
+
+          <button
+            class="icon-button theme-toggle"
+            id="calendar-theme-toggle"
+            type="button"
+            aria-label="Toggle dark or light mode"
+          >◐</button>
+
+          <a
+            class="top-avatar"
+            href="settings.html"
+            id="topbar-avatar"
+            aria-label="Profile settings"
+          >U</a>
+
+        </div>
+      </header>
+
+      <div class="content calendar-content">
+
+        <!-- PAGE INTRODUCTION -->
+        <section class="welcome-row calendar-welcome">
+
+          <div>
+            <p class="eyebrow">
+              <span class="eyebrow-line"></span>
+              TIME, WITH INTENTION
+            </p>
+
+            <h1>Calendar & scheduling<span class="wave">.</span></h1>
+
+            <p class="welcome-subtitle">
+              Organise your commitments, manage important dates
+              and make better use of your time.
+            </p>
+
+            <p class="calendar-private-note">
+              <span class="calendar-private-dot"></span>
+              Private calendar · Your events belong to your account
+            </p>
+          </div>
+
+          <div class="calendar-welcome-actions">
+            <div class="date-card">
+              <span id="today-weekday">TODAY</span>
+              <strong id="today-date">—</strong>
+              <small id="today-zone">Local device time</small>
+            </div>
+
+            <button
+              class="button button-primary"
+              id="add-event-top"
+              type="button"
+            >
+              + Add event
+            </button>
+          </div>
+
+        </section>
+
+        <div
+          class="calendar-alert"
+          id="calendar-alert"
+          role="status"
+          aria-live="polite"
+          hidden
+        ></div>
+
+        <!-- OVERVIEW METRICS -->
+        <section class="calendar-metrics" aria-label="Calendar overview">
+
+          <article class="metric-card">
+            <div class="metric-top">
+              <span class="metric-icon violet">▦</span>
+              <span class="metric-caption">THIS MONTH</span>
+            </div>
+            <strong class="metric-value" id="stat-month-events">—</strong>
+            <p>Scheduled events</p>
+            <small>Events saved to your calendar</small>
+          </article>
+
+          <article class="metric-card">
+            <div class="metric-top">
+              <span class="metric-icon mint">✓</span>
+              <span class="metric-caption">TASK DEADLINES</span>
+            </div>
+            <strong class="metric-value" id="stat-task-count">—</strong>
+            <p>Tasks due this month</p>
+            <small>Based on your linked task records</small>
+          </article>
+
+          <article class="metric-card">
+            <div class="metric-top">
+              <span class="metric-icon amber">◷</span>
+              <span class="metric-caption">PLANNED HOURS</span>
+            </div>
+            <strong class="metric-value" id="stat-hours">—</strong>
+            <p>Allocated hours</p>
+            <small>Calculated from saved event durations</small>
+          </article>
+
+          <article class="metric-card">
+            <div class="metric-top">
+              <span class="metric-icon rose">!</span>
+              <span class="metric-caption">SCHEDULE CLASHES</span>
+            </div>
+            <strong class="metric-value" id="stat-conflicts">—</strong>
+            <p>Potential overlaps</p>
+            <small>Premium scheduling analysis</small>
+          </article>
+
+        </section>
+
+        <!-- MAIN CALENDAR WORKSPACE -->
+        <section class="calendar-layout">
+
+          <article class="panel calendar-main-panel">
+
+            <div class="calendar-panel-heading">
+              <div>
+                <p class="eyebrow">YOUR SCHEDULE</p>
+                <h2 id="calendar-heading">Calendar overview</h2>
+                <p>Review your events and important deadlines.</p>
+              </div>
+
+              <div class="calendar-heading-actions">
+                <button class="button button-quiet" id="today-button" type="button">
+                  Today
+                </button>
+
+                <button class="button button-quiet" id="print-calendar" type="button">
+                  Print
+                </button>
+
+                <button class="button button-quiet" id="export-calendar" type="button">
+                  Export .ics
+                </button>
+              </div>
+            </div>
+
+            <!-- CALENDAR NAVIGATION -->
+            <div class="calendar-toolbar">
+
+              <div class="calendar-period-controls">
+                <button
+                  class="calendar-arrow"
+                  id="calendar-prev"
+                  type="button"
+                  aria-label="Previous period"
+                >‹</button>
+
+                <h3 id="calendar-period-label">—</h3>
+
+                <button
+                  class="calendar-arrow"
+                  id="calendar-next"
+                  type="button"
+                  aria-label="Next period"
+                >›</button>
+              </div>
+
+              <div class="calendar-view-switch" role="group" aria-label="Calendar views">
+
+                <button
+                  class="calendar-view-button active"
+                  data-calendar-view="month"
+                  type="button"
+                  aria-pressed="true"
+                >Month</button>
+
+                <button
+                  class="calendar-view-button"
+                  data-calendar-view="week"
+                  type="button"
+                  data-required-plan="advanced"
+                  data-feature="week-view"
+                  aria-pressed="false"
+                >
+                  Week <span class="view-tier">ADVANCED</span>
+                </button>
+
+                <button
+                  class="calendar-view-button"
+                  data-calendar-view="day"
+                  type="button"
+                  data-required-plan="advanced"
+                  data-feature="day-view"
+                  aria-pressed="false"
+                >
+                  Day <span class="view-tier">ADVANCED</span>
+                </button>
+
+                <button
+                  class="calendar-view-button"
+                  data-calendar-view="agenda"
+                  type="button"
+                  aria-pressed="false"
+                >Agenda</button>
+
+              </div>
+            </div>
+
+            <!-- ADVANCED FILTERS -->
+            <div
+              class="calendar-filters"
+              data-required-plan="advanced"
+              data-feature="search-filters"
+            >
+
+              <label class="calendar-search">
+                <span>⌕</span>
+                <input
+                  id="calendar-search"
+                  type="search"
+                  placeholder="Search events, places or notes..."
+                  aria-label="Search calendar"
+                >
+              </label>
+
+              <label class="calendar-filter-field">
+                <span>Category</span>
+                <select id="filter-category">
+                  <option value="all">All categories</option>
+                  <option value="personal">Personal</option>
+                  <option value="work">Work</option>
+                  <option value="study">Study</option>
+                  <option value="health">Health</option>
+                  <option value="family">Family</option>
+                  <option value="finance">Finance</option>
+                  <option value="travel">Travel</option>
+                  <option value="other">Other</option>
+                </select>
+              </label>
+
+              <label class="calendar-filter-field">
+                <span>Show</span>
+                <select id="filter-source">
+                  <option value="all">Events + tasks</option>
+                  <option value="events">Events only</option>
+                  <option value="tasks">Tasks only</option>
+                </select>
+              </label>
+
+              <label class="calendar-check-filter">
+                <input id="hide-completed" type="checkbox" checked>
+                <span>Hide completed tasks</span>
+              </label>
+
+            </div>
+
+            <!-- CALENDAR LEGEND -->
+            <div class="calendar-legend">
+              <span><i class="legend-dot event-dot"></i> Personal event</span>
+              <span><i class="legend-dot task-dot"></i> Task deadline</span>
+              <span><i class="legend-dot block-dot"></i> Time block</span>
+              <span><i class="legend-dot conflict-dot"></i> Potential clash</span>
+            </div>
+
+            <!-- MONTH VIEW -->
+            <div
+              class="calendar-view-panel"
+              id="calendar-month-view"
+              data-view-panel="month"
+            >
+              <div class="calendar-month-grid" id="calendar-month-grid">
+                <div class="calendar-empty-state">
+                  Your calendar will appear here after your account is verified.
+                </div>
+              </div>
+            </div>
+
+            <!-- WEEK VIEW -->
+            <div
+              class="calendar-view-panel"
+              id="calendar-week-view"
+              data-view-panel="week"
+              hidden
+            >
+              <div class="calendar-week-grid" id="calendar-week-grid"></div>
+            </div>
+
+            <!-- DAY VIEW -->
+            <div
+              class="calendar-view-panel"
+              id="calendar-day-view"
+              data-view-panel="day"
+              hidden
+            >
+              <div class="calendar-day-grid" id="calendar-day-grid"></div>
+            </div>
+
+            <!-- AGENDA VIEW -->
+            <div
+              class="calendar-view-panel"
+              id="calendar-agenda-view"
+              data-view-panel="agenda"
+              hidden
+            >
+              <div class="calendar-agenda-list" id="calendar-agenda-list">
+                <div class="calendar-empty-state">
+                  No agenda items are available yet.
+                </div>
+              </div>
+            </div>
+
+            <!-- SELECTED DAY -->
+            <section class="selected-day-section">
+              <div class="calendar-subheading">
+                <div>
+                  <p class="eyebrow">DAILY DETAILS</p>
+                  <h3 id="selected-day-heading">Selected day</h3>
+                </div>
+
+                <button
+                  class="button button-quiet"
+                  id="add-event-selected"
+                  type="button"
+                >+ Add event</button>
+              </div>
+
+              <div id="selected-day-events" class="selected-day-events">
+                <div class="calendar-empty-state">
+                  Select a date to review its events.
+                </div>
+              </div>
+            </section>
+
+          </article>
+
+          <!-- RIGHT SIDE PANEL -->
+          <aside class="calendar-side-column">
+
+            <!-- UPCOMING EVENTS -->
+            <article class="panel calendar-side-panel">
+              <div class="panel-heading">
+                <div>
+                  <p class="eyebrow">COMING UP</p>
+                  <h3>Upcoming events</h3>
+                  <p>Your next scheduled commitments.</p>
+                </div>
+                <span class="panel-chip" id="upcoming-count">0 ITEMS</span>
+              </div>
+
+              <div id="upcoming-events" class="upcoming-events">
+                <div class="calendar-empty-state">
+                  Your upcoming events will appear here.
+                </div>
+              </div>
+
+              <a class="calendar-text-link" href="#calendar-month-view">
+                View calendar →
+              </a>
+            </article>
+
+            <!-- TIME BLOCKING: PREMIUM -->
+            <article
+              class="panel calendar-side-panel premium-feature"
+              data-required-plan="premium"
+              data-feature="time-blocking"
+            >
+              <div class="panel-heading">
+                <div>
+                  <p class="eyebrow">PROTECT YOUR TIME</p>
+                  <h3>Time blocking</h3>
+                  <p>Reserve dedicated time for important activities.</p>
+                </div>
+                <span class="tier-pill tier-premium">PREMIUM</span>
+              </div>
+
+              <div id="time-block-summary" class="time-block-summary">
+                <div class="calendar-empty-state">
+                  Your saved time blocks will appear here.
+                </div>
+              </div>
+
+              <button
+                class="button button-primary button-full"
+                id="add-time-block"
+                type="button"
+              >Create time block</button>
+            </article>
+
+            <!-- EVENT REMINDERS: PREMIUM -->
+            <article
+              class="panel calendar-side-panel premium-feature"
+              data-required-plan="premium"
+              data-feature="event-reminders"
+            >
+              <div class="panel-heading">
+                <div>
+                  <p class="eyebrow">STAY PREPARED</p>
+                  <h3>Event reminders</h3>
+                  <p>Manage reminders for your upcoming commitments.</p>
+                </div>
+                <span class="tier-pill tier-premium">PREMIUM</span>
+              </div>
+
+              <div id="reminder-summary" class="reminder-summary">
+                <div class="calendar-empty-state">
+                  No reminder information is available yet.
+                </div>
+              </div>
+
+              <button
+                class="button button-quiet button-full"
+                id="manage-reminders"
+                type="button"
+              >Manage reminders</button>
+              
+            </article>
+
+          </aside>
+        </section>
+
+        <!-- ADVANCED SCHEDULING AND INSIGHTS: PREMIUM -->
+        <section
+          class="panel calendar-insights-panel premium-feature"
+          data-required-plan="premium"
+          data-feature="advanced-insights"
+        >
+
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">UNDERSTAND YOUR TIME</p>
+              <h2>Scheduling insights</h2>
+              <p>Review your workload and identify possible scheduling problems.</p>
+            </div>
+            <span class="tier-pill tier-premium">PREMIUM</span>
+          </div>
+
+          <div class="calendar-insights-grid">
+
+            <article class="calendar-insight-card">
+              <span>Busy days</span>
+              <strong id="insight-busy-days">—</strong>
+              <small>Days with the most commitments</small>
+            </article>
+
+            <article class="calendar-insight-card">
+              <span>Average daily workload</span>
+              <strong id="insight-daily-hours">—</strong>
+              <small>Based on scheduled event duration</small>
+            </article>
+
+            <article class="calendar-insight-card">
+              <span>Potential conflicts</span>
+              <strong id="insight-conflicts">—</strong>
+              <small>Overlapping scheduled events</small>
+            </article>
+
+            <article class="calendar-insight-card">
+              <span>Available time</span>
+              <strong id="insight-free-hours">—</strong>
+              <small>Estimated unscheduled time</small>
+            </article>
+
+          </div>
+
+          <div class="calendar-chart-area">
+            <div class="calendar-chart-heading">
+              <div>
+                <h3>Workload overview</h3>
+                <p>Scheduled hours across the current period.</p>
+              </div>
+              <span class="chart-period-label" id="insight-period-label">This month</span>
+            </div>
+
+            <div class="calendar-chart-container">
+              <canvas
+                id="calendar-workload-chart"
+                aria-label="Calendar workload chart"
+                role="img"
+              ></canvas>
+              <div id="calendar-chart-empty" class="calendar-chart-empty">
+                Workload information will appear when verified event data is available.
+              </div>
+            </div>
+          </div>
+
+          <div class="calendar-scheduling-analysis" id="scheduling-analysis">
+            <h3>Scheduling observations</h3>
+            <div id="scheduling-observations">
+              <p>Insights will be generated from your saved calendar records.</p>
+            </div>
+          </div>
+
+        </section>
+
+        <!-- SUBSCRIPTION ACCESS EXPLANATION -->
+        <section class="panel calendar-access-panel">
+
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">CLEAR SUBSCRIPTION ACCESS</p>
+              <h2>Your Calendar plan</h2>
+              <p>Your subscription determines which Calendar tools you can use.</p>
+            </div>
+          </div>
+
+          <div class="calendar-current-plan" id="calendar-current-plan">
+            <span class="current-plan-dot"></span>
+            <span>Verifying your subscription...</span>
+          </div>
+
+          <div class="calendar-plan-features" id="calendar-plan-features">
+
+            <div class="calendar-plan-feature">
+              <span>Monthly calendar</span>
+              <span class="feature-access">All plans</span>
+            </div>
+
+            <div class="calendar-plan-feature">
+              <span>Event creation and management</span>
+              <span class="feature-access">All plans</span>
+            </div>
+
+            <div class="calendar-plan-feature">
+              <span>Basic agenda and upcoming events</span>
+              <span class="feature-access">All plans</span>
+            </div>
+
+            <div class="calendar-plan-feature">
+              <span>Weekly and daily views</span>
+              <span class="feature-access">Advanced+</span>
+            </div>
+
+            <div class="calendar-plan-feature">
+              <span>Search, categories and filters</span>
+              <span class="feature-access">Advanced+</span>
+            </div>
+
+            <div class="calendar-plan-feature">
+              <span>Time blocking</span>
+              <span class="feature-access">Premium</span>
+            </div>
+
+            <div class="calendar-plan-feature">
+              <span>Event reminders</span>
+              <span class="feature-access">Premium</span>
+            </div>
+
+            <div class="calendar-plan-feature">
+              <span>Advanced scheduling and insights</span>
+              <span class="feature-access">Premium</span>
+            </div>
+
+          </div>
+
+          <a class="button button-quiet calendar-compare-link" href="pay.html">
+            Compare subscription plans →
+          </a>
+
+        </section>
+
+        <!-- PAGE FOOTER -->
+        <footer class="page-footer calendar-footer">
+          <span>LifeTrack · Calendar & scheduling</span>
+          <span>Private by design · Potter Tech Creation</span>
+
+          <nav class="calendar-legal-links" aria-label="Legal information">
+            <a href="terms.html">Terms & Conditions</a>
+            <a href="privacy.html">Privacy Policy</a>
+            <a href="settings.html">Profile & settings</a>
+          </nav>
+        </footer>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- EVENT CREATION / EDITING DIALOG -->
+  <dialog class="calendar-dialog" id="event-dialog" aria-labelledby="event-dialog-title">
+
+    <div class="calendar-dialog-header">
+      <div>
+        <p class="eyebrow">YOUR PERSONAL SCHEDULE</p>
+        <h2 id="event-dialog-title">Create an event</h2>
+        <p>Add a commitment to your private calendar.</p>
+      </div>
+
+      <button
+        class="dialog-close"
+        id="close-event-dialog"
+        type="button"
+        aria-label="Close event form"
+      >×</button>
+    </div>
+
+    <form id="event-form">
+
+      <input type="hidden" id="event-id">
+
+      <div class="calendar-form-grid">
+
+        <label class="calendar-form-field calendar-form-full">
+          <span>Event title *</span>
+          <input
+            type="text"
+            id="event-title"
+            maxlength="150"
+            placeholder="e.g. School examination"
+            required
+          >
+        </label>
+
+        <label class="calendar-form-field">
+          <span>Date *</span>
+          <input type="date" id="event-date" required>
+        </label>
+
+        <label class="calendar-form-field">
+          <span>Category</span>
+          <select id="event-category">
+            <option value="personal">Personal</option>
+            <option value="work">Work</option>
+            <option value="study">Study</option>
+            <option value="health">Health</option>
+            <option value="family">Family</option>
+            <option value="finance">Finance</option>
+            <option value="travel">Travel</option>
+            <option value="other">Other</option>
+          </select>
+        </label>
+
+        <label class="calendar-form-field">
+          <span>Start time</span>
+          <input type="time" id="event-start-time">
+        </label>
+
+        <label class="calendar-form-field">
+          <span>End time</span>
+          <input type="time" id="event-end-time">
+        </label>
+
+        <label class="calendar-form-field calendar-form-full">
+          <span>Location</span>
+          <input
+            type="text"
+            id="event-location"
+            maxlength="200"
+            placeholder="Where will this event take place?"
+          >
+        </label>
+
+        <label class="calendar-form-field calendar-form-full">
+          <span>Description or notes</span>
+          <textarea
+            id="event-description"
+            rows="4"
+            maxlength="3000"
+            placeholder="Add useful details about this event..."
+          ></textarea>
+        </label>
+
+      </div>
+
+      <div class="calendar-form-feedback" id="event-form-feedback" aria-live="polite"></div>
+
+      <div class="calendar-form-actions">
+        <button class="button button-quiet" id="cancel-event" type="button">Cancel</button>
+        <button class="button button-primary" id="save-event" type="submit">Save event</button>
+      </div>
+
+    </form>
+  </dialog>
+
+  <!-- TIME BLOCK DIALOG: PREMIUM -->
+  <dialog class="calendar-dialog" id="time-block-dialog" aria-labelledby="time-block-title">
+
+    <div class="calendar-dialog-header">
+      <div>
+        <p class="eyebrow">PREMIUM FEATURE</p>
+        <h2 id="time-block-title">Create a time block</h2>
+        <p>Reserve time for a specific activity.</p>
+      </div>
+
+      <button class="dialog-close" id="close-time-block-dialog" type="button" aria-label="Close time block form">×</button>
+    </div>
+
+    <form id="time-block-form">
+
+      <label class="calendar-form-field">
+        <span>Activity *</span>
+        <input
+          type="text"
+          id="time-block-title-input"
+          maxlength="150"
+          placeholder="e.g. Study session"
+          required
+        >
+      </label>
+
+      <div class="calendar-form-grid">
+        <label class="calendar-form-field">
+          <span>Date *</span>
+          <input type="date" id="time-block-date" required>
+        </label>
+
+        <label class="calendar-form-field">
+          <span>Start time *</span>
+          <input type="time" id="time-block-start" required>
+        </label>
+
+        <label class="calendar-form-field">
+          <span>End time *</span>
+          <input type="time" id="time-block-end" required>
+        </label>
+      </div>
+
+      <div class="calendar-form-feedback" id="time-block-feedback" aria-live="polite"></div>
+
+      <div class="calendar-form-actions">
+        <button class="button button-quiet" id="cancel-time-block" type="button">Cancel</button>
+        <button class="button button-primary" type="submit">Save time block</button>
+      </div>
+
+    </form>
+  </dialog>
+
+  <!-- FEATURE ACCESS DIALOG -->
+  <dialog class="calendar-dialog calendar-access-dialog" id="feature-dialog" aria-labelledby="feature-dialog-title">
+
+    <button class="dialog-close" id="close-feature-dialog" type="button" aria-label="Close">×</button>
+
+    <div class="calendar-lock-symbol">◇</div>
+
+    <p class="eyebrow" id="feature-dialog-tier">PLAN ACCESS</p>
+
+    <h2 id="feature-dialog-title">Feature not included</h2>
+
+    <p id="feature-dialog-copy">
+      This feature is not available on your current subscription.
+    </p>
+
+    <div class="calendar-access-detail">
+      <span>Your current plan</span>
+      <strong id="dialog-current-plan">—</strong>
+    </div>
+
+    <div class="calendar-access-detail">
+      <span>Required plan</span>
+      <strong id="dialog-required-plan">—</strong>
+    </div>
+
+    <div class="calendar-form-actions">
+      <a class="button button-primary" href="pay.html">Compare plans</a>
+      <button class="button button-quiet" id="dismiss-feature-dialog" type="button">
+        Maybe later
+      </button>
+    </div>
+
+  </dialog>
+
+  <!-- APPLICATION FEEDBACK -->
+  <div
+    class="calendar-toast"
+    id="calendar-toast"
+    role="status"
+    aria-live="polite"
+  ></div>
+
+</body>
+</html>
+
+  
