@@ -1931,12 +1931,13 @@
     loadWeeklyReview();
     updateAdvancedFields();
 
+        // Show the Calendar interface immediately after authentication.
+    showApp();
+
     try {
       await loadData();
 
       initializeReminders();
-
-      showApp();
 
     } catch (error) {
       console.error("[LifeTrack Calendar]", error);
