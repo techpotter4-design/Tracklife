@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101827">
+  <meta name="description" content="LifeTrack Tasks and Responsibilities">
+  <title>Tasks & Responsibilities | LifeTrack</title>
+  <link rel="stylesheet" href="dashboard.css">
+  <link rel="stylesheet" href="tasks.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="supabase.js"></script>
+  <script src="auth-guard.js"></script>
+</head>
+<body>
+  <div class="task-loading" id="taskLoading"><div class="loader-mark">L</div><h2>LifeTrack</h2><p>Verifying your subscription and preparing your task workspace…</p></div>
+  <div class="task-app" id="taskApp" hidden>
+    <header class="task-topbar">
+      <a class="brand" href="dashboard.html"><span class="brand-mark">L</span><span>LifeTrack</span></a>
+      <div class="top-actions">
+        <span class="plan-chip" id="planChip">Checking plan…</span>
+        <button class="icon-button theme-toggle" type="button" aria-label="Toggle theme">◐</button>
+        <a class="back-link" href="dashboard.html">Dashboard</a>
+      </div>
+    </header>
+    <main class="task-shell">
+      <section class="hero">
+        <div><span class="eyebrow">PERSONAL PRODUCTIVITY</span><h1>Tasks & Responsibilities</h1><p>Turn responsibilities into clear actions. Plan realistically, track progress and finish what matters.</p></div>
+        <div class="hero-date"><span id="todayLabel">TODAY</span><strong id="todayDate">—</strong><small id="todayDay">—</small></div>
+      </section>
+
+      <div class="notice" id="systemNotice" role="status" hidden></div>
+      <section class="stats-grid">
+        <article class="stat"><span>Total tasks</span><strong id="statTotal">0</strong><small>Saved in your account</small></article>
+        <article class="stat"><span>Completed</span><strong id="statCompleted">0</strong><small>Finished tasks</small></article>
+        <article class="stat"><span>In progress</span><strong id="statProgress">0</strong><small>Currently active</small></article>
+        <article class="stat"><span>Overdue</span><strong id="statOverdue">0</strong><small>Need attention</small></article>
+      </section>
+
+      <section class="panel progress-panel">
+        <div class="panel-head"><div><h2>Today's progress</h2><p id="progressCaption">No tasks scheduled for today.</p></div><strong id="progressPercent">0%</strong></div>
+        <div class="progress-track"><span id="progressBar"></span></div>
+      </section>
+
+      <section class="workspace">
+        <section class="panel editor-panel" id="editorPanel">
+          <div class="panel-head"><div><h2 id="formHeading">Create a task</h2><p>Write a clear action, not a vague intention.</p></div><span class="small-tag">TASK EDITOR</span></div>
+          <form id="taskForm">
+            <input type="hidden" id="taskId">
+            <label>Task title<input id="taskTitle" maxlength="160" required placeholder="e.g. Revise subnetting exercises"></label>
+            <label>Description<textarea id="taskDescription" rows="3" placeholder="Add useful context or instructions"></textarea></label>
+            <div class="form-grid">
+              <label>Due date<input id="taskDate" type="date" required></label>
+              <label>Due time<input id="taskTime" type="time"></label>
+              <label>Priority<select id="taskPriority"><option value="low">Low</option><option value="normal" selected>Normal</option><option value="high">High</option></select></label>
+              <label>Category<select id="taskCategory"><option value="personal">Personal</option><option value="work">Work</option><option value="learning">Learning</option><option value="health">Health</option><option value="finance">Finance</option><option value="business">Business</option><option value="home">Home</option><option value="other">Other</option></select></label>
+              <label>Status<select id="taskStatus"><option value="pending">To do</option><option value="in_progress">In progress</option><option value="completed">Completed</option></select></label>
+            </div>
+            <div class="tier-feature" data-feature="advanced">
+              <div class="tier-feature-head"><strong>Advanced task details</strong><span>ADVANCED+</span></div>
+              <label>Checklist / subtasks<textarea id="taskChecklist" rows="3" placeholder="One item per line&#10;Read chapter 1&#10;Complete practice questions"></textarea></label>
+              <div class="form-grid">
+                <label>Repeat<select id="taskRecurrence"><option value="none">Does not repeat</option><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option></select></label>
+                <label>Estimated minutes<input id="taskEstimate" type="number" min="1" max="1440" placeholder="e.g. 45"></label>
+                <label>Reminder date & time<input id="taskReminder" type="datetime-local"></label>
+                <label>Labels<input id="taskLabels" placeholder="school, urgent, project"></label>
+              </div>
+            </div>
+            <div class="locked-feature" data-locked="advanced" hidden><div><strong>Advanced task tools are locked</strong><p>Checklists, subtasks, recurring tasks, reminders, estimates and labels require Advanced or Premium.</p></div><a href="pay.html">View plans</a></div>
+            <div class="form-actions"><button class="primary-button" id="saveTask" type="submit">Save task</button><button class="secondary-button" id="cancelEdit" type="button" hidden>Cancel edit</button></div>
+          </form>
+        </section>
+
+        <section class="panel list-panel">
+          <div class="panel-head"><div><h2>Your task list</h2><p>Search, filter and update your responsibilities.</p></div><span id="taskCount" class="small-tag">0 TASKS</span></div>
+          <div class="toolbar">
+            <input type="search" id="taskSearch" placeholder="Search tasks…">
+            <select id="filterStatus"><option value="all">All statuses</option><option value="pending">To do</option><option value="in_progress">In progress</option><option value="completed">Completed</option></select>
+            <select id="filterPriority"><option value="all">All priorities</option><option value="high">High</option><option value="normal">Normal</option><option value="low">Low</option></select>
+            <select id="filterDate"><option value="all">All dates</option><option value="today">Today</option><option value="week">Next 7 days</option><option value="overdue">Overdue</option></select>
+          </div>
+          <div class="view-tabs">
+            <button type="button" class="view-tab active" data-view="list">List</button>
+            <button type="button" class="view-tab" data-view="kanban" data-feature="advanced">Board</button>
+            <button type="button" class="view-tab" data-view="calendar" data-feature="advanced">Calendar</button>
+            <button type="button" class="view-tab" data-view="analytics" data-feature="premium">Analytics</button>
+          </div>
+          <div id="taskList" class="task-list"><div class="empty-state">Loading your tasks…</div></div>
+          <div id="kanbanView" class="kanban-grid" hidden>
+            <div><h3>To do</h3><div id="kanbanPending"></div></div>
+            <div><h3>In progress</h3><div id="kanbanProgress"></div></div>
+            <div><h3>Completed</h3><div id="kanbanCompleted"></div></div>
+          </div>
+          <div id="calendarView" hidden>
+            <div class="calendar-toolbar"><button type="button" id="prevMonth">←</button><strong id="calendarMonth"></strong><button type="button" id="nextMonth">→</button></div>
+            <div class="calendar-grid" id="calendarGrid"></div>
+          </div>
+          <div id="analyticsView" hidden>
+            <div class="analytics-grid"><article class="mini-stat"><span>Completion rate</span><strong id="completionRate">0%</strong></article><article class="mini-stat"><span>Tasks this month</span><strong id="monthTasks">0</strong></article><article class="mini-stat"><span>Average per day</span><strong id="dailyAverage">0</strong></article></div>
+            <div class="chart-wrap"><canvas id="taskChart"></canvas></div>
+            <p class="muted">Analytics are calculated from your saved task history. They are not AI-generated predictions.</p>
+          </div>
+          <div class="list-footer"><span id="resultsLabel">Your records stay private to your account.</span><button type="button" id="exportTasks" class="secondary-button" data-feature="advanced">Export CSV</button></div>
+        </section>
+      </section>
+      <section class="panel focus-panel" data-feature="advanced">
+        <div class="panel-head"><div><h2>Focus session</h2><p>Use a focused work interval, then take a break.</p></div><span class="small-tag">ADVANCED+</span></div>
+        <div class="focus-controls"><strong id="focusClock">25:00</strong><label>Focus minutes<input id="focusMinutes" type="number" min="1" max="180" value="25"></label><button type="button" id="focusStart" class="primary-button">Start</button><button type="button" id="focusPause" class="secondary-button">Pause</button><button type="button" id="focusReset" class="secondary-button">Reset</button></div>
+        <p class="muted" id="focusStatus">Ready when you are. Timer state is stored on this device.</p>
+      </section>
+      <section class="panel history-panel"><div class="panel-head"><div><h2>Completed history</h2><p>Review work you have already finished.</p></div></div><div id="completedHistory" class="history-list"></div></section>
+      <section class="coach-promo" data-feature="premium"><div><span class="eyebrow">PREMIUM</span><h2>Need help prioritising?</h2><p>Premium includes access to the unified LifeTrack AI Coach when that platform is enabled.</p></div><span class="small-tag">Unified AI Coach · coming soon</span></section>
+      <footer>LifeTrack · Personal workspace · Your tasks are private to your account.</footer>
+    </main>
+  </div>
+  <div id="taskToast" class="toast" role="status" aria-live="polite"></div>
+  <script src="tasks.js"></script>
+</body>
+</html>
