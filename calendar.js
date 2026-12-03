@@ -812,3 +812,779 @@
         "calendar-day",
         day.getMonth() !== state.cursor.getMonth() ? "other-month" : "",
         sameDay(day, new Date()) ? "
+        sameDay(day, new Date()) ? "today" : "",
+        sameDay(day, state.selected) ? "selected" : ""
+      ].filter(Boolean).join(" ");
+
+      const number = document.createElement("span");
+      number.className = "day-number";
+      number.textContent = day.getDate();
+      cell.append(number);
+
+      const eventContainer = document.createElement("div");
+      eventContainer.className = "day-events";
+
+      dayItems.slice(0, 3).forEach((item) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = `calendar-event ${itemColor(item)}`;
+        button.textContent = itemTitle(item);
+        button.title = `${itemTitle(item)} — ${itemMeta(item)}`;
+
+        if (conflicts.has(item.id)) {
+          button.classList.add("conflict");
+        }
+
+        button.addEventListener("click", (event) => {
+          event.stopPropagation();
+
+          if (item._kind === "event") {
+            openEvent(item.id);
+          } else {
+            toast("This deadline is managed in Tasks.");
+          }
+        });
+
+        eventContainer.append(button);
+      });
+
+      if (dayItems.length > 3) {
+        const more = document.createElement("span");
+        more.className = "more-events";
+        more.textContent = `+${dayItems.length - 3} more`;
+        eventContainer.append(more);
+      }
+
+      cell.append(eventContainer);
+
+      cell.addEventListener("click", () => {
+        state.selected = day;
+        state.cursor = new Date(day);
+        renderAll();
+      });
+
+      grid.append(cell);
+    }
+  }
+
+  /* =====================================================
+     WEEK AND DAY TIMELINE
+     ===================================================== */
+
+  function renderTimeline() {
+    const container = $("calendar-timeline-view");
+    if (!container) return;
+
+    container.innerHTML = "";
+
+    const start = state.view === "day"
+      ? startOfDay(state.selected)
+      : startOfWeek(state.selected);
+
+    const count = state.view === "day" ? 1 : 7;
+
+    for (let i = 0; i < count; i++) {
+      const day = addDays(start, i);
+      const section = document.createElement("section");
+      section.className = "timeline-day";
+
+      const heading = document.createElement("h3");
+      heading.className = "timeline-day-label";
+      heading.textContent = formatDate(day, {
+        weekday: "long",
+        month: "short",
+        day: "numeric"
+      });
+
+      section.append(heading);
+
+      const items = getItems(day, addDays(day, 1));
+
+      const list = document.createElement("div");
+      list.className = "timeline-day-items";
+
+      if (!items.length) {
+        const empty = document.createElement("p");
+        empty.className = "calendar-empty-state";
+        empty.textContent = "Nothing scheduled for this day.";
+        list.append(empty);
+      }
+
+      items.forEach((item) => {
+        list.append(createItemElement(item, "timeline-entry"));
+      });
+
+      section.append(list);
+      container.append(section);
+    }
+  }
+
+  /* =====================================================
+     AGENDA VIEW
+     ===================================================== */
+
+  function renderAgenda() {
+    const container = $("calendar-agenda-view");
+    if (!container) return;
+
+    container.innerHTML = "";
+
+    const [from, to] = visibleRange();
+    const items = getItems(from, to);
+
+    if (!items.length) {
+      const empty = document.createElement("p");
+      empty.className = "calendar-empty-state";
+      empty.textContent = "No scheduled activities in this period.";
+      container.append(empty);
+      return;
+    }
+
+    const groups = new Map();
+
+    items.forEach((item) => {
+      const key = dateKey(item._date);
+
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(item);
+    });
+
+    groups.forEach((group, key) => {
+      const section = document.createElement("section");
+      section.className = "agenda-group";
+
+      const heading = document.createElement("h3");
+      heading.className = "agenda-date";
+      heading.textContent = formatDate(new Date(`${key}T12:00:00`), {
+        weekday: "long",
+        month: "long",
+        day: "numeric"
+      });
+
+      const list = document.createElement("div");
+      list.className = "agenda-items";
+
+      group.forEach((item) => {
+        list.append(createItemElement(item, "agenda-entry"));
+      });
+
+      section.append(heading, list);
+      container.append(section);
+    });
+  }
+
+  function createItemElement(item, className) {
+    const wrapper = document.createElement("article");
+    wrapper.className = `${className} ${itemColor(item)}`;
+
+    const title = document.createElement("strong");
+    title.textContent = itemTitle(item);
+
+    const time = document.createElement("span");
+    time.textContent = itemTime(item);
+
+    const meta = document.createElement("small");
+    meta.textContent = itemMeta(item);
+
+    wrapper.append(title, time, meta);
+
+    if (item._kind === "event") {
+      wrapper.tabIndex = 0;
+      wrapper.setAttribute("role", "button");
+
+      wrapper.addEventListener("click", () => openEvent(item.id));
+
+      wrapper.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          openEvent(item.id);
+        }
+      });
+    }
+
+    return wrapper;
+  }
+
+  /* =====================================================
+     SELECTED DAY AND UPCOMING EVENTS
+     ===================================================== */
+
+  function renderSelectedDay() {
+    setText(
+      "selected-day-title",
+      formatDate(state.selected, {
+        weekday: "long",
+        month: "long",
+        day: "numeric"
+      })
+    );
+
+    setText("selected-day-caption", "Your selected schedule");
+
+    const list = $("selected-day-list");
+    if (!list) return;
+
+    list.innerHTML = "";
+
+    const items = getItems(
+      startOfDay(state.selected),
+      addDays(startOfDay(state.selected), 1)
+    );
+
+    setText("selected-day-count", `${items.length} activities`);
+
+    if (!items.length) {
+      const empty = document.createElement("p");
+      empty.className = "calendar-empty-state";
+      empty.textContent = "No activities scheduled for this day.";
+      list.append(empty);
+      return;
+    }
+
+    items.forEach((item) => {
+      list.append(createItemElement(item, "selected-event"));
+    });
+  }
+
+  function renderUpcoming() {
+    const list = $("upcoming-list");
+    if (!list) return;
+
+    list.innerHTML = "";
+
+    const today = startOfDay(new Date());
+    const end = addDays(today, 14);
+
+    const items = getItems(today, end)
+      .sort((a, b) => a._date - b._date)
+      .slice(0, 8);
+
+    if (!items.length) {
+      const empty = document.createElement("p");
+      empty.className = "calendar-empty-state";
+      empty.textContent = "No upcoming activities.";
+      list.append(empty);
+      return;
+    }
+
+    items.forEach((item) => {
+      const element = createItemElement(item, "upcoming-event");
+
+      const date = document.createElement("span");
+      date.className = "upcoming-date";
+      date.textContent = formatDate(item._date, {
+        month: "short",
+        day: "numeric"
+      });
+
+      element.prepend(date);
+      list.append(element);
+    });
+  }
+
+  /* =====================================================
+     STATISTICS AND CAPACITY
+     ===================================================== */
+
+  function renderStats() {
+    const start = new Date(
+      state.cursor.getFullYear(),
+      state.cursor.getMonth(),
+      1
+    );
+
+    const end = new Date(
+      state.cursor.getFullYear(),
+      state.cursor.getMonth() + 1,
+      1
+    );
+
+    const events = expandEvents(start, end);
+
+    const tasks = state.tasks.filter((task) => {
+      if (!task.task_date) return false;
+
+      const date = new Date(`${task.task_date}T12:00:00`);
+      return date >= start && date < end;
+    });
+
+    const hours = events
+      .filter((event) => !event.all_day)
+      .reduce(
+        (total, event) =>
+          total + durationHours(
+            event._occurrence,
+            event._occurrenceEnd
+          ),
+        0
+      );
+
+    setText("stat-month-events", events.length);
+    setText("stat-task-count", tasks.length);
+    setText("stat-hours", `${hours.toFixed(1)}h`);
+    setText("stat-conflicts", findConflicts(events).size);
+  }
+
+  function renderCapacity() {
+    const selectedEvents = getItems(
+      startOfDay(state.selected),
+      addDays(startOfDay(state.selected), 1)
+    ).filter((item) => item._kind === "event" && !item.all_day);
+
+    const hours = selectedEvents.reduce(
+      (total, item) =>
+        total + durationHours(item._occurrence, item._occurrenceEnd),
+      0
+    );
+
+    const fill = $("capacity-fill");
+
+    if (fill) {
+      fill.style.width = `${Math.min(100, (hours / 24) * 100)}%`;
+    }
+
+    setText("capacity-hours", `${hours.toFixed(1)} hours scheduled`);
+
+    setText(
+      "capacity-note",
+      `${Math.max(0, 24 - hours).toFixed(1)} hours remain outside scheduled events.`
+    );
+
+    const lock = $("capacity-lock");
+    if (lock) lock.hidden = allowed("advanced");
+  }
+
+  /* =====================================================
+     INSIGHTS
+     ===================================================== */
+
+  async function verifyPremiumInsights() {
+    if (!allowed("pro")) {
+      state.premiumVerified = false;
+      renderInsights();
+      return;
+    }
+
+    const { data, error } = await db.rpc(
+      "can_view_premium_calendar_insights"
+    );
+
+    state.premiumVerified = !error && data === true;
+
+    if (error) {
+      console.warn("Premium entitlement verification failed:", error);
+    }
+
+    renderInsights();
+  }
+
+  function renderInsights() {
+    const lock = $("insights-lock");
+
+    if (lock) {
+      lock.hidden = state.premiumVerified;
+    }
+
+    const chart = $("calendar-insights-chart");
+    const fallback = $("chart-fallback");
+
+    if (!state.premiumVerified) {
+      if (state.chart) {
+        state.chart.destroy();
+        state.chart = null;
+      }
+
+      if (fallback) fallback.hidden = false;
+      return;
+    }
+
+    const start = new Date(
+      state.cursor.getFullYear(),
+      state.cursor.getMonth(),
+      1
+    );
+
+    const end = new Date(
+      state.cursor.getFullYear(),
+      state.cursor.getMonth() + 1,
+      1
+    );
+
+    const events = expandEvents(start, end);
+
+    const daily = new Map();
+    const categories = new Map();
+
+    events.forEach((event) => {
+      const key = dateKey(event._occurrence);
+
+      daily.set(key, (daily.get(key) || 0) + 1);
+
+      const category = event.category || "other";
+      categories.set(
+        category,
+        (categories.get(category) || 0) + 1
+      );
+    });
+
+    const busiest = [...daily.entries()]
+      .sort((a, b) => b[1] - a[1])[0];
+
+    const topCategory = [...categories.entries()]
+      .sort((a, b) => b[1] - a[1])[0];
+
+    const totalHours = events
+      .filter((event) => !event.all_day)
+      .reduce(
+        (sum, event) =>
+          sum + durationHours(
+            event._occurrence,
+            event._occurrenceEnd
+          ),
+        0
+      );
+
+    const conflicts = findConflicts(events).size;
+
+    setText(
+      "insight-busiest",
+      busiest
+        ? formatDate(new Date(`${busiest[0]}T12:00:00`), {
+            weekday: "short",
+            month: "short",
+            day: "numeric"
+          })
+        : "--"
+    );
+
+    setText(
+      "insight-busiest-note",
+      busiest ? `${busiest[1]} scheduled activities` : "No activity recorded"
+    );
+
+    setText(
+      "insight-category",
+      topCategory
+        ? CATEGORY_NAMES[topCategory[0]] || topCategory[0]
+        : "--"
+    );
+
+    setText(
+      "insight-category-note",
+      topCategory ? `${topCategory[1]} events` : "No category data"
+    );
+
+    setText(
+      "insight-free",
+      `${Math.max(0, 24 * new Date(
+        state.cursor.getFullYear(),
+        state.cursor.getMonth() + 1,
+        0
+      ).getDate() - totalHours).toFixed(1)}h`
+    );
+
+    setText("insight-free-note", "Estimated unscheduled hours");
+    setText("insight-conflict", conflicts);
+    setText("insight-conflict-note", "Overlapping scheduled events");
+
+    if (fallback) fallback.hidden = true;
+
+    if (!chart || typeof Chart === "undefined") {
+      if (fallback) {
+        fallback.hidden = false;
+        fallback.textContent = "Chart.js is unavailable. The summary figures are still available.";
+      }
+      return;
+    }
+
+    if (state.chart) state.chart.destroy();
+
+    const labels = [...categories.keys()].map(
+      (category) => CATEGORY_NAMES[category] || category
+    );
+
+    const values = [...categories.values()];
+
+    state.chart = new Chart(chart, {
+      type: "doughnut",
+      data: {
+        labels,
+        datasets: [{
+          data: values,
+          backgroundColor: [
+            "#6657e8",
+            "#2787d8",
+            "#18a67a",
+            "#e39a35",
+            "#dc5c72",
+            "#8b6abf"
+          ],
+          borderWidth: 0
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: {
+            position: "bottom"
+          }
+        }
+      }
+    });
+  }
+
+  /* =====================================================
+     EVENT FORM
+     ===================================================== */
+
+  function openEventDialog() {
+    const form = $("event-form");
+    if (!form) return;
+
+    form.reset();
+
+    $("event-id").value = "";
+    $("event-dialog-title").textContent = "Create event";
+    $("delete-event").hidden = true;
+
+    const start = new Date(state.selected);
+    start.setHours(9, 0, 0, 0);
+
+    const end = new Date(start);
+    end.setHours(10, 0, 0, 0);
+
+    $("event-start").value = localInput(start);
+    $("event-end").value = localInput(end);
+
+    $("event-repeat").value = "none";
+    $("event-reminder").value = "none";
+
+    updateAdvancedFields();
+
+    const dialog = $("event-dialog");
+    if (dialog && !dialog.open) dialog.showModal();
+  }
+
+  function openEvent(id) {
+    const event = state.events.find((item) => item.id === id);
+    if (!event) return;
+
+    const dialog = $("event-dialog");
+    if (!dialog) return;
+
+    $("event-form").reset();
+
+    $("event-id").value = event.id;
+    $("event-title").value = event.title || "";
+    $("event-category").value = event.category || "personal";
+    $("event-color").value = COLOR_HEX[event.color] || "#6657e8";
+    $("event-description").value = event.description || "";
+    $("event-start").value = localInput(eventStart(event));
+    $("event-end").value = localInput(eventEnd(event));
+    $("event-all-day").checked = Boolean(event.all_day);
+    $("event-location").value = event.location || "";
+    $("event-repeat").value = event.recurrence_frequency || "none";
+    $("event-repeat-until").value = event.recurrence_until || "";
+    $("event-reminder").value = event.reminder_minutes
+      ? String(event.reminder_minutes)
+      : "none";
+    $("event-time-block").checked = Boolean(event.is_time_block);
+
+    $("event-dialog-title").textContent = "Edit event";
+    $("delete-event").hidden = false;
+
+    updateAdvancedFields();
+
+    if (!dialog.open) dialog.showModal();
+  }
+
+  function updateAdvancedFields() {
+    const advanced = allowed("advanced");
+
+    const fields = $("advanced-event-fields");
+    const lock = $("event-advanced-lock");
+
+    if (fields) {
+      fields.classList.toggle("locked", !advanced);
+    }
+
+    if (lock) lock.hidden = advanced;
+
+    [
+      "event-repeat",
+      "event-repeat-until",
+      "event-reminder",
+      "event-time-block",
+      "enable-reminders"
+    ].forEach((id) => {
+      const element = $(id);
+      if (element) element.disabled = !advanced;
+    });
+  }
+
+  function closeEventDialog() {
+    const dialog = $("event-dialog");
+    if (dialog?.open) dialog.close();
+  }
+
+  function getEventPayload() {
+    const title = $("event-title").value.trim();
+
+    const startValue = $("event-start").value;
+    const endValue = $("event-end").value;
+
+    if (!title) throw new Error("Enter an event title.");
+    if (!startValue || !endValue) {
+      throw new Error("Choose both a start and end time.");
+    }
+
+    const start = new Date(startValue);
+    const end = new Date(endValue);
+
+    if (
+      Number.isNaN(start.getTime()) ||
+      Number.isNaN(end.getTime()) ||
+      end <= start
+    ) {
+      throw new Error("The end time must be after the start time.");
+    }
+
+    const categoryValue = $("event-category").value;
+
+    const recurrence = allowed("advanced")
+      ? $("event-repeat").value
+      : "none";
+
+    if (recurrence === "yearly") {
+      throw new Error("Yearly recurrence is not supported yet. Choose daily, weekly or monthly.");
+    }
+
+    const repeatUntil = recurrence === "none"
+      ? null
+      : $("event-repeat-until").value;
+
+    if (recurrence !== "none" && !repeatUntil) {
+      throw new Error("Choose an end date for the recurring event.");
+    }
+
+    if (
+      repeatUntil &&
+      new Date(`${repeatUntil}T23:59:59`) < start
+    ) {
+      throw new Error("The repeat-until date cannot be before the event starts.");
+    }
+
+    const reminderValue = allowed("advanced")
+      ? $("event-reminder").value
+      : "none";
+
+    return {
+      user_id: state.user.id,
+      title,
+      description: $("event-description").value.trim() || null,
+      category: categoryValue === "business" ? "work" : categoryValue,
+      color: COLOR_VALUES[$("event-color").value] || "violet",
+      starts_at: start.toISOString(),
+      ends_at: end.toISOString(),
+      all_day: $("event-all-day").checked,
+      location: $("event-location").value.trim() || null,
+      recurrence_frequency: recurrence,
+      recurrence_until: repeatUntil,
+      reminder_minutes: reminderValue === "none"
+        ? null
+        : Number(reminderValue),
+      is_time_block: allowed("advanced") &&
+        $("event-time-block").checked
+    };
+  }
+
+  async function saveEvent(event) {
+    event.preventDefault();
+
+    if (state.busy) return;
+
+    const feedback = $("event-form-feedback");
+    const saveButton = $("save-event");
+
+    try {
+      const payload = getEventPayload();
+
+      state.busy = true;
+      saveButton.disabled = true;
+      saveButton.textContent = "Saving…";
+
+      const id = $("event-id").value;
+
+      let result;
+
+      if (id) {
+        result = await db
+          .from(TABLE)
+          .update(payload)
+          .eq("id", id)
+          .select()
+          .single();
+      } else {
+        result = await db
+          .from(TABLE)
+          .insert(payload)
+          .select()
+          .single();
+      }
+
+      if (result.error) throw result.error;
+
+      closeEventDialog();
+      toast(id ? "Event updated successfully." : "Event saved successfully.", "success");
+
+      await loadEvents();
+      renderAll();
+    } catch (error) {
+      console.error("Calendar save failed:", error);
+
+      if (feedback) {
+        feedback.textContent =
+          error.message || "Could not save this event.";
+      } else {
+        toast(error.message || "Could not save this event.", "error");
+      }
+    } finally {
+      state.busy = false;
+      saveButton.disabled = false;
+      saveButton.textContent = "Save event";
+    }
+  }
+
+  async function deleteEvent() {
+    const id = $("event-id").value;
+    if (!id || state.busy) return;
+
+    if (!window.confirm("Delete this calendar event? This cannot be undone.")) {
+      return;
+    }
+
+    state.busy = true;
+
+    try {
+      const { error } = await db
+        .from(TABLE)
+        .delete()
+        .eq("id", id);
+
+      if (error) throw error;
+
+      closeEventDialog();
+      toast("Event deleted.", "success");
+
+      await loadEvents();
+      renderAll();
+    } catch (error) {
+      console.error("Calendar delete failed:", error);
+      toast(error.message || "Could not delete event.", "error");
+    } finally {
+      state.busy = false;
+    }
+  }
+
+  /* ====================================================
