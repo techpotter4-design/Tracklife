@@ -551,6 +551,7 @@
       $("subscription-plan").textContent = currentPlan.toUpperCase();
       $("subscription-expiry").textContent = currentUser.subscription?.ends_at ? `Renews / expires ${fmtDate(currentUser.subscription.ends_at.slice(0,10))}` : "Active subscription";
       $("goals-shell").hidden = false;
+      $("goals-shell").classList.add("ready");
       try {
         await loadGoals();
         renderAll();
