@@ -3348,42 +3348,34 @@ function bindCalendarEvents() {
 ========================================================= */
 
 async function startCalendar() {
-  if (state.initialized || state.loading) return;
+  if (state.initialized || state.starting) return;
+
+  state.starting = true;
 
   try {
-    state.loading = true;
     setLoading(true);
 
     await prepareApplication();
-
     bindCalendarEvents();
-
     await refreshCalendarData();
 
     renderReminderList();
     renderCalendarInsights();
-
     checkEventReminders();
 
     state.initialized = true;
-
     hideElement($("#calendar-loading"));
     showElement($("#calendar-shell"));
-
   } catch (error) {
     console.error("LifeTrack calendar startup error:", error);
-
     showFatalError(
       error.message || "The calendar could not be loaded. Please refresh."
     );
-
-    setLoading(false);
-
   } finally {
+    state.starting = false;
     state.loading = false;
   }
 }
-
 /* =========================================================
    40. AUTHENTICATION AND PAGE INITIALIZATION
 ========================================================= */
