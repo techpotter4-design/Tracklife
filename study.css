@@ -560,3 +560,1683 @@
     font-size: 8px;
     line-height: 1.4;
   }
+/* =========================================================
+   PART 2 OF 3 — NAVIGATION, CONTENT, COURSES, PLANNER
+========================================================= */
+
+/* -------------------------
+   TAB NAVIGATION
+------------------------- */
+
+.study-page .study-tabs {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-bottom: 23px;
+    padding: 5px;
+    overflow-x: auto;
+    border: 1px solid var(--study-line);
+    border-radius: 11px;
+    background: var(--study-surface);
+    scrollbar-width: none;
+}
+
+.study-page .study-tabs::-webkit-scrollbar {
+    display: none;
+}
+
+.study-page .study-tab {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 1 0 auto;
+    min-height: 37px;
+    padding: 8px 15px;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--study-muted);
+    font-size: 10px;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+        background 0.18s ease,
+        color 0.18s ease,
+        box-shadow 0.18s ease;
+}
+
+.study-page .study-tab:hover {
+    background: var(--study-surface-soft);
+    color: var(--study-ink);
+}
+
+.study-page .study-tab.active {
+    background: var(--study-accent-soft);
+    color: var(--study-accent-dark);
+    box-shadow: inset 0 0 0 1px rgba(71, 127, 189, 0.08);
+}
+
+/* -------------------------
+   TAB CONTENT VISIBILITY
+------------------------- */
+
+.study-page .study-main {
+    min-width: 0;
+}
+
+.study-page .tab-content {
+    display: none;
+    min-width: 0;
+    animation: studyFadeIn 0.22s ease both;
+}
+
+.study-page .tab-content.active {
+    display: block;
+}
+
+@keyframes studyFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(5px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* -------------------------
+   SECTION HEADINGS
+------------------------- */
+
+.study-page .section-heading {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    margin: 0 0 17px;
+}
+
+.study-page .section-heading h2 {
+    margin: 5px 0 4px;
+    color: var(--study-ink);
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.65px;
+    line-height: 1.25;
+}
+
+.study-page .section-heading p {
+    margin: 4px 0 0;
+    color: var(--study-muted);
+    font-size: 10px;
+    line-height: 1.6;
+}
+
+.study-page .section-heading-row {
+    align-items: center;
+}
+
+/* -------------------------
+   CONTENT CARDS
+------------------------- */
+
+.study-page .content-card {
+    min-width: 0;
+    margin-bottom: 15px;
+    padding: 19px;
+    border: 1px solid var(--study-line);
+    border-radius: var(--study-radius);
+    background: var(--study-surface);
+    box-shadow: var(--study-shadow);
+}
+
+.study-page .card-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 13px;
+    margin-bottom: 16px;
+}
+
+.study-page .card-heading h3,
+.study-page .focus-header h3 {
+    margin: 4px 0 0;
+    color: var(--study-ink);
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: -0.2px;
+}
+
+.study-page .card-subtitle {
+    color: var(--study-muted);
+    font-size: 9px;
+    white-space: nowrap;
+}
+
+.study-page .text-button {
+    padding: 5px 0;
+    border: 0;
+    background: transparent;
+    color: var(--study-accent);
+    font-size: 9px;
+    font-weight: 800;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.study-page .text-button:hover {
+    color: var(--study-accent-dark);
+    text-decoration: underline;
+}
+
+/* -------------------------
+   EMPTY STATES
+------------------------- */
+
+.study-page .empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 165px;
+    padding: 24px 16px;
+    border: 1px dashed var(--study-line-strong);
+    border-radius: 11px;
+    background: var(--study-surface-soft);
+    text-align: center;
+}
+
+.study-page .empty-icon {
+    display: grid;
+    place-items: center;
+    width: 43px;
+    height: 43px;
+    margin-bottom: 10px;
+    border-radius: 13px;
+    background: var(--study-accent-soft);
+    font-size: 21px;
+}
+
+.study-page .empty-state h3,
+.study-page .empty-state h4 {
+    margin: 0 0 5px;
+    color: var(--study-ink);
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.study-page .empty-state p {
+    max-width: 390px;
+    margin: 0 0 13px;
+    color: var(--study-muted);
+    font-size: 9px;
+    line-height: 1.65;
+}
+
+.study-page .empty-state .primary-button,
+.study-page .empty-state .secondary-button {
+    margin-top: 3px;
+}
+
+.study-page .compact-empty {
+    min-height: 95px;
+    padding: 15px;
+}
+
+.study-page .compact-empty .empty-icon {
+    width: 33px;
+    height: 33px;
+    margin-bottom: 7px;
+    font-size: 16px;
+}
+
+.study-page .compact-empty p {
+    margin-bottom: 0;
+}
+
+/* -------------------------
+   CONTINUE LEARNING
+------------------------- */
+
+.study-page .continue-learning-list {
+    display: grid;
+    gap: 10px;
+}
+
+.study-page .continue-learning-list > * {
+    min-width: 0;
+}
+
+.study-page .continue-learning-list .empty-state {
+    width: 100%;
+}
+
+/* -------------------------
+   WEEKLY PROGRESS
+------------------------- */
+
+.study-page .weekly-progress-info {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 15px;
+    margin: 18px 0 14px;
+}
+
+.study-page .weekly-progress-info > div:first-child {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+}
+
+.study-page .weekly-progress-info > div:first-child strong {
+    color: var(--study-ink);
+    font-size: 30px;
+    font-weight: 800;
+    letter-spacing: -1px;
+}
+
+.study-page .weekly-progress-info > div:first-child span,
+.study-page .weekly-target-info > span {
+    color: var(--study-muted);
+    font-size: 9px;
+}
+
+.study-page .weekly-target-info {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 3px;
+}
+
+.study-page .weekly-target-info strong {
+    color: var(--study-ink);
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.study-page .progress-track {
+    width: 100%;
+    height: 9px;
+    overflow: hidden;
+    border-radius: 20px;
+    background: var(--study-surface-alt);
+}
+
+.study-page .progress-fill {
+    width: 0;
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(
+        90deg,
+        var(--study-accent),
+        var(--study-green)
+    );
+    transition: width 0.35s ease;
+}
+
+.study-page .progress-caption {
+    margin: 9px 0 0;
+    color: var(--study-muted);
+    font-size: 9px;
+    line-height: 1.5;
+}
+
+/* -------------------------
+   WEEKLY ACTIVITY CHART
+------------------------- */
+
+.study-page .weekly-chart {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 12px;
+    min-height: 150px;
+    padding: 17px 8px 5px;
+}
+
+.study-page .chart-empty {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    min-height: 105px;
+    padding: 15px;
+    color: var(--study-muted);
+    font-size: 9px;
+    line-height: 1.6;
+    text-align: center;
+}
+
+.study-page .weekly-chart > * {
+    min-width: 0;
+}
+
+/* Supports chart elements created dynamically by study.js. */
+
+.study-page .weekly-chart .chart-day,
+.study-page .weekly-chart .activity-day {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+    min-width: 0;
+    height: 125px;
+}
+
+.study-page .weekly-chart .chart-bar,
+.study-page .weekly-chart .activity-bar {
+    display: block;
+    width: min(27px, 75%);
+    min-height: 3px;
+    border-radius: 6px 6px 3px 3px;
+    background: var(--study-accent);
+}
+
+.study-page .weekly-chart small,
+.study-page .weekly-chart .chart-label {
+    color: var(--study-muted);
+    font-size: 8px;
+}
+
+/* -------------------------
+   UPCOMING SESSION PREVIEW
+------------------------- */
+
+.study-page .session-preview-list {
+    display: grid;
+    gap: 9px;
+}
+
+.study-page .session-preview-list > * {
+    min-width: 0;
+}
+
+/* -------------------------
+   LEARNING TIP
+------------------------- */
+
+.study-page .learning-tip-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 13px;
+    margin: 0 0 18px;
+    padding: 17px;
+    border: 1px solid color-mix(
+        in srgb,
+        var(--study-orange) 25%,
+        var(--study-line)
+    );
+    border-radius: 12px;
+    background: color-mix(
+        in srgb,
+        var(--study-orange-soft) 65%,
+        var(--study-surface)
+    );
+}
+
+.study-page .tip-icon {
+    display: grid;
+    place-items: center;
+    flex: 0 0 37px;
+    width: 37px;
+    height: 37px;
+    border-radius: 10px;
+    background: var(--study-orange-soft);
+    font-size: 18px;
+}
+
+.study-page .learning-tip-card h3 {
+    margin: 4px 0 5px;
+    color: var(--study-ink);
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.study-page .learning-tip-card p {
+    margin: 0;
+    color: var(--study-muted);
+    font-size: 9px;
+    line-height: 1.7;
+}
+
+/* -------------------------
+   COURSE FILTER TOOLBAR
+------------------------- */
+
+.study-page .filter-toolbar,
+.study-page .resource-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 13px;
+}
+
+.study-page .search-field {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1;
+    min-width: 0;
+    min-height: 39px;
+    padding: 0 11px;
+    border: 1px solid var(--study-line);
+    border-radius: 9px;
+    background: var(--study-surface);
+    color: var(--study-muted);
+}
+
+.study-page .search-field > span {
+    flex: 0 0 auto;
+    font-size: 18px;
+    line-height: 1;
+}
+
+.study-page .search-field input {
+    width: 100%;
+    min-width: 0;
+    height: 36px;
+    padding: 0;
+    border: 0;
+    outline: none;
+    background: transparent;
+    color: var(--study-ink);
+    font-size: 10px;
+}
+
+.study-page .search-field input::placeholder {
+    color: var(--study-faint);
+}
+
+.study-page .search-field:focus-within {
+    border-color: var(--study-accent);
+    box-shadow: 0 0 0 3px color-mix(
+        in srgb,
+        var(--study-accent) 12%,
+        transparent
+    );
+}
+
+.study-page .filter-toolbar select,
+.study-page .resource-toolbar select {
+    flex: 0 0 auto;
+    min-width: 145px;
+    min-height: 39px;
+    padding: 0 30px 0 10px;
+    border: 1px solid var(--study-line);
+    border-radius: 9px;
+    outline: none;
+    background: var(--study-surface);
+    color: var(--study-ink);
+    font-size: 9px;
+    cursor: pointer;
+}
+
+.study-page .filter-toolbar select:focus,
+.study-page .resource-toolbar select:focus {
+    border-color: var(--study-accent);
+}
+
+/* -------------------------
+   COURSE SUMMARY
+------------------------- */
+
+.study-page .course-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 14px;
+}
+
+.study-page .mini-stat {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-width: 0;
+    padding: 12px 14px;
+    border: 1px solid var(--study-line);
+    border-radius: 10px;
+    background: var(--study-surface);
+}
+
+.study-page .mini-stat span {
+    color: var(--study-muted);
+    font-size: 9px;
+    font-weight: 700;
+}
+
+.study-page .mini-stat strong {
+    color: var(--study-ink);
+    font-size: 18px;
+    font-weight: 800;
+}
+
+/* -------------------------
+   COURSE LIST
+------------------------- */
+
+.study-page .course-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 11px;
+    min-width: 0;
+}
+
+.study-page .course-list > * {
+    min-width: 0;
+}
+
+.study-page .course-list > .empty-state {
+    grid-column: 1 / -1;
+}
+
+.study-page .course-card,
+.study-page .course-item {
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid var(--study-line);
+    border-radius: 12px;
+    background: var(--study-surface);
+    box-shadow: var(--study-shadow);
+    transition:
+        border-color 0.18s ease,
+        transform 0.18s ease;
+}
+
+.study-page .course-card:hover,
+.study-page .course-item:hover {
+    border-color: var(--study-line-strong);
+    transform: translateY(-2px);
+}
+
+.study-page .course-card h3,
+.study-page .course-item h3 {
+    margin: 0 0 6px;
+    color: var(--study-ink);
+    font-size: 13px;
+    font-weight: 800;
+    overflow-wrap: anywhere;
+}
+
+.study-page .course-card p,
+.study-page .course-item p {
+    margin: 4px 0;
+    color: var(--study-muted);
+    font-size: 9px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.study-page .course-card small,
+.study-page .course-item small {
+    color: var(--study-faint);
+    font-size: 8px;
+}
+
+.study-page .course-card button,
+.study-page .course-item button {
+    cursor: pointer;
+}
+
+/* -------------------------
+   FOCUS TIMER CARD
+------------------------- */
+
+.study-page .focus-card {
+    padding: 22px;
+    text-align: center;
+}
+
+.study-page .focus-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    text-align: left;
+}
+
+.study-page .focus-header p {
+    margin: 5px 0 0;
+    color: var(--study-muted);
+    font-size: 9px;
+}
+
+.study-page .focus-icon {
+    display: grid;
+    place-items: center;
+    flex: 0 0 39px;
+    width: 39px;
+    height: 39px;
+    border-radius: 11px;
+    background: var(--study-purple-soft);
+    font-size: 19px;
+}
+
+.study-page .timer-display {
+    margin: 20px 0 4px;
+    color: var(--study-ink);
+    font-size: clamp(43px, 8vw, 65px);
+    font-weight: 800;
+    letter-spacing: -3px;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+}
+
+.study-page .timer-status {
+    min-height: 20px;
+    color: var(--study-muted);
+    font-size: 9px;
+}
+
+.study-page .timer-controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin: 17px 0 13px;
+}
+
+.study-page .timer-controls .primary-button,
+.study-page .timer-controls .secondary-button {
+    min-width: 115px;
+}
+
+.study-page .timer-presets {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.study-page .timer-preset {
+    min-height: 30px;
+    padding: 6px 12px;
+    border: 1px solid var(--study-line);
+    border-radius: 7px;
+    background: var(--study-surface);
+    color: var(--study-muted);
+    font-size: 8px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: 0.18s ease;
+}
+
+.study-page .timer-preset:hover {
+    border-color: var(--study-accent);
+    color: var(--study-accent);
+}
+
+.study-page .timer-preset.active {
+    border-color: var(--study-accent);
+    background: var(--study-accent-soft);
+    color: var(--study-accent-dark);
+}
+
+.study-page .timer-note {
+    margin: 13px 0 0;
+    color: var(--study-faint);
+    font-size: 8px;
+    line-height: 1.5;
+}
+
+/* -------------------------
+   SESSION FILTERS AND LIST
+------------------------- */
+
+.study-page .session-filters {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+    margin-bottom: 13px;
+    padding: 4px;
+    border-radius: 8px;
+    background: var(--study-surface-soft);
+}
+
+.study-page .session-filter {
+    min-height: 29px;
+    padding: 6px 11px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--study-muted);
+    font-size: 8px;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.study-page .session-filter.active {
+    background: var(--study-surface);
+    color: var(--study-accent-dark);
+    box-shadow: 0 1px 4px rgba(20, 38, 60, 0.08);
+}
+
+.study-page .session-list {
+    display: grid;
+    gap: 9px;
+    min-width: 0;
+}
+
+.study-page .session-list > * {
+    min-width: 0;
+}
+
+.study-page .session-list > .empty-state {
+    width: 100%;
+}
+
+.study-page .session-card,
+.study-page .session-item {
+    min-width: 0;
+    padding: 14px;
+    border: 1px solid var(--study-line);
+    border-radius: 10px;
+    background: var(--study-surface);
+}
+
+.study-page .session-card h3,
+.study-page .session-item h3 {
+    margin: 0 0 5px;
+    color: var(--study-ink);
+    font-size: 11px;
+    font-weight: 800;
+    overflow-wrap: anywhere;
+}
+
+.study-page .session-card p,
+.study-page .session-item p {
+    margin: 3px 0;
+    color: var(--study-muted);
+    font-size: 9px;
+    line-height: 1.55;
+}
+/* =========================================================
+   PART 3 OF 3 — RESOURCES, MODALS, TOAST, RESPONSIVE
+========================================================= */
+
+/* -------------------------
+   RESOURCE LIST
+------------------------- */
+
+.study-page .resource-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 11px;
+    min-width: 0;
+}
+
+.study-page .resource-list > * {
+    min-width: 0;
+}
+
+.study-page .resource-list > .empty-state {
+    grid-column: 1 / -1;
+}
+
+.study-page .resource-card,
+.study-page .resource-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+    min-width: 0;
+    padding: 15px;
+    border: 1px solid var(--study-line);
+    border-radius: 11px;
+    background: var(--study-surface);
+    box-shadow: var(--study-shadow);
+    transition:
+        border-color 0.18s ease,
+        transform 0.18s ease;
+}
+
+.study-page .resource-card:hover,
+.study-page .resource-item:hover {
+    border-color: var(--study-line-strong);
+    transform: translateY(-2px);
+}
+
+.study-page .resource-card h3,
+.study-page .resource-item h3 {
+    margin: 0 0 5px;
+    color: var(--study-ink);
+    font-size: 11px;
+    font-weight: 800;
+    overflow-wrap: anywhere;
+}
+
+.study-page .resource-card p,
+.study-page .resource-item p {
+    margin: 4px 0;
+    color: var(--study-muted);
+    font-size: 9px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.study-page .resource-card a,
+.study-page .resource-item a {
+    color: var(--study-accent);
+    font-size: 9px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+
+.study-page .resource-card button,
+.study-page .resource-item button {
+    cursor: pointer;
+}
+
+/* -------------------------
+   RECOMMENDED ACTIVITY CARDS
+------------------------- */
+
+.study-page .activity-card {
+    min-width: 0;
+    padding: 15px;
+    border: 1px solid var(--study-line);
+    border-radius: 11px;
+    background: var(--study-surface);
+    transition:
+        transform 0.18s ease,
+        border-color 0.18s ease;
+}
+
+.study-page .activity-card:hover {
+    border-color: var(--study-line-strong);
+    transform: translateY(-2px);
+}
+
+.study-page .activity-card > span {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    margin-bottom: 11px;
+    border-radius: 9px;
+    background: var(--study-accent-soft);
+    font-size: 17px;
+}
+
+.study-page .activity-card h3 {
+    margin: 0 0 5px;
+    color: var(--study-ink);
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.study-page .activity-card p {
+    margin: 0;
+    color: var(--study-muted);
+    font-size: 9px;
+    line-height: 1.6;
+}
+
+/* -------------------------
+   GENERAL DYNAMIC ELEMENTS
+------------------------- */
+
+.study-page .muted {
+    color: var(--study-muted);
+}
+
+.study-page .course-list .status,
+.study-page .session-list .status,
+.study-page .resource-list .status {
+    display: inline-flex;
+    align-items: center;
+    width: fit-content;
+    padding: 4px 7px;
+    border-radius: 5px;
+    background: var(--study-accent-soft);
+    color: var(--study-accent-dark);
+    font-size: 8px;
+    font-weight: 800;
+}
+
+.study-page .course-list .progress-track,
+.study-page .session-list .progress-track {
+    margin-top: 9px;
+}
+
+.study-page .course-list .card-actions,
+.study-page .session-list .card-actions,
+.study-page .resource-list .card-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-top: 11px;
+}
+
+.study-page .card-actions button,
+.study-page .course-list button,
+.study-page .session-list button,
+.study-page .resource-list button {
+    min-height: 29px;
+    padding: 6px 9px;
+    border: 1px solid var(--study-line);
+    border-radius: 7px;
+    background: var(--study-surface-soft);
+    color: var(--study-ink);
+    font-size: 8px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.18s ease;
+}
+
+.study-page .card-actions button:hover,
+.study-page .course-list button:hover,
+.study-page .session-list button:hover,
+.study-page .resource-list button:hover {
+    border-color: var(--study-accent);
+    color: var(--study-accent-dark);
+}
+
+.study-page .card-actions button.danger,
+.study-page .course-list button.danger,
+.study-page .session-list button.danger,
+.study-page .resource-list button.danger {
+    color: var(--study-red);
+}
+
+.study-page .card-actions button.danger:hover,
+.study-page .course-list button.danger:hover,
+.study-page .session-list button.danger:hover,
+.study-page .resource-list button.danger:hover {
+    border-color: var(--study-red);
+    background: var(--study-red-soft);
+}
+
+/* -------------------------
+   MODALS
+------------------------- */
+
+.study-page .modal {
+    position: fixed;
+    inset: 0;
+    z-index: 999;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    padding: 18px;
+    overflow-y: auto;
+    background: rgba(17, 28, 43, 0.62);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+}
+
+.study-page .modal.active,
+.study-page .modal.show {
+    display: flex;
+}
+
+.study-page .modal-content {
+    position: relative;
+    width: min(100%, 490px);
+    max-height: calc(100vh - 36px);
+    margin: auto;
+    padding: 23px;
+    overflow-y: auto;
+    border: 1px solid var(--study-line);
+    border-radius: 15px;
+    background: var(--study-surface);
+    color: var(--study-ink);
+    box-shadow: var(--study-shadow-strong);
+    animation: studyModalIn 0.2s ease both;
+}
+
+@keyframes studyModalIn {
+    from {
+        opacity: 0;
+        transform: translateY(9px) scale(0.985);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.study-page .modal-content h2 {
+    margin: 0 38px 18px 0;
+    color: var(--study-ink);
+    font-size: 19px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    line-height: 1.3;
+}
+
+.study-page .close-btn {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    display: grid;
+    place-items: center;
+    width: 31px;
+    height: 31px;
+    padding: 0;
+    border: 1px solid var(--study-line);
+    border-radius: 8px;
+    background: var(--study-surface-soft);
+    color: var(--study-muted);
+    font-size: 21px;
+    line-height: 1;
+    cursor: pointer;
+    transition:
+        background 0.18s ease,
+        color 0.18s ease;
+}
+
+.study-page .close-btn:hover {
+    background: var(--study-red-soft);
+    color: var(--study-red);
+}
+
+/* -------------------------
+   MODAL FORMS
+------------------------- */
+
+.study-page .modal-content form {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.study-page .modal-content label {
+    display: block;
+    margin: 7px 0 1px;
+    color: var(--study-ink);
+    font-size: 9px;
+    font-weight: 800;
+}
+
+.study-page .modal-content input,
+.study-page .modal-content select,
+.study-page .modal-content textarea {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    min-height: 39px;
+    padding: 9px 11px;
+    border: 1px solid var(--study-line-strong);
+    border-radius: 8px;
+    outline: none;
+    background: var(--study-surface);
+    color: var(--study-ink);
+    font-family: "DM Sans", sans-serif;
+    font-size: 10px;
+    line-height: 1.5;
+    transition:
+        border-color 0.18s ease,
+        box-shadow 0.18s ease;
+}
+
+.study-page .modal-content textarea {
+    min-height: 85px;
+    resize: vertical;
+}
+
+.study-page .modal-content input::placeholder,
+.study-page .modal-content textarea::placeholder {
+    color: var(--study-faint);
+}
+
+.study-page .modal-content input:focus,
+.study-page .modal-content select:focus,
+.study-page .modal-content textarea:focus {
+    border-color: var(--study-accent);
+    box-shadow: 0 0 0 3px color-mix(
+        in srgb,
+        var(--study-accent) 13%,
+        transparent
+    );
+}
+
+.study-page .modal-content input[type="date"],
+.study-page .modal-content input[type="time"] {
+    color-scheme: light;
+}
+
+.study-page[data-theme="dark"] .modal-content input[type="date"],
+.study-page[data-theme="dark"] .modal-content input[type="time"],
+.study-page.dark-theme .modal-content input[type="date"],
+.study-page.dark-theme .modal-content input[type="time"] {
+    color-scheme: dark;
+}
+
+.study-page .full-btn {
+    width: 100%;
+    margin-top: 12px;
+}
+
+/* -------------------------
+   TOAST NOTIFICATION
+------------------------- */
+
+.study-page .toast {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    z-index: 1200;
+    width: max-content;
+    max-width: min(380px, calc(100vw - 40px));
+    padding: 12px 16px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 9px;
+    background: #26384c;
+    color: #ffffff;
+    font-size: 10px;
+    font-weight: 600;
+    line-height: 1.55;
+    box-shadow: 0 9px 28px rgba(14, 26, 41, 0.2);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateY(9px);
+    transition:
+        opacity 0.2s ease,
+        visibility 0.2s ease,
+        transform 0.2s ease;
+}
+
+.study-page .toast.show,
+.study-page .toast.active {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+}
+
+/* -------------------------
+   SCROLLBARS
+------------------------- */
+
+.study-page .modal-content,
+.study-page .study-tabs {
+    scrollbar-width: thin;
+    scrollbar-color: var(--study-line-strong) transparent;
+}
+
+.study-page .modal-content::-webkit-scrollbar,
+.study-page .study-tabs::-webkit-scrollbar {
+    width: 6px;
+    height: 5px;
+}
+
+.study-page .modal-content::-webkit-scrollbar-thumb,
+.study-page .study-tabs::-webkit-scrollbar-thumb {
+    border-radius: 10px;
+    background: var(--study-line-strong);
+}
+
+/* -------------------------
+   TABLET RESPONSIVENESS
+------------------------- */
+
+@media (max-width: 1050px) {
+    .study-page {
+        padding: 20px;
+    }
+
+    .study-page .stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .study-page .course-list,
+    .study-page .resource-list {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 760px) {
+    .study-page {
+        padding: 17px;
+    }
+
+    .study-page .welcome-card {
+        min-height: 190px;
+        padding: 23px;
+    }
+
+    .study-page .welcome-decoration {
+        flex-basis: 135px;
+        width: 135px;
+    }
+
+    .study-page .welcome-decoration-circle {
+        width: 115px;
+        height: 115px;
+    }
+
+    .study-page .welcome-book {
+        width: 72px;
+        height: 72px;
+        border-radius: 19px;
+        font-size: 35px;
+    }
+
+    .study-page .content-card {
+        padding: 16px;
+    }
+
+    .study-page .section-heading h2 {
+        font-size: 20px;
+    }
+}
+
+/* -------------------------
+   MOBILE RESPONSIVENESS
+------------------------- */
+
+@media (max-width: 600px) {
+    .study-page {
+        padding: 13px;
+    }
+
+    .study-page .study-header {
+        gap: 10px;
+        margin-bottom: 17px;
+    }
+
+    .study-page .header-left {
+        gap: 10px;
+    }
+
+    .study-page .back-button {
+        flex-basis: 36px;
+        width: 36px;
+        height: 36px;
+        border-radius: 9px;
+        font-size: 19px;
+    }
+
+    .study-page .header-heading h1 {
+        font-size: 21px;
+    }
+
+    .study-page .header-heading p {
+        font-size: 9px;
+    }
+
+    .study-page .header-eyebrow {
+        font-size: 7px;
+    }
+
+    .study-page .icon-button {
+        width: 36px;
+        height: 36px;
+        font-size: 17px;
+    }
+
+    .study-page .welcome-card {
+        min-height: 175px;
+        gap: 8px;
+        padding: 19px;
+        border-radius: 13px;
+    }
+
+    .study-page .welcome-content {
+        max-width: 100%;
+    }
+
+    .study-page .welcome-content h2 {
+        font-size: 24px;
+        letter-spacing: -0.8px;
+    }
+
+    .study-page .welcome-content p {
+        max-width: 100%;
+        font-size: 10px;
+    }
+
+    .study-page .welcome-decoration {
+        flex: 0 0 85px;
+        width: 85px;
+        height: 100px;
+    }
+
+    .study-page .welcome-decoration-circle {
+        width: 78px;
+        height: 78px;
+    }
+
+    .study-page .welcome-book {
+        width: 55px;
+        height: 55px;
+        border-radius: 15px;
+        font-size: 27px;
+    }
+
+    .study-page .welcome-star {
+        top: 2px;
+        right: 0;
+        font-size: 20px;
+    }
+
+    .study-page .primary-button,
+    .study-page .secondary-button {
+        min-height: 35px;
+        padding: 8px 11px;
+        font-size: 9px;
+    }
+
+    .study-page .stats-grid {
+        gap: 8px;
+        margin-bottom: 17px;
+    }
+
+    .study-page .stat-card {
+        gap: 8px;
+        padding: 11px;
+        border-radius: 10px;
+    }
+
+    .study-page .stat-icon {
+        flex-basis: 32px;
+        width: 32px;
+        height: 32px;
+        border-radius: 9px;
+        font-size: 15px;
+    }
+
+    .study-page .stat-label {
+        font-size: 8px;
+    }
+
+    .study-page .stat-content strong {
+        font-size: 20px;
+    }
+
+    .study-page .stat-content small {
+        font-size: 7px;
+    }
+
+    .study-page .study-tabs {
+        gap: 3px;
+        margin-bottom: 18px;
+        padding: 4px;
+        border-radius: 9px;
+    }
+
+    .study-page .study-tab {
+        min-height: 34px;
+        padding: 7px 11px;
+        font-size: 9px;
+    }
+
+    .study-page .section-heading {
+        align-items: flex-start;
+        gap: 10px;
+        margin-bottom: 13px;
+    }
+
+    .study-page .section-heading-row {
+        align-items: center;
+    }
+
+    .study-page .section-heading h2 {
+        font-size: 18px;
+    }
+
+    .study-page .section-heading p {
+        font-size: 9px;
+    }
+
+    .study-page .section-eyebrow {
+        font-size: 7px;
+    }
+
+    .study-page .content-card {
+        margin-bottom: 11px;
+        padding: 13px;
+        border-radius: 11px;
+    }
+
+    .study-page .card-heading {
+        gap: 8px;
+        margin-bottom: 12px;
+    }
+
+    .study-page .card-heading h3,
+    .study-page .focus-header h3 {
+        font-size: 12px;
+    }
+
+    .study-page .text-button {
+        font-size: 8px;
+    }
+
+    .study-page .empty-state {
+        min-height: 145px;
+        padding: 18px 12px;
+    }
+
+    .study-page .filter-toolbar,
+    .study-page .resource-toolbar {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .study-page .filter-toolbar select,
+    .study-page .resource-toolbar select {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .study-page .course-summary-grid {
+        gap: 7px;
+    }
+
+    .study-page .mini-stat {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 4px;
+        padding: 10px;
+    }
+
+    .study-page .mini-stat span {
+        font-size: 8px;
+    }
+
+    .study-page .mini-stat strong {
+        font-size: 17px;
+    }
+
+    .study-page .course-list,
+    .study-page .resource-list {
+        grid-template-columns: 1fr;
+        gap: 9px;
+    }
+
+    .study-page .course-card,
+    .study-page .course-item {
+        padding: 13px;
+    }
+
+    .study-page .weekly-chart {
+        gap: 5px;
+        min-height: 125px;
+        padding-right: 2px;
+        padding-left: 2px;
+    }
+
+    .study-page .weekly-chart .chart-day,
+    .study-page .weekly-chart .activity-day {
+        height: 105px;
+    }
+
+    .study-page .weekly-progress-info > div:first-child strong {
+        font-size: 26px;
+    }
+
+    .study-page .learning-tip-card {
+        gap: 10px;
+        padding: 13px;
+    }
+
+    .study-page .tip-icon {
+        flex-basis: 32px;
+        width: 32px;
+        height: 32px;
+        font-size: 16px;
+    }
+
+    .study-page .learning-tip-card h3 {
+        font-size: 11px;
+    }
+
+    .study-page .learning-tip-card p {
+        font-size: 8px;
+    }
+
+    .study-page .focus-card {
+        padding: 16px 12px;
+    }
+
+    .study-page .timer-display {
+        margin-top: 17px;
+        font-size: 49px;
+    }
+
+    .study-page .timer-controls .primary-button,
+    .study-page .timer-controls .secondary-button {
+        min-width: 0;
+    }
+
+    .study-page .session-filter {
+        padding-right: 9px;
+        padding-left: 9px;
+    }
+
+    .study-page .modal {
+        align-items: flex-end;
+        padding: 10px;
+    }
+
+    .study-page .modal-content {
+        width: 100%;
+        max-height: calc(100vh - 20px);
+        padding: 20px 16px;
+        border-radius: 15px 15px 11px 11px;
+    }
+
+    .study-page .modal-content h2 {
+        font-size: 17px;
+    }
+
+    .study-page .toast {
+        right: 12px;
+        bottom: 12px;
+        max-width: calc(100vw - 24px);
+    }
+}
+
+/* -------------------------
+   SMALL MOBILE DEVICES
+------------------------- */
+
+@media (max-width: 390px) {
+    .study-page {
+        padding: 10px;
+    }
+
+    .study-page .welcome-card {
+        padding: 15px;
+    }
+
+    .study-page .welcome-content h2 {
+        font-size: 21px;
+    }
+
+    .study-page .welcome-decoration {
+        flex-basis: 67px;
+        width: 67px;
+    }
+
+    .study-page .welcome-decoration-circle {
+        width: 65px;
+        height: 65px;
+    }
+
+    .study-page .welcome-book {
+        width: 47px;
+        height: 47px;
+        font-size: 23px;
+    }
+
+    .study-page .stats-grid {
+        gap: 6px;
+    }
+
+    .study-page .stat-card {
+        gap: 6px;
+        padding: 9px;
+    }
+
+    .study-page .stat-icon {
+        flex-basis: 28px;
+        width: 28px;
+        height: 28px;
+        font-size: 13px;
+    }
+
+    .study-page .stat-content strong {
+        font-size: 18px;
+    }
+
+    .study-page .stat-content small {
+        font-size: 6px;
+    }
+
+    .study-page .study-tab {
+        padding-right: 9px;
+        padding-left: 9px;
+        font-size: 8px;
+    }
+
+    .study-page .course-summary-grid {
+        gap: 5px;
+    }
+
+    .study-page .mini-stat {
+        padding: 8px;
+    }
+
+    .study-page .section-heading-row {
+        gap: 7px;
+    }
+
+    .study-page .section-heading-row > .primary-button {
+        padding: 7px 9px;
+        font-size: 8px;
+    }
+}
+
+/* -------------------------
+   ACCESSIBILITY
+------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+    .study-page *,
+    .study-page *::before,
+    .study-page *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
+/* -------------------------
+   END OF STUDY.CSS
+------------------------- */
