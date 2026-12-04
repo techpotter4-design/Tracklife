@@ -1,33 +1,67 @@
-# LifeTrack Goals & Milestones package
+# LifeTrack Goals & Milestones — rebuild package
 
-Manual-upload package for `techpotter4-design/Tracklife`.
+This package replaces the Goals & Milestones page files while keeping the shared LifeTrack dashboard shell and its navigation/layout system.
 
-## Contents
-- `goals.html` — Goals page using the existing shared dashboard shell and navigation.
-- `goals.css` — responsive page styling; it does not replace `dashboard.css`.
-- `goals.js` — goals, progress, milestones, reviews, private attachments, Pro budgets and goal dependencies.
-- `goals_foundation.sql` — additive Supabase migration with tier-aware RLS and private Storage policies.
+## Files
 
-## Existing project dependencies
-The page expects the existing root-level files `dashboard.css`, `supabase.js`, `auth-guard.js`, and `lifetrack-icon.png`. It uses `window.lifeTrackSupabase`, `window.lifeTrackUser`, and the existing `lifetrack:ready` event. It also expects the existing `subscriptions` fields `user_id`, `plan`, `status`, `starts_at`, `ends_at`, and `created_at`.
+- `goals.html` — Goals page markup and existing dashboard navigation.
+- `goals.css` — page-specific styling; imports shared `dashboard.css`.
+- `goals.js` — Supabase-backed goal workflows, subscription-aware UI and non-blocking page initialization.
+- `goals_access_and_storage_patch.sql` — optional SQL patch for missing write policies and the private evidence bucket.
 
-## Plan inheritance
-- Standard: core goal creation/editing, progress tracking, dashboard and templates.
-- Advanced: everything in Standard, plus milestones, goal reviews and private evidence files. The migration also prepares owner-protected check-in and recovery-plan tables for a later UI iteration; those controls are not included in this page build.
-- Pro: everything in Advanced, plus goal budgets and dependencies.
+## GitHub placement
 
-The page resolves the signed-in user's current plan from their own Supabase subscription record. The browser's feature visibility is only a usability layer; RLS and RPC checks are the security boundary. A higher plan never grants access to another customer's records.
+Upload these three frontend files to the same directory as `dashboard.css`, `supabase.js`, `auth-guard.js`, and the other page files:
 
-## Install
-1. Back up Supabase and review `goals_foundation.sql` before running it.
-2. Run the SQL file in Supabase SQL Editor.
-3. Upload `goals.html`, `goals.css`, and `goals.js` to the repository root.
-4. Keep the existing `dashboard.css`, `supabase.js`, `auth-guard.js`, and other shared files in place.
-5. Test with Standard, Advanced and Pro accounts, plus at least two distinct user accounts.
-6. Test expired subscriptions, direct REST/RPC requests, cross-user goal IDs and private Storage downloads.
+- `goals.html`
+- `goals.css`
+- `goals.js`
 
-## Privacy and encryption
-Goal attachments use a private `goal-files` bucket. Downloads are created as short-lived signed URLs only after Storage RLS checks. This is not end-to-end client-side encryption. Use HTTPS, Supabase-managed encryption at rest, RLS, private buckets and short-lived signed URLs. If client-side end-to-end encryption is needed later, it requires a separate key-management and account-recovery design.
+Do not replace `dashboard.css`, `supabase.js`, `auth-guard.js`, or other LifeTrack sections as part of this page replacement.
 
-## Important deployment note
-The SQL migration is supplied for manual application and has not been executed against the live Supabase project. The frontend files have not been uploaded to GitHub or deployed from this chat. Validate the migration on a backup/staging project first, especially the existing table constraints and RLS policies.
+## Loading behaviour
+
+Goals is an authenticated page within the existing app. It does not render a second branded loader. The `.shell.ready` class makes the shared app shell visible immediately. Authentication and subscription checks remain handled by the existing `auth-guard.js`; goal records then load into the page. A data-loading failure is shown inside the page rather than leaving a full-screen loader in place.
+
+The HTML defers scripts in dependency order: Supabase CDN, shared Supabase client, auth guard, then Goals page logic. The page listens for `lifetrack:ready` and also checks the existing session defensively to avoid missing an early auth event.
+
+## Plan capabilities
+
+### Standard
+- Create and edit goals with description, life area, horizon, priority, dates, reason, success criteria, target and action plan.
+- Update measured progress and retain progress history.
+- Filter, search, complete and pause goals.
+- View goal statistics, progress chart, attention list and starter templates.
+
+### Advanced (includes Standard)
+- Create, complete and delete milestones.
+- Write goal reviews and dated check-ins.
+- Upload, open and delete private evidence files.
+
+### Pro (includes Standard + Advanced)
+- Add goal budgets and track committed versus target amounts.
+- Link prerequisite goals to sequence complex outcomes.
+
+The browser uses the active `subscriptions` row to decide which UI to show. This is a presentation gate, not the security boundary. The supplied SQL patch adds database-side plan checks for paid-tier tables and private Storage objects. Keep RLS enabled.
+
+## Database findings from the connected LifeTrack Supabase project
+
+The project already contains `goals`, `goal_progress_entries`, `goal_milestones`, `goal_reviews`, `goal_check_ins`, `goal_attachments`, `goal_budgets`, and `goal_dependencies`. This frontend therefore reuses those tables and does not introduce duplicate goal tables.
+
+During inspection, the existing policies showed:
+- `goal_progress_entries` had a read policy but no insert policy.
+- `goal_reviews` had a read policy but no write policy.
+- `goal_check_ins`, `goal_attachments`, `goal_budgets`, and `goal_dependencies` had owner policies without the intended paid-tier restriction.
+- No `goal-files` Storage bucket or matching object policies were present.
+
+The SQL patch addresses those gaps. It does not run automatically. Review it and run it manually in Supabase SQL Editor before testing the relevant Advanced/Pro workflows. The existing `goal_milestones` policy already checks Advanced/Pro access; the existing `goals` policy already checks for an active goal plan.
+
+## Important deployment notes
+
+1. Back up the database before applying SQL.
+2. Review `goals_access_and_storage_patch.sql` before running it. It changes RLS policies for the named goal tables and creates/locks down the `goal-files` bucket.
+3. Deploy the three frontend files together so markup, styles and script IDs remain in sync.
+4. Test with real Standard, Advanced and Pro accounts, including an expired subscription.
+5. Confirm each account cannot use another tier's database actions directly through the Supabase API. UI hiding alone is not access control.
+
+No live GitHub or Supabase changes were made while producing this package.
