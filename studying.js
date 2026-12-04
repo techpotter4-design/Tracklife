@@ -1,0 +1,118 @@
+(() => {
+"use strict";
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const db=window.lifeTrackSupabase;
+const S={user:null,plan:"standard",courses:[],sessions:[],resources:[],notes:[],cards:[],settings:{weekly_target_minutes:600},timer:null,left:1500,total:1500,review:0,revealed:false};
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const tier=()=>S.plan==="pro"?"Premium":S.plan==="advanced"?"Advanced":"Standard";
+const can=p=>p==="standard"||p==="advanced"&&["advanced","pro"].includes(S.plan)||p==="pro"&&S.plan==="pro";
+const say=m=>{const e=$("#study-toast");e.textContent=m;e.classList.add("show");clearTimeout(say.t);say.t=setTimeout(()=>e.classList.remove("show"),2600)};
+const modal=(id,on=true)=>$("#"+id)?.classList.toggle("open",on);
+const dateLabel=v=>v?new Date(v+"T00:00:00").toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"}):"No date";
+const courseTitle=id=>S.courses.find(c=>c.id===id)?.title||"General study";
+function connection(s){$("#study-connection").textContent=s}
+function planUI(){
+ const name=S.user?.user_metadata?.full_name||S.user?.email?.split("@")[0]||"Your account";
+ $("#study-user-name").textContent=name;$("#study-avatar").textContent=name[0].toUpperCase();$("#study-top-avatar").textContent=name[0].toUpperCase();
+ $("#study-user-plan").textContent=tier()+" member";$("#study-plan-name").textContent=tier();$("#plan-status").textContent="ACTIVE";
+ $("#study-plan-expiry").textContent=S.user?.subscription?.ends_at?"Subscription ends "+dateLabel(S.user.subscription.ends_at.slice(0,10)):"Subscription active";
+ $("#current-plan-label").textContent=tier()+" plan is active";
+ $("#current-plan-description").textContent=S.plan==="standard"?"Courses, study sessions and resources are available.":S.plan==="advanced"?"Advanced notes and recurring sessions are unlocked.":"Your full learning toolkit, including flashcards, is unlocked.";
+ $("#notes-lock").hidden=can("advanced");$("#flashcards-lock").hidden=can("pro");
+ $("#add-note").disabled=!can("advanced");$("#add-flashcard").disabled=!can("pro");
+}
+async function rows(table,order){const r=await db.from(table).select("*").order(order||"created_at",{ascending:false});if(r.error)throw r.error;return r.data||[]}
+async function load(){
+ connection("Loading study data");
+ try{
+  const [a,b,c,d]=await Promise.all([rows("study_courses","updated_at"),rows("study_sessions","session_date"),rows("study_resources","created_at"),db.from("study_settings").select("*").maybeSingle()]);
+  S.courses=a;S.sessions=b;S.resources=c;if(d.error)throw d.error;if(d.data)S.settings=d.data;
+  S.notes=can("advanced")?await rows("study_notes","updated_at"):[];
+  S.cards=can("pro")?await rows("study_flashcards","created_at"):[];
+  planUI();selects();render();connection("Synced to your account");
+ }catch(e){console.error(e);connection("Study data unavailable");say(e.message||"Could not load study data.");}
+}
+function selects(){
+ ["session-course","resource-course","note-course","flashcard-course"].forEach(id=>{const e=$("#"+id);if(!e)return;const first=e.options[0]?.outerHTML||'<option value="">General study</option>';e.innerHTML=first+S.courses.map(c=>'<option value="'+c.id+'">'+esc(c.title)+'</option>').join("")});
+}
+function stats(){
+ const done=S.sessions.filter(s=>s.status==="completed"),mins=done.reduce((n,s)=>n+Number(s.duration_minutes||0),0);
+ const start=new Date();start.setHours(0,0,0,0);start.setDate(start.getDate()-((start.getDay()+6)%7));
+ const week=done.filter(s=>new Date(s.session_date+"T00:00:00")>=start).reduce((n,s)=>n+Number(s.duration_minutes||0),0);
+ const target=Number(S.settings.weekly_target_minutes||600),pct=Math.min(100,Math.round(week/target*100));
+ $("#metric-courses").textContent=S.courses.length;$("#metric-hours").textContent=(mins/60).toFixed(1)+"h";$("#metric-completed").textContent=done.length;$("#metric-target").textContent=pct+"%";$("#metric-target-note").textContent=(week/60).toFixed(1)+"h of "+(target/60).toFixed(1)+"h";
+ $("#weekly-hours").textContent=(week/60).toFixed(1)+"h";$("#weekly-target-hours").textContent=(target/60).toFixed(1)+"h";$("#weekly-target-bar").style.width=pct+"%";$("#weekly-target-copy").textContent=pct>=100?"Weekly target reached.":((target-week)/60).toFixed(1)+"h remaining this week.";
+}
+function courseCard(c){return '<article class="course-card"><div class="card-heading"><small>'+esc(c.category)+'</small><span class="course-status">'+esc(c.status.replace("_"," "))+'</span></div><h3>'+esc(c.title)+'</h3><p>'+esc(c.description||"No description added.")+'</p><div class="course-meta"><span>'+dateLabel(c.target_date)+'</span><span>'+Number(c.completed_lessons||0)+'/'+Number(c.total_lessons||0)+' lessons</span></div><div class="course-meta"><span>Progress</span><b>'+c.progress_percent+'%</b></div><div class="course-progress"><span style="width:'+c.progress_percent+'%"></span></div><div class="card-actions"><button class="small-action" data-edit-course="'+c.id+'">Edit</button><button class="small-action" data-progress-course="'+c.id+'">Progress</button><button class="small-action danger" data-delete-course="'+c.id+'">Delete</button></div></article>'}
+function courses(){
+ const q=$("#course-search").value.toLowerCase().trim(),f=$("#course-filter").value;
+ const list=S.courses.filter(c=>(f==="all"||c.status===f)&&(!q||(c.title+" "+c.category+" "+(c.description||"")).toLowerCase().includes(q)));
+ $("#course-grid").innerHTML=list.length?list.map(courseCard).join(""):'<div class="empty-state">No matching courses. Add a course or change your search.</div>';
+ const active=S.courses.filter(c=>c.status==="in_progress").slice(0,3);
+ $("#continue-courses").innerHTML=active.length?active.map(c=>'<div class="preview-row"><div><strong>'+esc(c.title)+'</strong><small>'+c.progress_percent+'% complete</small><div class="preview-progress"><span style="width:'+c.progress_percent+'%"></span></div></div><button class="small-action" data-edit-course="'+c.id+'">Open</button></div>').join(""):'<div class="empty-state">Add a course and mark it in progress to see it here.</div>';
+}
+function sessions(){
+ const f=$("#session-filter").value,arr=S.sessions.filter(s=>f==="all"||s.status===f).sort((a,b)=>(b.session_date+(b.start_time||"")).localeCompare(a.session_date+(a.start_time||"")));
+ $("#session-list").innerHTML=arr.length?arr.map(s=>'<div class="session-row"><span class="session-date">'+new Date(s.session_date+"T00:00:00").getDate()+'</span><div class="session-info"><strong>'+esc(s.title)+'</strong><small>'+dateLabel(s.session_date)+' · '+esc(s.start_time||"Time not set")+' · '+s.duration_minutes+' min · '+esc(courseTitle(s.course_id))+'</small></div><div class="card-actions">'+(s.status==="planned"?'<button class="small-action" data-complete-session="'+s.id+'">Complete</button>':"")+'<button class="small-action danger" data-delete-session="'+s.id+'">Delete</button></div></div>').join(""):'<div class="empty-state">No sessions in this view. Schedule your first study block.</div>';
+ const up=S.sessions.filter(s=>s.status==="planned"&&s.session_date>=today()).sort((a,b)=>a.session_date.localeCompare(b.session_date)).slice(0,3);
+ $("#upcoming-sessions").innerHTML=up.length?up.map(s=>'<div class="preview-row"><div><strong>'+esc(s.title)+'</strong><small>'+dateLabel(s.session_date)+' · '+esc(s.start_time||"Time not set")+'</small></div><small>'+s.duration_minutes+'m</small></div>').join(""):'<div class="empty-state">No upcoming sessions scheduled.</div>';
+}
+function activity(){
+ const days=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const key=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");const n=S.sessions.filter(s=>s.status==="completed"&&s.session_date===key).reduce((v,s)=>v+Number(s.duration_minutes||0),0);days.push({label:d.toLocaleDateString(undefined,{weekday:"short"}),n})}
+ const max=Math.max(60,...days.map(x=>x.n));$("#activity-bars").innerHTML=days.map(x=>'<div class="activity-day"><span style="height:'+Math.max(2,x.n/max*100)+'%"></span><small>'+x.label+'</small></div>').join("");
+}
+function resources(){
+ const q=$("#resource-search").value.toLowerCase().trim(),f=$("#resource-filter").value,arr=S.resources.filter(r=>(f==="all"||r.resource_type===f)&&(!q||(r.title+" "+(r.description||"")).toLowerCase().includes(q)));
+ $("#resource-grid").innerHTML=arr.length?arr.map(r=>'<article class="resource-card"><small>'+esc(r.resource_type.toUpperCase())+'</small><h3>'+esc(r.title)+'</h3><p>'+esc(r.description||"Saved learning material")+'</p><a href="'+esc(r.resource_url)+'" target="_blank" rel="noopener noreferrer">Open resource <i class="fa-solid fa-arrow-up-right-from-square"></i></a><div class="card-actions"><button class="small-action danger" data-delete-resource="'+r.id+'">Remove</button></div></article>').join(""):'<div class="empty-state">No saved resources yet.</div>';
+}
+function notes(){
+ $("#note-grid").innerHTML=S.notes.length?S.notes.map(n=>'<article class="note-card"><small>'+esc(courseTitle(n.course_id))+'</small><h3>'+esc(n.title)+'</h3><p>'+esc(n.content.slice(0,240))+'</p><p>'+esc((n.tags||[]).join(" · "))+'</p><div class="card-actions"><button class="small-action" data-edit-note="'+n.id+'">Edit</button><button class="small-action danger" data-delete-note="'+n.id+'">Delete</button></div></article>').join(""):'<div class="empty-state">Your notes will appear here. Capture the ideas you want to remember.</div>';
+}
+function flashcards(){
+ $("#flashcard-count").textContent=S.cards.length+" cards";
+ $("#flashcard-grid").innerHTML=S.cards.length?S.cards.map(c=>'<article class="flashcard-card"><small>'+esc(c.deck_name)+'</small><h3>'+esc(c.front_text)+'</h3><p>'+esc(c.back_text.slice(0,180))+'</p><div class="card-actions"><button class="small-action danger" data-delete-card="'+c.id+'">Delete</button></div></article>').join(""):'<div class="empty-state">Create a flashcard deck to practise active recall.</div>';
+}
+function render(){stats();courses();sessions();activity();resources();notes();flashcards()}
+function tab(name){if(!["overview","courses","sessions","resources","notes","flashcards"].includes(name))return;$$(".study-tab").forEach(b=>b.classList.toggle("active",b.dataset.tab===name));$$(".study-panel").forEach(p=>{const on=p.id==="panel-"+name;p.classList.toggle("active",on);p.hidden=!on})}
+function openCourse(c){$("#course-form").reset();$("#course-id").value=c?.id||"";$("#course-modal-title").textContent=c?"Edit course":"Add a course";$("#course-title").value=c?.title||"";$("#course-category").value=c?.category||"Technology";$("#course-status").value=c?.status||"planned";$("#course-provider").value=c?.provider||"";$("#course-target").value=c?.target_date||"";$("#course-url").value=c?.course_url||"";$("#course-description").value=c?.description||"";$("#course-progress").value=c?.progress_percent??0;$("#course-lessons").value=c?.total_lessons??0;$("#course-completed").value=c?.completed_lessons??0;modal("course-modal")}
+async function saveCourse(e){e.preventDefault();const id=$("#course-id").value,total=Number($("#course-lessons").value),completed=Number($("#course-completed").value);if(completed>total)return say("Completed lessons cannot exceed total lessons.");const row={user_id:S.user.id,title:$("#course-title").value.trim(),category:$("#course-category").value,status:$("#course-status").value,provider:$("#course-provider").value.trim()||null,target_date:$("#course-target").value||null,course_url:$("#course-url").value.trim()||null,description:$("#course-description").value.trim()||null,progress_percent:Number($("#course-progress").value),total_lessons:total,completed_lessons:completed,updated_at:new Date().toISOString()};const r=id?await db.from("study_courses").update(row).eq("id",id):await db.from("study_courses").insert(row);if(r.error)return say(r.error.message);modal("course-modal",false);await load();say("Course saved.")}
+async function deleteCourse(id){if(!confirm("Delete this course?"))return;const r=await db.from("study_courses").delete().eq("id",id);if(r.error)return say(r.error.message);await load();say("Course deleted.")}
+async function progressCourse(id){const c=S.courses.find(x=>x.id===id),v=prompt("Enter progress from 0 to 100:",String(c.progress_percent));if(v===null)return;const n=Number(v);if(!Number.isInteger(n)||n<0||n>100)return say("Enter a whole number from 0 to 100.");const r=await db.from("study_courses").update({progress_percent:n,status:n===100?"completed":n>0?"in_progress":"planned",updated_at:new Date().toISOString()}).eq("id",id);if(r.error)return say(r.error.message);await load()}
+function openSession(){$("#session-form").reset();$("#session-date").value=today();$("#session-duration").value=60;$("#advanced-session-fields").hidden=!can("advanced");modal("session-modal")}
+async function saveSession(e){e.preventDefault();const rep=can("advanced")?$("#session-repeat").value:"none",until=rep==="none"?null:$("#session-until").value;if(rep!=="none"&&!until)return say("Choose an end date for recurring sessions.");const r=await db.from("study_sessions").insert({user_id:S.user.id,course_id:$("#session-course").value||null,title:$("#session-title").value.trim(),session_date:$("#session-date").value,start_time:$("#session-time").value||null,duration_minutes:Number($("#session-duration").value),session_type:$("#session-type").value,status:"planned",recurrence_rule:rep,recurrence_until:until,reminder_minutes:can("advanced")&&$("#session-reminder").value?Number($("#session-reminder").value):null,notes:$("#session-notes").value.trim()||null});if(r.error)return say(r.error.message);modal("session-modal",false);await load();say("Study session scheduled.")}
+async function completeSession(id){const r=await db.from("study_sessions").update({status:"completed",completed_at:new Date().toISOString(),updated_at:new Date().toISOString()}).eq("id",id);if(r.error)return say(r.error.message);await load();say("Session completed.")}
+async function deleteSession(id){if(!confirm("Delete this study session?"))return;const r=await db.from("study_sessions").delete().eq("id",id);if(r.error)return say(r.error.message);await load()}
+async function saveResource(e){e.preventDefault();const url=$("#resource-url").value.trim();try{if(!["http:","https:"].includes(new URL(url).protocol))throw 0}catch{return say("Enter a valid http or https URL.")}const r=await db.from("study_resources").insert({user_id:S.user.id,course_id:$("#resource-course").value||null,title:$("#resource-title").value.trim(),resource_type:$("#resource-type").value,resource_url:url,description:$("#resource-description").value.trim()||null});if(r.error)return say(r.error.message);modal("resource-modal",false);await load();say("Resource saved.")}
+async function deleteResource(id){if(!confirm("Remove this resource?"))return;const r=await db.from("study_resources").delete().eq("id",id);if(r.error)return say(r.error.message);await load()}
+function openNote(n){if(!can("advanced"))return say("Study notes require Advanced or Premium.");$("#note-form").reset();$("#note-form").dataset.id=n?.id||"";$("#note-title").value=n?.title||"";$("#note-course").value=n?.course_id||"";$("#note-tags").value=(n?.tags||[]).join(", ");$("#note-content").value=n?.content||"";modal("note-modal")}
+async function saveNote(e){e.preventDefault();const id=e.currentTarget.dataset.id,row={user_id:S.user.id,course_id:$("#note-course").value||null,title:$("#note-title").value.trim(),content:$("#note-content").value,tags:$("#note-tags").value.split(",").map(x=>x.trim()).filter(Boolean),updated_at:new Date().toISOString()};const r=id?await db.from("study_notes").update(row).eq("id",id):await db.from("study_notes").insert(row);if(r.error)return say(r.error.message);modal("note-modal",false);await load();say("Note saved.")}
+async function deleteNote(id){if(!confirm("Delete this note?"))return;const r=await db.from("study_notes").delete().eq("id",id);if(r.error)return say(r.error.message);await load()}
+async function saveCard(e){e.preventDefault();if(!can("pro"))return say("Flashcards require Premium.");const r=await db.from("study_flashcards").insert({user_id:S.user.id,course_id:$("#flashcard-course").value||null,deck_name:$("#flashcard-deck").value.trim(),front_text:$("#flashcard-front").value.trim(),back_text:$("#flashcard-back").value.trim()});if(r.error)return say(r.error.message);modal("flashcard-modal",false);await load();say("Flashcard saved.")}
+async function deleteCard(id){if(!confirm("Delete this flashcard?"))return;const r=await db.from("study_flashcards").delete().eq("id",id);if(r.error)return say(r.error.message);await load()}
+async function saveTarget(e){e.preventDefault();const mins=Math.round(Number($("#target-hours").value)*60);if(mins<30||mins>10080)return say("Target must be between 0.5 and 168 hours.");const r=await db.from("study_settings").upsert({user_id:S.user.id,weekly_target_minutes:mins,focus_minutes:25,break_minutes:5,updated_at:new Date().toISOString()},{onConflict:"user_id"});if(r.error)return say(r.error.message);modal("target-modal",false);await load();say("Weekly target saved.")}
+function showTimer(){const m=Math.floor(S.left/60),s=S.left%60;$("#timer-display").textContent=String(m).padStart(2,"0")+":"+String(s).padStart(2,"0")}
+function resetTimer(){if(S.timer)clearInterval(S.timer);S.timer=null;S.left=S.total;showTimer();$("#timer-status").textContent="Ready for a focused study session."}
+function startTimer(){if(S.timer){clearInterval(S.timer);S.timer=null;$("#timer-status").textContent="Timer paused.";$("#timer-start").textContent="Resume";return}$("#timer-status").textContent="Focus session in progress.";$("#timer-start").textContent="Pause";S.timer=setInterval(async()=>{S.left--;showTimer();if(S.left<=0){clearInterval(S.timer);S.timer=null;const minutes=Math.round(S.total/60),r=await db.from("study_sessions").insert({user_id:S.user.id,title:"Focus timer session",session_date:today(),duration_minutes:minutes,session_type:"focus",status:"completed",completed_at:new Date().toISOString(),recurrence_rule:"none"});$("#timer-status").textContent="Focus session complete.";$("#timer-start").textContent="Start again";if(r.error)say("Timer finished but save failed: "+r.error.message);else{await load();say("Focus session saved.")}}},1000)}
+function setFocus(n){if(![15,25,45,60].includes(n))return;resetTimer();S.total=n*60;S.left=S.total;showTimer();$$(".timer-presets button").forEach(b=>b.classList.toggle("active",Number(b.dataset.minutes)===n))}
+function reviewCard(){const c=S.cards[S.review];if(!c){modal("review-modal",false);say("Review complete.");return}$("#review-count").textContent="CARD "+(S.review+1)+" OF "+S.cards.length;$("#review-question").textContent=c.front_text;$("#review-answer").textContent=c.back_text;$("#review-answer").hidden=!S.revealed;$("#reveal-answer").hidden=S.revealed;$("#review-controls").hidden=!S.revealed}
+async function markCard(){const c=S.cards[S.review];if(c)await db.from("study_flashcards").update({review_count:Number(c.review_count||0)+1,last_reviewed_at:new Date().toISOString(),updated_at:new Date().toISOString()}).eq("id",c.id);S.review++;S.revealed=false;if(S.review>=S.cards.length){modal("review-modal",false);await load();say("Review completed.");return}reviewCard()}
+function events(){
+ $$(".study-tab").forEach(b=>b.addEventListener("click",()=>tab(b.dataset.tab)));$$("[data-go-tab]").forEach(b=>b.addEventListener("click",()=>tab(b.dataset.goTab)));
+ $("#hero-add-course").onclick=()=>openCourse();$("#add-course").onclick=()=>openCourse();$("#course-form").onsubmit=saveCourse;$("#course-search").oninput=courses;$("#course-filter").onchange=courses;
+ $("#add-session").onclick=openSession;$("#session-form").onsubmit=saveSession;$("#session-filter").onchange=sessions;
+ $("#add-resource").onclick=()=>modal("resource-modal");$("#resource-form").onsubmit=saveResource;$("#resource-search").oninput=resources;$("#resource-filter").onchange=resources;
+ $("#add-note").onclick=()=>openNote();$("#note-form").onsubmit=saveNote;$("#add-flashcard").onclick=()=>modal("flashcard-modal");$("#flashcard-form").onsubmit=saveCard;
+ $("#edit-target").onclick=()=>{$("#target-hours").value=Number(S.settings.weekly_target_minutes||600)/60;modal("target-modal")};$("#target-form").onsubmit=saveTarget;
+ $("#timer-start").onclick=startTimer;$("#timer-reset").onclick=resetTimer;$$(".timer-presets button").forEach(b=>b.onclick=()=>setFocus(Number(b.dataset.minutes)));
+ $("#review-flashcards").onclick=()=>{if(!can("pro")||!S.cards.length)return say("Create Premium flashcards before reviewing.");S.review=0;S.revealed=false;reviewCard();modal("review-modal")};
+ $("#reveal-answer").onclick=()=>{S.revealed=true;reviewCard()};$("#review-again").onclick=markCard;$("#review-known").onclick=markCard;
+ $$("[data-close]").forEach(b=>b.onclick=()=>modal(b.dataset.close,false));$$(".study-modal").forEach(m=>m.addEventListener("click",e=>{if(e.target===m)modal(m.id,false)}));document.addEventListener("keydown",e=>{if(e.key==="Escape")$$(".study-modal.open").forEach(m=>modal(m.id,false))});
+ $("#study-theme-toggle").onclick=()=>{const d=!document.body.classList.contains("dark-mode");document.body.classList.toggle("dark-mode",d);localStorage.setItem("lifetrack-theme",d?"dark":"light");$("#study-theme-toggle").innerHTML=d?'<i class="fa-regular fa-sun"></i>':'<i class="fa-regular fa-moon"></i>'};
+ $("#menu-toggle")?.addEventListener("click",()=>{$("#sidebar").classList.toggle("open");$("#sidebar-overlay").classList.toggle("show")});$("#sidebar-overlay")?.addEventListener("click",()=>{$("#sidebar").classList.remove("open");$("#sidebar-overlay").classList.remove("show")});
+ document.addEventListener("click",e=>{const b=e.target.closest("[data-edit-course],[data-progress-course],[data-delete-course],[data-complete-session],[data-delete-session],[data-delete-resource],[data-edit-note],[data-delete-note],[data-delete-card]");if(!b)return;if(b.dataset.editCourse)openCourse(S.courses.find(c=>c.id===b.dataset.editCourse));if(b.dataset.progressCourse)progressCourse(b.dataset.progressCourse);if(b.dataset.deleteCourse)deleteCourse(b.dataset.deleteCourse);if(b.dataset.completeSession)completeSession(b.dataset.completeSession);if(b.dataset.deleteSession)deleteSession(b.dataset.deleteSession);if(b.dataset.deleteResource)deleteResource(b.dataset.deleteResource);if(b.dataset.editNote)openNote(S.notes.find(n=>n.id===b.dataset.editNote));if(b.dataset.deleteNote)deleteNote(b.dataset.deleteNote);if(b.dataset.deleteCard)deleteCard(b.dataset.deleteCard)});
+}
+async function boot(user){if(!db){connection("Database client unavailable");return}S.user=user;const p=String(user?.subscription?.plan||"standard").toLowerCase();S.plan=p==="premium"?"pro":p==="advanced"?"advanced":p==="pro"?"pro":"standard";planUI();events();await load()}
+function start(){const theme=localStorage.getItem("lifetrack-theme")||"light";document.body.classList.toggle("dark-mode",theme==="dark");if(window.lifeTrackUser)boot(window.lifeTrackUser);else document.addEventListener("lifetrack:ready",e=>boot(e.detail),{once:true})}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start();
+})();
