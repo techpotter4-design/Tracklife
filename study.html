@@ -1,124 +1,702 @@
-
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#101827">
-<title>Study & Learning | LifeTrack</title>
-<link rel="stylesheet" href="study.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#f5f7fb">
+    <meta name="description" content="Organise your learning, track courses, plan study sessions and build consistent study habits with LifeTrack.">
+
+    <title>Study & Learning | LifeTrack</title>
+
+    <link rel="stylesheet" href="study.css">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <meta name="color-scheme" content="light dark">
 </head>
+
 <body>
 
-<div class="study-app">
+<div class="study-page" id="studyPage">
 
-<header class="study-header">
-  <div>
-    <p class="eyebrow">PERSONAL DEVELOPMENT</p>
-    <h1>Study & Learning</h1>
-    <p class="subtitle">Learn something today. Become better tomorrow.</p>
-  </div>
-  <button id="themeToggle" class="icon-btn">☀</button>
-</header>
+    <!-- =====================================
+         PAGE HEADER
+    ====================================== -->
 
-<section class="welcome-card">
-  <div>
-    <span class="tag">YOUR LEARNING JOURNEY</span>
-    <h2>Knowledge builds your future.</h2>
-    <p>Organize your studies, track progress and develop valuable skills.</p>
-    <button class="primary-btn" id="startLearning">
-      Start Learning
-    </button>
-  </div>
-</section>
+    <header class="study-header">
 
-<section class="stats-grid">
-  <article class="stat-card">
-    <span>📚</span>
-    <h3 id="totalCourses">0</h3>
-    <p>My Courses</p>
-  </article>
-  <article class="stat-card">
-    <span>⏱️</span>
-    <h3 id="studyHours">0</h3>
-    <p>Study Hours</p>
-  </article>
-  <article class="stat-card">
-    <span>🎯</span>
-    <h3 id="completedLessons">0</h3>
-    <p>Completed Lessons</p>
-  </article>
-  <article class="stat-card">
-    <span>🔥</span>
-    <h3 id="studyStreak">0</h3>
-    <p>Study Streak</p>
-  </article>
-</section>
+        <div class="header-left">
 
-<nav class="study-tabs">
-  <button class="tab active" data-tab="overview">Overview</button>
-  <button class="tab" data-tab="courses">My Courses</button>
-  <button class="tab" data-tab="planner">Planner</button>
-  <button class="tab" data-tab="resources">Resources</button>
-</nav>
+            <a href="javascript:history.back()" class="back-button" aria-label="Go back">
+                <span aria-hidden="true">←</span>
+            </a>
 
-<main>
+            <div class="header-heading">
+                <span class="header-eyebrow">PERSONAL DEVELOPMENT</span>
+                <h1>Study & Learning</h1>
+                <p>Build knowledge. Stay consistent. Keep growing.</p>
+            </div>
 
-<section class="tab-content active" id="overview">
+        </div>
 
-  <div class="section-heading">
-    <div>
-      <h2>Continue Learning</h2>
-      <p>Pick up where you stopped.</p>
-    </div>
-    <button class="text-btn" data-open="courses">View all</button>
-  </div>
+        <div class="header-actions">
 
-  <div id="continueLearning" class="course-list">
-    <div class="empty-state">
-      <span>📖</span>
-      <h3>Your learning starts here</h3>
-      <p>Add a course to begin tracking your progress.</p>
-    </div>
-  </div>
+            <button
+                type="button"
+                class="icon-button"
+                id="themeToggle"
+                aria-label="Toggle theme"
+                title="Toggle light or dark mode"
+            >
+                <span id="themeIcon" aria-hidden="true">☾</span>
+            </button>
 
-  <div class="section-heading">
-    <div>
-      <h2>Learning Goals</h2>
-      <p>What do you want to achieve?</p>
-    </div>
-  </div>
+        </div>
 
-  <div class="goal-panel">
-    <div>
-      <h3>Weekly Study Target</h3>
-      <p><span id="weeklyProgress">0</span> / 
-      <span id="weeklyTarget">10</span> hours</p>
-    </div>
-    <div class="progress-track">
-      <div id="weeklyBar" class="progress-fill"></div>
-    </div>
-    <button class="secondary-btn" id="editTarget">
-      Change Target
-    </button>
-  </div>
+    </header>
 
-  <div class="section-heading">
-    <div>
-      <h2>Recommended Activities</h2>
-      <p>Build a stronger learning routine.</p>
-    </div>
-  </div>
 
-  <div class="activity-grid">
-    <article class="activity-card">
-      <span>🧠</span>
-      <h3>Skill Development</h3>
-      <p>Build practical skills and knowledge.</p>
-    </article>
-    <article class="activity-card">
-      <span>📝</span>
-      <h3>Daily Revision</h3>
+    <!-- =====================================
+         WELCOME SECTION
+    ====================================== -->
+
+    <section class="welcome-card">
+
+        <div class="welcome-content">
+
+            <span class="welcome-label">YOUR LEARNING SPACE</span>
+
+            <h2>Invest in your knowledge.</h2>
+
+            <p>
+                Make time for learning, organise your courses,
+                and turn your goals into measurable progress.
+            </p>
+
+            <button type="button" class="primary-button" id="startLearning">
+                Start learning
+                <span aria-hidden="true">→</span>
+            </button>
+
+        </div>
+
+        <div class="welcome-decoration" aria-hidden="true">
+            <div class="welcome-decoration-circle"></div>
+            <div class="welcome-book">📚</div>
+            <div class="welcome-star">✦</div>
+        </div>
+
+    </section>
+
+
+    <!-- =====================================
+         QUICK STATISTICS
+    ====================================== -->
+
+    <section class="stats-grid" aria-label="Learning statistics">
+
+        <article class="stat-card">
+
+            <div class="stat-icon courses-icon">📘</div>
+
+            <div class="stat-content">
+                <span class="stat-label">Total courses</span>
+                <strong id="totalCourses">0</strong>
+                <small>Courses you're tracking</small>
+            </div>
+
+        </article>
+
+
+        <article class="stat-card">
+
+            <div class="stat-icon hours-icon">⏱</div>
+
+            <div class="stat-content">
+                <span class="stat-label">Study hours</span>
+                <strong id="studyHours">0h</strong>
+                <small>Total recorded time</small>
+            </div>
+
+        </article>
+
+
+        <article class="stat-card">
+
+            <div class="stat-icon lessons-icon">✓</div>
+
+            <div class="stat-content">
+                <span class="stat-label">Completed lessons</span>
+                <strong id="completedLessons">0</strong>
+                <small>Lessons completed</small>
+            </div>
+
+        </article>
+
+
+        <article class="stat-card">
+
+            <div class="stat-icon streak-icon">🔥</div>
+
+            <div class="stat-content">
+                <span class="stat-label">Study streak</span>
+                <strong id="studyStreak">0</strong>
+                <small>Consecutive study days</small>
+            </div>
+
+        </article>
+
+    </section>
+
+
+    <!-- =====================================
+         MAIN NAVIGATION TABS
+    ====================================== -->
+
+    <nav class="study-tabs" aria-label="Study sections">
+
+        <button
+            type="button"
+            class="study-tab active"
+            data-tab="overview"
+            aria-selected="true"
+        >
+            Overview
+        </button>
+
+        <button
+            type="button"
+            class="study-tab"
+            data-tab="courses"
+            aria-selected="false"
+        >
+            My courses
+        </button>
+
+        <button
+            type="button"
+            class="study-tab"
+            data-tab="planner"
+            aria-selected="false"
+        >
+            Study planner
+        </button>
+
+        <button
+            type="button"
+            class="study-tab"
+            data-tab="resources"
+            aria-selected="false"
+        >
+            Resources
+        </button>
+
+    </nav>
+
+
+    <!-- =====================================
+         OVERVIEW TAB
+    ====================================== -->
+
+    <main class="study-main">
+
+        <section class="tab-content active" id="overview">
+
+            <div class="section-heading">
+
+                <div>
+                    <span class="section-eyebrow">YOUR PROGRESS</span>
+                    <h2>Learning overview</h2>
+                    <p>See how your learning journey is progressing.</p>
+                </div>
+
+            </div>
+
+
+            <!-- CONTINUE LEARNING -->
+
+            <section class="content-card continue-card">
+
+                <div class="card-heading">
+
+                    <div>
+                        <span class="section-eyebrow">PICK UP WHERE YOU LEFT OFF</span>
+                        <h3>Continue learning</h3>
+                    </div>
+
+                    <button
+                        type="button"
+                        class="text-button"
+                        data-open="courses"
+                    >
+                        View courses →
+                    </button>
+
+                </div>
+
+                <div id="continueLearning" class="continue-learning-list">
+
+                    <div class="empty-state">
+                        <div class="empty-icon">📖</div>
+                        <h4>Your learning journey starts here</h4>
+                        <p>Add a course to see your current learning progress.</p>
+
+                        <button
+                            type="button"
+                            class="secondary-button"
+                            data-open="courses"
+                        >
+                            Explore my courses
+                        </button>
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- WEEKLY PROGRESS -->
+
+            <section class="content-card weekly-card">
+
+                <div class="card-heading">
+
+                    <div>
+                        <span class="section-eyebrow">CONSISTENCY MATTERS</span>
+                        <h3>Weekly study progress</h3>
+                    </div>
+
+                    <button
+                        type="button"
+                        class="text-button"
+                        id="editTarget"
+                    >
+                        Edit target
+                    </button>
+
+                </div>
+
+                <div class="weekly-progress-info">
+
+                    <div>
+                        <strong id="weeklyProgress">0</strong>
+                        <span>hours studied</span>
+                    </div>
+
+                    <div class="weekly-target-info">
+                        <span>Weekly target</span>
+                        <strong><span id="weeklyTarget">10</span> hours</strong>
+                    </div>
+
+                </div>
+
+                <div
+                    class="progress-track"
+                    role="progressbar"
+                    aria-label="Weekly study target progress"
+                    aria-valuemin="0"
+                    aria-valuemax="100"
+                    aria-valuenow="0"
+                    id="weeklyProgressTrack"
+                >
+                    <div class="progress-fill" id="weeklyBar"></div>
+                </div>
+
+                <p class="progress-caption" id="weeklyCaption">
+                    Every focused session brings you closer to your target.
+                </p>
+
+            </section>
+
+
+            <!-- WEEKLY ACTIVITY -->
+
+            <section class="content-card">
+
+                <div class="card-heading">
+
+                    <div>
+                        <span class="section-eyebrow">YOUR ROUTINE</span>
+                        <h3>Study activity</h3>
+                    </div>
+
+                    <span class="card-subtitle">Last 7 days</span>
+
+                </div>
+
+                <div class="weekly-chart" id="weeklyActivity">
+
+                    <div class="chart-empty">
+                        Your study activity will appear here after your first session.
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- UPCOMING SESSIONS -->
+
+            <section class="content-card">
+
+                <div class="card-heading">
+
+                    <div>
+                        <span class="section-eyebrow">STAY PREPARED</span>
+                        <h3>Upcoming study sessions</h3>
+                    </div>
+
+                    <button
+                        type="button"
+                        class="text-button"
+                        data-open="planner"
+                    >
+                        View planner →
+                    </button>
+
+                </div>
+
+                <div id="overviewSessions" class="session-preview-list">
+
+                    <div class="empty-state compact-empty">
+                        <div class="empty-icon">📅</div>
+                        <p>No upcoming study sessions.</p>
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- LEARNING TIPS -->
+
+            <section class="learning-tip-card">
+
+                <div class="tip-icon">💡</div>
+
+                <div>
+                    <span class="section-eyebrow">LEARNING TIP</span>
+                    <h3>Test what you remember</h3>
+                    <p>
+                        Instead of only rereading your notes, close your
+                        materials and try recalling the important ideas.
+                        Regular retrieval practice can help strengthen learning.
+                    </p>
+                </div>
+
+            </section>
+
+        </section>
+
+
+        <!-- =====================================
+             COURSES TAB
+        ====================================== -->
+
+        <section class="tab-content" id="courses">
+
+            <div class="section-heading section-heading-row">
+
+                <div>
+                    <span class="section-eyebrow">YOUR KNOWLEDGE LIBRARY</span>
+                    <h2>My courses</h2>
+                    <p>Organise courses and track your learning progress.</p>
+                </div>
+
+                <button type="button" class="primary-button" id="addCourse">
+                    <span aria-hidden="true">＋</span>
+                    Add course
+                </button>
+
+            </div>
+
+
+            <!-- COURSE SEARCH AND FILTER -->
+
+            <div class="filter-toolbar">
+
+                <div class="search-field">
+
+                    <span aria-hidden="true">⌕</span>
+
+                    <input
+                        type="search"
+                        id="courseSearch"
+                        placeholder="Search your courses..."
+                        aria-label="Search courses"
+                    >
+
+                </div>
+
+
+                <select id="courseFilter" aria-label="Filter courses">
+
+                    <option value="all">All courses</option>
+                    <option value="in-progress">In progress</option>
+                    <option value="completed">Completed</option>
+                    <option value="not-started">Not started</option>
+
+                </select>
+
+            </div>
+
+
+            <!-- COURSE SUMMARY -->
+
+            <div class="course-summary-grid">
+
+                <div class="mini-stat">
+                    <span>All courses</span>
+                    <strong id="courseCountAll">0</strong>
+                </div>
+
+                <div class="mini-stat">
+                    <span>In progress</span>
+                    <strong id="courseCountProgress">0</strong>
+                </div>
+
+                <div class="mini-stat">
+                    <span>Completed</span>
+                    <strong id="courseCountCompleted">0</strong>
+                </div>
+
+            </div>
+
+
+            <!-- COURSE LIST -->
+
+            <div class="course-list" id="courseList">
+
+                <div class="empty-state">
+                    <div class="empty-icon">🎓</div>
+                    <h3>No courses yet</h3>
+                    <p>
+                        Add your first course to begin tracking
+                        your learning journey.
+                    </p>
+
+                    <button type="button" class="primary-button" id="emptyAddCourse">
+                        Add your first course
+                    </button>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- =====================================
+             STUDY PLANNER TAB
+        ====================================== -->
+
+        <section class="tab-content" id="planner">
+
+            <div class="section-heading section-heading-row">
+
+                <div>
+                    <span class="section-eyebrow">PLAN YOUR TIME</span>
+                    <h2>Study planner</h2>
+                    <p>Create sessions and build a consistent routine.</p>
+                </div>
+
+                <button type="button" class="primary-button" id="addSession">
+                    <span aria-hidden="true">＋</span>
+                    Add session
+                </button>
+
+            </div>
+
+
+            <!-- FOCUS TIMER -->
+
+            <section class="content-card focus-card">
+
+                <div class="focus-header">
+
+                    <div>
+                        <span class="section-eyebrow">FOCUS MODE</span>
+                        <h3>Study timer</h3>
+                        <p>Give your learning your full attention.</p>
+                    </div>
+
+                    <div class="focus-icon">⏱</div>
+
+                </div>
+
+
+                <div class="timer-display" id="timerDisplay" aria-live="off">
+                    25:00
+                </div>
+
+                <div class="timer-status" id="timerStatus" aria-live="polite">
+                    Ready for a focused study session
+                </div>
+
+
+                <div class="timer-controls">
+
+                    <button
+                        type="button"
+                        class="primary-button"
+                        id="timerStart"
+                    >
+                        Start focus
+                    </button>
+
+                    <button
+                        type="button"
+                        class="secondary-button"
+                        id="timerReset"
+                    >
+                        Reset
+                    </button>
+
+                </div>
+
+
+                <div class="timer-presets" aria-label="Timer duration">
+
+                    <button type="button" class="timer-preset active" data-minutes="25">
+                        25 min
+                    </button>
+
+                    <button type="button" class="timer-preset" data-minutes="45">
+                        45 min
+                    </button>
+
+                    <button type="button" class="timer-preset" data-minutes="60">
+                        60 min
+                    </button>
+
+                </div>
+
+                <p class="timer-note">
+                    Your completed focus sessions can contribute to your study statistics.
+                </p>
+
+            </section>
+
+
+            <!-- SESSION LIST -->
+
+            <section class="content-card">
+
+                <div class="card-heading">
+
+                    <div>
+                        <span class="section-eyebrow">YOUR SCHEDULE</span>
+                        <h3>Planned sessions</h3>
+                    </div>
+
+                    <span class="card-subtitle" id="sessionCount">0 sessions</span>
+
+                </div>
+
+
+                <div class="session-filters">
+
+                    <button type="button" class="session-filter active" data-session-filter="all">
+                        All
+                    </button>
+
+                    <button type="button" class="session-filter" data-session-filter="upcoming">
+                        Upcoming
+                    </button>
+
+                    <button type="button" class="session-filter" data-session-filter="completed">
+                        Completed
+                    </button>
+
+                </div>
+
+
+                <div id="sessionList" class="session-list">
+
+                    <div class="empty-state">
+                        <div class="empty-icon">🗓</div>
+                        <h3>No study sessions</h3>
+                        <p>Schedule your first session and make time for learning.</p>
+                    </div>
+
+                </div>
+
+            </section>
+
+        </section>
+
+
+        <!-- =====================================
+             RESOURCES TAB
+        ====================================== -->
+
+        <section class="tab-content" id="resources">
+
+            <div class="section-heading section-heading-row">
+
+                <div>
+                    <span class="section-eyebrow">YOUR LEARNING MATERIALS</span>
+                    <h2>Resources</h2>
+                    <p>Keep useful links and learning materials in one place.</p>
+                </div>
+
+                <button type="button" class="primary-button" id="addResource">
+                    <span aria-hidden="true">＋</span>
+                    Add resource
+                </button>
+
+            </div>
+
+
+            <!-- RESOURCE FILTERS -->
+
+            <div class="resource-toolbar">
+
+                <div class="search-field">
+
+                    <span aria-hidden="true">⌕</span>
+
+                    <input
+                        type="search"
+                        id="resourceSearch"
+                        placeholder="Search resources..."
+                        aria-label="Search resources"
+                    >
+
+                </div>
+
+
+                <select id="resourceFilter" aria-label="Filter resources">
+
+                    <option value="all">All resources</option>
+                    <option value="video">Videos</option>
+                    <option value="article">Articles</option>
+                    <option value="book">Books</option>
+                    <option value="website">Websites</option>
+                    <option value="document">Documents</option>
+                    <option value="other">Other</option>
+
+                </select>
+
+            </div>
+
+
+            <!-- RESOURCE LIST -->
+
+            <div class="resource-list" id="resourceList">
+
+                <div class="empty-state">
+                    <div class="empty-icon">🔖</div>
+                    <h3>Your resource library is empty</h3>
+                    <p>
+                        Save useful videos, articles, books and websites
+                        to make them easy to find later.
+                    </p>
+
+                    <button type="button" class="primary-button" id="emptyAddResource">
+          <h3>Daily Revision</h3>
       <p>Review what you learned today.</p>
     </article>
     <article class="activity-card">
@@ -218,6 +796,7 @@
     <form id="courseForm">
       <label>Course Name</label>
       <input id="courseName" required placeholder="e.g. Web Development">
+
       <label>Category</label>
       <select id="courseCategory">
         <option>Technology</option>
@@ -227,11 +806,14 @@
         <option>Finance</option>
         <option>Other</option>
       </select>
+
       <label>Description</label>
       <textarea id="courseDescription"
         placeholder="What will you learn?"></textarea>
+
       <label>Target Date</label>
       <input id="courseDeadline" type="date">
+
       <button class="primary-btn full-btn" type="submit">
         Save Course
       </button>
@@ -246,13 +828,17 @@
     <form id="sessionForm">
       <label>Session Title</label>
       <input id="sessionTitle" required>
+
       <label>Date</label>
       <input id="sessionDate" type="date" required>
+
       <label>Start Time</label>
       <input id="sessionTime" type="time" required>
+
       <label>Duration (minutes)</label>
       <input id="sessionDuration" type="number"
         value="60" min="5" required>
+
       <button class="primary-btn full-btn" type="submit">
         Save Session
       </button>
@@ -267,9 +853,11 @@
     <form id="resourceForm">
       <label>Resource Name</label>
       <input id="resourceName" required>
+
       <label>Resource URL</label>
       <input id="resourceUrl" type="url" required
         placeholder="https://">
+
       <label>Resource Type</label>
       <select id="resourceType">
         <option>Article</option>
@@ -278,6 +866,7 @@
         <option>Website</option>
         <option>Other</option>
       </select>
+
       <button class="primary-btn full-btn" type="submit">
         Save Resource
       </button>
@@ -293,6 +882,7 @@
       <label>Hours per week</label>
       <input id="targetHours" type="number"
         min="1" max="168" required>
+
       <button class="primary-btn full-btn" type="submit">
         Update Target
       </button>
@@ -307,4 +897,3 @@
 <script src="study.js"></script>
 </body>
   </html>
-  
