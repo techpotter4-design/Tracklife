@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f4f6fb">
+  <meta name="description" content="LifeTrack — your connected personal life management workspace.">
+  <title>LifeTrack | Life Hub</title>
+  <link rel="icon" type="image/png" href="lifetrack-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="dashboard.css">
+  <link rel="stylesheet" href="life-hub.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase.js"></script>
+  <script src="auth-guard.js"></script>
+  <script defer src="life-hub.js"></script>
+</head>
+<body class="life-hub-page">
+  <div class="boot-screen" id="hub-loading"><div class="boot-mark">L</div><strong>LifeTrack</strong><span>Preparing your life hub…</span></div>
+  <div class="shell ready" id="life-hub-shell">
+    <div class="mobile-scrim" id="hub-overlay"></div>
+    <aside class="sidebar" id="hub-sidebar">
+      <a class="brand" href="dashboard.html"><span class="brand-symbol">L</span><span><b>LifeTrack</b><small>YOUR PERSONAL SYSTEM</small></span></a>
+      <div class="profile-mini"><div class="avatar" id="hub-avatar">U</div><div class="profile-mini-copy"><strong id="hub-user-name">Your account</strong><span id="hub-plan-name">Checking plan…</span></div><span class="online-dot"></span></div>
+      <nav class="nav-groups" aria-label="Main navigation">
+        <div class="nav-group"><p class="nav-label">WORKSPACE</p>
+          <a class="nav-link" href="dashboard.html"><i class="fa-solid fa-house nav-icon"></i><span>Overview</span></a>
+          <a class="nav-link" href="tasks.html"><i class="fa-solid fa-list-check nav-icon"></i><span>Tasks & planning</span></a>
+          <a class="nav-link" href="calendar.html"><i class="fa-solid fa-calendar-days nav-icon"></i><span>Calendar</span></a>
+          <a class="nav-link" href="habits.html"><i class="fa-solid fa-repeat nav-icon"></i><span>Habits & routines</span></a>
+          <a class="nav-link active" href="life-hub.html"><i class="fa-solid fa-layer-group nav-icon"></i><span>All life areas</span></a>
+          <a class="nav-link" href="notifications.html"><i class="fa-solid fa-bell nav-icon"></i><span>Notifications</span></a>
+        </div>
+        <div class="nav-group"><p class="nav-label">YOUR ACCOUNT</p>
+          <a class="nav-link" href="settings.html"><i class="fa-solid fa-gear nav-icon"></i><span>Settings & privacy</span></a>
+          <a class="nav-link" href="pay.html"><i class="fa-solid fa-gem nav-icon"></i><span>Subscription</span></a>
+        </div>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="plan-box"><div class="plan-box-top"><span>YOUR PLAN</span><span class="plan-status">ACCOUNT</span></div><strong id="hub-plan-box">Loading…</strong><p>Features depend on your active subscription.</p><a href="pay.html" class="plan-manage">Manage subscription <span>↗</span></a></div>
+        <button class="logout-button" id="hub-logout" type="button"><i class="fa-solid fa-right-from-bracket"></i> Sign out</button>
+        <p class="copyright">POTTER TECH CREATION · LIFETRACK</p>
+      </div>
+    </aside>
+    <main class="main-area">
+      <header class="topbar">
+        <button class="mobile-menu" id="hub-menu" type="button" aria-label="Open navigation"><span></span><span></span><span></span></button>
+        <div class="breadcrumb"><span>MY WORKSPACE</span><i>/</i><strong>All life areas</strong></div>
+        <div class="topbar-actions"><div class="sync-indicator"><span class="sync-dot"></span><span id="hub-connection">Private workspace</span></div><a class="icon-button" href="notifications.html" aria-label="Notifications"><i class="fa-regular fa-bell"></i></a><button class="icon-button" id="hub-theme" type="button" aria-label="Toggle theme"><i class="fa-solid fa-circle-half-stroke"></i></button><a class="top-avatar" href="settings.html" id="hub-top-avatar">U</a></div>
+      </header>
+      <div class="content hub-content">
+        <section class="hub-hero">
+          <div class="hub-hero-copy">
+            <p class="eyebrow"><span class="eyebrow-line"></span> ONE ACCOUNT · CONNECTED LIFE AREAS</p>
+            <h1>Your life, <span>in one place.</span></h1>
+            <p>Manage your health, money, learning, work, goals and everyday responsibilities from one organised personal workspace.</p>
+            <div class="hub-hero-actions"><a class="hub-primary-action" href="dashboard.html"><i class="fa-solid fa-gauge-high"></i> Open overview</a><a class="hub-secondary-action" href="#hub-catalogue"><i class="fa-solid fa-compass"></i> Explore workspaces</a></div>
+          </div>
+          <div class="hub-hero-aside"><span class="hub-aside-icon"><i class="fa-solid fa-shield-heart"></i></span><strong>Your information stays yours.</strong><p>Personal records should be private, accurate, exportable and protected by account-level permissions.</p><span class="hub-aside-note">PRIVACY BY DESIGN</span></div>
+        </section>
+
+        <section class="hub-summary">
+          <article><span class="hub-summary-icon"><i class="fa-solid fa-cubes"></i></span><div><strong>50</strong><span>Mapped workspaces</span></div></article>
+          <article><span class="hub-summary-icon green"><i class="fa-solid fa-circle-check"></i></span><div><strong>5</strong><span>Existing core pages</span></div></article>
+          <article><span class="hub-summary-icon blue"><i class="fa-solid fa-user-lock"></i></span><div><strong>4</strong><span>Planned access levels</span></div></article>
+          <article><span class="hub-summary-icon amber"><i class="fa-solid fa-shield-halved"></i></span><div><strong>Private</strong><span>Personal workspace</span></div></article>
+        </section>
+
+        <section class="hub-catalogue" id="hub-catalogue">
+          <div class="hub-section-head"><div><p class="eyebrow">THE LIFETRACK PLATFORM</p><h2>Explore your workspaces</h2><p>Choose an available workspace or explore the planned capabilities. Roadmap cards are clearly marked and do not pretend to be working tools.</p></div></div>
+          <div class="hub-controls">
+            <label class="hub-search"><i class="fa-solid fa-magnifying-glass"></i><input id="hub-search" type="search" placeholder="Search health, budget, study, career…" aria-label="Search workspaces"></label>
+            <div class="hub-filters" role="group" aria-label="Filter workspaces"><button class="active" data-filter="all" type="button">All</button><button data-filter="available" type="button">Available</button><button data-filter="roadmap" type="button">Roadmap</button></div>
+          </div>
+          <div id="hub-no-results" class="hub-no-results" hidden>No matching workspaces. Try a different search.</div>
+          <div id="hub-groups"></div>
+          <div class="hub-disclaimer"><i class="fa-solid fa-circle-info"></i><p><strong>Honest availability:</strong> Available means an existing page is present in the current project. Roadmap means the workspace still needs its own data model, interface, operations, testing and access enforcement. A card is not proof that a feature is operational.</p></div>
+        </section>
+        <footer class="page-footer"><span>LifeTrack · Your personal operating system</span><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a href="settings.html">Settings</a><span>© 2026 Potter Tech Creation</span></footer>
+      </div>
+    </main>
+  </div>
+</body>
+</html>
