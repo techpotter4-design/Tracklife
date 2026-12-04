@@ -1,1 +1,310 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101827">
+<title>Study & Learning | LifeTrack</title>
+<link rel="stylesheet" href="study.css">
+</head>
+<body>
+
+<div class="study-app">
+
+<header class="study-header">
+  <div>
+    <p class="eyebrow">PERSONAL DEVELOPMENT</p>
+    <h1>Study & Learning</h1>
+    <p class="subtitle">Learn something today. Become better tomorrow.</p>
+  </div>
+  <button id="themeToggle" class="icon-btn">☀</button>
+</header>
+
+<section class="welcome-card">
+  <div>
+    <span class="tag">YOUR LEARNING JOURNEY</span>
+    <h2>Knowledge builds your future.</h2>
+    <p>Organize your studies, track progress and develop valuable skills.</p>
+    <button class="primary-btn" id="startLearning">
+      Start Learning
+    </button>
+  </div>
+</section>
+
+<section class="stats-grid">
+  <article class="stat-card">
+    <span>📚</span>
+    <h3 id="totalCourses">0</h3>
+    <p>My Courses</p>
+  </article>
+  <article class="stat-card">
+    <span>⏱️</span>
+    <h3 id="studyHours">0</h3>
+    <p>Study Hours</p>
+  </article>
+  <article class="stat-card">
+    <span>🎯</span>
+    <h3 id="completedLessons">0</h3>
+    <p>Completed Lessons</p>
+  </article>
+  <article class="stat-card">
+    <span>🔥</span>
+    <h3 id="studyStreak">0</h3>
+    <p>Study Streak</p>
+  </article>
+</section>
+
+<nav class="study-tabs">
+  <button class="tab active" data-tab="overview">Overview</button>
+  <button class="tab" data-tab="courses">My Courses</button>
+  <button class="tab" data-tab="planner">Planner</button>
+  <button class="tab" data-tab="resources">Resources</button>
+</nav>
+
+<main>
+
+<section class="tab-content active" id="overview">
+
+  <div class="section-heading">
+    <div>
+      <h2>Continue Learning</h2>
+      <p>Pick up where you stopped.</p>
+    </div>
+    <button class="text-btn" data-open="courses">View all</button>
+  </div>
+
+  <div id="continueLearning" class="course-list">
+    <div class="empty-state">
+      <span>📖</span>
+      <h3>Your learning starts here</h3>
+      <p>Add a course to begin tracking your progress.</p>
+    </div>
+  </div>
+
+  <div class="section-heading">
+    <div>
+      <h2>Learning Goals</h2>
+      <p>What do you want to achieve?</p>
+    </div>
+  </div>
+
+  <div class="goal-panel">
+    <div>
+      <h3>Weekly Study Target</h3>
+      <p><span id="weeklyProgress">0</span> / 
+      <span id="weeklyTarget">10</span> hours</p>
+    </div>
+    <div class="progress-track">
+      <div id="weeklyBar" class="progress-fill"></div>
+    </div>
+    <button class="secondary-btn" id="editTarget">
+      Change Target
+    </button>
+  </div>
+
+  <div class="section-heading">
+    <div>
+      <h2>Recommended Activities</h2>
+      <p>Build a stronger learning routine.</p>
+    </div>
+  </div>
+
+  <div class="activity-grid">
+    <article class="activity-card">
+      <span>🧠</span>
+      <h3>Skill Development</h3>
+      <p>Build practical skills and knowledge.</p>
+    </article>
+    <article class="activity-card">
+      <span>📝</span>
+      <h3>Daily Revision</h3>
+      <p>Review what you learned today.</p>
+    </article>
+    <article class="activity-card">
+      <span>🎯</span>
+      <h3>Learning Goals</h3>
+      <p>Stay focused on your objectives.</p>
+    </article>
+    <article class="activity-card">
+      <span>📅</span>
+      <h3>Study Schedule</h3>
+      <p>Plan your learning sessions.</p>
+    </article>
+  </div>
+
+</section>
+
+<section class="tab-content" id="courses">
+
+  <div class="section-heading">
+    <div>
+      <h2>My Courses</h2>
+      <p>Manage your learning materials.</p>
+    </div>
+    <button class="primary-btn" id="addCourse">+ Add Course</button>
+  </div>
+
+  <div class="filter-row">
+    <input id="courseSearch" type="search"
+      placeholder="Search courses...">
+    <select id="courseFilter">
+      <option value="all">All Courses</option>
+      <option value="active">In Progress</option>
+      <option value="completed">Completed</option>
+      <option value="planned">Planned</option>
+    </select>
+  </div>
+
+  <div id="courseList" class="course-list"></div>
+
+</section>
+
+<section class="tab-content" id="planner">
+
+  <div class="section-heading">
+    <div>
+      <h2>Study Planner</h2>
+      <p>Organize your study sessions.</p>
+    </div>
+    <button class="primary-btn" id="addSession">+ Schedule</button>
+  </div>
+
+  <div class="planner-card">
+    <h3>Upcoming Sessions</h3>
+    <div id="sessionList">
+      <p class="muted">No sessions scheduled yet.</p>
+    </div>
+  </div>
+
+  <div class="planner-card">
+    <h3>Study Timer</h3>
+    <div class="timer-display" id="timerDisplay">25:00</div>
+    <p class="muted">Focused learning starts with consistency.</p>
+    <div class="timer-actions">
+      <button class="primary-btn" id="timerStart">Start</button>
+      <button class="secondary-btn" id="timerReset">Reset</button>
+    </div>
+  </div>
+
+</section>
+
+<section class="tab-content" id="resources">
+
+  <div class="section-heading">
+    <div>
+      <h2>Learning Resources</h2>
+      <p>Keep useful learning materials organized.</p>
+    </div>
+    <button class="primary-btn" id="addResource">+ Add Resource</button>
+  </div>
+
+  <div id="resourceList" class="resource-list">
+    <div class="empty-state">
+      <span>📂</span>
+      <h3>No resources yet</h3>
+      <p>Add links, notes and learning materials.</p>
+    </div>
+  </div>
+
+</section>
+
+</main>
+
+<div id="courseModal" class="modal">
+  <div class="modal-content">
+    <button class="close-btn" data-close="courseModal">×</button>
+    <h2>Add a Course</h2>
+    <form id="courseForm">
+      <label>Course Name</label>
+      <input id="courseName" required placeholder="e.g. Web Development">
+      <label>Category</label>
+      <select id="courseCategory">
+        <option>Technology</option>
+        <option>Business</option>
+        <option>Personal Development</option>
+        <option>Education</option>
+        <option>Finance</option>
+        <option>Other</option>
+      </select>
+      <label>Description</label>
+      <textarea id="courseDescription"
+        placeholder="What will you learn?"></textarea>
+      <label>Target Date</label>
+      <input id="courseDeadline" type="date">
+      <button class="primary-btn full-btn" type="submit">
+        Save Course
+      </button>
+    </form>
+  </div>
+</div>
+
+<div id="sessionModal" class="modal">
+  <div class="modal-content">
+    <button class="close-btn" data-close="sessionModal">×</button>
+    <h2>Schedule Study Session</h2>
+    <form id="sessionForm">
+      <label>Session Title</label>
+      <input id="sessionTitle" required>
+      <label>Date</label>
+      <input id="sessionDate" type="date" required>
+      <label>Start Time</label>
+      <input id="sessionTime" type="time" required>
+      <label>Duration (minutes)</label>
+      <input id="sessionDuration" type="number"
+        value="60" min="5" required>
+      <button class="primary-btn full-btn" type="submit">
+        Save Session
+      </button>
+    </form>
+  </div>
+</div>
+
+<div id="resourceModal" class="modal">
+  <div class="modal-content">
+    <button class="close-btn" data-close="resourceModal">×</button>
+    <h2>Add Learning Resource</h2>
+    <form id="resourceForm">
+      <label>Resource Name</label>
+      <input id="resourceName" required>
+      <label>Resource URL</label>
+      <input id="resourceUrl" type="url" required
+        placeholder="https://">
+      <label>Resource Type</label>
+      <select id="resourceType">
+        <option>Article</option>
+        <option>Video</option>
+        <option>Document</option>
+        <option>Website</option>
+        <option>Other</option>
+      </select>
+      <button class="primary-btn full-btn" type="submit">
+        Save Resource
+      </button>
+    </form>
+  </div>
+</div>
+
+<div id="targetModal" class="modal">
+  <div class="modal-content">
+    <button class="close-btn" data-close="targetModal">×</button>
+    <h2>Weekly Study Target</h2>
+    <form id="targetForm">
+      <label>Hours per week</label>
+      <input id="targetHours" type="number"
+        min="1" max="168" required>
+      <button class="primary-btn full-btn" type="submit">
+        Update Target
+      </button>
+    </form>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+</div>
+
+<script src="study.js"></script>
+</body>
+  </html>
+  
