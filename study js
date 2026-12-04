@@ -658,29 +658,144 @@
        COURSE FORM
     ------------------------- */
 
-    function openCourseForm() {
-        const form = byId("courseForm");
+/* -------------------------
+   COURSE FORM
+------------------------- */
 
-        if (form) form.reset();
+function openCourseForm(courseId = null) {
+  const form = document.getElementById("courseForm");
+  const modal = document.getElementById("courseModal");
 
-        openModal("courseModal");
+  if (!form || !modal) return;
+
+  form.reset();
+
+  const course = courseId
+    ? state.courses.find(item => item.id === courseId)
+    : null;
+
+  if (course) {
+    document.getElementById("courseName").value = course.name || "";
+    document.getElementById("courseCategory").value =
+      course.category || "";
+    document.getElementById("courseDescription").value =
+      course.description || "";
+    document.getElementById("courseDeadline").value =
+      course.deadline || "";
+
+    form.dataset.editingId = course.id;
+  } else {
+    delete form.dataset.editingId;
+  }
+
+  modal.classList.add("active");
+}
+
+function saveCourse(event) {
+  event.preventDefault();
+
+  const name = document.getElementById("courseName")?.value.trim();
+  const category =
+    document.getElementById("courseCategory")?.value || "";
+  const description =
+    document.getElementById("courseDescription")?.value.trim() || "";
+  const deadline =
+    document.getElementById("courseDeadline")?.value || "";
+
+  if (!name) {
+    showToast("Please enter a course name.");
+    return;
+  }
+
+  const editingId = event.currentTarget.dataset.editingId;
+
+  if (editingId) {
+    const course = state.courses.find(item => item.id === editingId);
+
+    if (course) {
+      course.name = name;
+      course.category = category;
+      course.description = description;
+      course.deadline = deadline;
+      course.updatedAt = new Date().toISOString();
+    }
+  } else {
+    state.courses.push({
+      id: createId(),
+      name,
+      category,
+      description,
+      deadline,
+      progress: 0,
+      completed: false,
+      createdAt: new Date().toISOString()
+    });
+  }
+
+  saveData();
+  renderCourses();
+  updateStats();
+  closeModal("courseModal");
+  showToast(editingId ? "Course updated." : "Course added.");
+}
+
+function updateCourseProgress(courseId, progress) {
+  const course = state.courses.find(item => item.id === courseId);
+
+  if (!course) return;
+
+  course.progress = Math.max(0, Math.min(100, Number(progress) || 0));
+  course.completed = course.progress >= 100;
+
+  saveData();
+  renderCourses();
+  updateStats();
+}
+
+function deleteCourse(courseId) {
+  const course = state.courses.find(item => item.id === courseId);
+
+  if (!course) return;
+
+  state.courses = state.courses.filter(item => item.id !== courseId);
+
+  saveData();
+  renderCourses();
+  updateStats();
+  showToast("Course deleted.");
+}
+
+function initialiseCourseEvents() {
+  const addButton = document.getElementById("addCourse");
+  const form = document.getElementById("courseForm");
+  const search = document.getElementById("courseSearch");
+  const filter = document.getElementById("courseFilter");
+
+  addButton?.addEventListener("click", () => openCourseForm());
+
+  form?.addEventListener("submit", saveCourse);
+
+  search?.addEventListener("input", renderCourses);
+  filter?.addEventListener("change", renderCourses);
+
+  document.addEventListener("click", event => {
+    const editButton = event.target.closest("[data-edit-course]");
+    const deleteButton = event.target.closest("[data-delete-course]");
+    const progressInput = event.target.closest("[data-course-progress]");
+
+    if (editButton) {
+      openCourseForm(editButton.dataset.editCourse);
     }
 
-    function saveCourse(event) {
-        event.preventDefault();
+    if (deleteButton) {
+      deleteCourse(deleteButton.dataset.deleteCourse);
+    }
 
-        const name = normaliseText(byId("courseName")?.value);
-
-        if (!name) {
-            showToast("Please enter a course name.");
-            return;
-        }
-
-        const course = {
-            id: makeId(),
-            name,
-            category: byId("courseCategory")?.value || "Other",
-            description: normaliseText(
-                byId("courseDescription")?.value
-            ),
-            
+    if (progressInput) {
+      updateCourseProgress(
+        progressInput.dataset.courseProgress,
+        progressInput.value
+      );
+    }
+  });
+}
