@@ -1,0 +1,206 @@
+/* LifeTrack Goals UI repair — append to the END of goals.css */
+.lt-goals-page,
+.lt-goals-page * {
+  box-sizing: border-box;
+}
+.lt-goals-page {
+  overflow-x: hidden;
+  background: var(--bg);
+  color: var(--ink);
+}
+.lt-goals-page .main-area,
+.lt-goals-page .goals-content,
+.lt-goals-page .goals-hero,
+.lt-goals-page .gl-tier-section,
+.lt-goals-page .gl-section,
+.lt-goals-page .gl-insight-grid {
+  min-width: 0;
+  max-width: 100%;
+}
+.lt-goals-page .goals-content {
+  width: 100%;
+  margin-inline: auto;
+}
+.lt-goals-page .goals-hero-copy,
+.lt-goals-page .goals-hero-panel,
+.lt-goals-page .gl-section-head > div {
+  min-width: 0;
+}
+.lt-goals-page .goals-hero-copy h1 {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.lt-goals-page .gl-current-plan,
+.lt-goals-page .gl-tier-status,
+.lt-goals-page .hero-plan-foot,
+.lt-goals-page .gl-section-head {
+  min-width: 0;
+  flex-wrap: wrap;
+}
+.lt-goals-page .gl-search-row {
+  min-width: 0;
+}
+.lt-goals-page .gl-search-row input,
+.lt-goals-page .gl-search-row select {
+  max-width: 100%;
+}
+.lt-goals-page .gl-stat-card,
+.lt-goals-page .gl-tier-card,
+.lt-goals-page .gl-panel,
+.lt-goals-page .gl-goal-card {
+  min-width: 0;
+}
+.lt-goals-page .topbar-actions {
+  min-width: 0;
+  flex: 0 0 auto;
+}
+.lt-goals-page .theme-toggle {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.lt-goals-page .nav-link,
+.lt-goals-page .mobile-menu {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Match the dashboard's compact layout on typical mobile browser widths. */
+@media (max-width: 850px) {
+  .lt-goals-page .main-area {
+    width: 100%;
+    margin-left: 0;
+    overflow-x: clip;
+  }
+  .lt-goals-page .goals-content {
+    width: 100%;
+    padding: 20px clamp(14px, 3.5vw, 24px) 34px;
+  }
+  .lt-goals-page .goals-hero {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+    padding: 8px 0 22px;
+  }
+  .lt-goals-page .goals-hero-copy h1 {
+    font-size: clamp(26px, 4.7vw, 36px);
+    line-height: 1.12;
+    letter-spacing: -.045em;
+  }
+  .lt-goals-page .goals-hero-copy > p:not(.eyebrow) {
+    font-size: 13px;
+    line-height: 1.65;
+  }
+  .lt-goals-page .goals-hero-panel {
+    width: 100%;
+    min-height: 0;
+    padding: 18px;
+    border-radius: 16px;
+  }
+  .lt-goals-page .gl-tier-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .lt-goals-page .gl-tier-card > p {
+    min-height: 0;
+  }
+  .lt-goals-page .gl-stat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .lt-goals-page .gl-insight-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .lt-goals-page .gl-section-head {
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .lt-goals-page .gl-current-plan {
+    white-space: normal;
+    max-width: 100%;
+  }
+  .lt-goals-page .gl-goal-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .lt-goals-page .gl-template-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .lt-goals-page .gl-detail-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Narrow phones */
+@media (max-width: 480px) {
+  .lt-goals-page .goals-content {
+    padding: 17px 13px 30px;
+  }
+  .lt-goals-page .goals-hero-copy h1 {
+    font-size: clamp(25px, 7vw, 30px);
+  }
+  .lt-goals-page .goals-hero-actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .lt-goals-page .goals-hero-actions .gl-button {
+    width: 100%;
+    min-height: 44px;
+  }
+  .lt-goals-page .goals-hero-proof {
+    gap: 9px 13px;
+    font-size: 10px;
+  }
+  .lt-goals-page .gl-goal-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .lt-goals-page .gl-search-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    width: 100%;
+  }
+  .lt-goals-page .gl-search-row input,
+  .lt-goals-page .gl-search-row select {
+    width: 100%;
+  }
+  .lt-goals-page .gl-stat-card {
+    padding: 12px;
+  }
+  .lt-goals-page .gl-stat-card strong {
+    font-size: 22px;
+  }
+  .lt-goals-page .topbar {
+    padding-inline: 12px;
+  }
+  .lt-goals-page .breadcrumb {
+    gap: 6px;
+    margin-left: 8px;
+    font-size: 8px;
+  }
+  .lt-goals-page .topbar-actions {
+    gap: 6px;
+  }
+  .lt-goals-page .icon-button,
+  .lt-goals-page .top-avatar {
+    width: 31px;
+    height: 31px;
+  }
+}
+
+/* Keep theme changes consistent across all Goals surfaces. */
+.lt-goals-page.dark-theme,
+.dark-theme.lt-goals-page {
+  color-scheme: dark;
+}
+.lt-goals-page.dark-theme .goals-hero-panel,
+.dark-theme.lt-goals-page .goals-hero-panel,
+.lt-goals-page.dark-theme .gl-tier-card,
+.dark-theme.lt-goals-page .gl-tier-card,
+.lt-goals-page.dark-theme .gl-goal-card,
+.dark-theme.lt-goals-page .gl-goal-card,
+.lt-goals-page.dark-theme .gl-panel,
+.dark-theme.lt-goals-page .gl-panel,
+.lt-goals-page.dark-theme .gl-stat-card,
+.dark-theme.lt-goals-page .gl-stat-card,
+.lt-goals-page.dark-theme .gl-focus-section,
+.dark-theme.lt-goals-page .gl-focus-section,
+.lt-goals-page.dark-theme .gl-template-card,
+.dark-theme.lt-goals-page .gl-template-card {
+  background-color: var(--surface);
+  color: var(--ink);
+}
