@@ -1,0 +1,686 @@
+/* =========================================================
+   LIFETRACK — STUDY & LEARNING
+   File: study.js
+   Part 1 of 3 — Setup, storage, tabs, courses
+========================================================= */
+
+(() => {
+    "use strict";
+
+    /* -------------------------
+       PAGE INITIALISATION
+    ------------------------- */
+
+    const page = document.getElementById("studyPage");
+
+    if (!page) {
+        console.warn("LifeTrack Study: studyPage was not found.");
+        return;
+    }
+
+    const STORAGE_KEY = "lifetrack_study_data_v1";
+    const THEME_KEY = "lifetrack_study_theme";
+
+    const $ = (selector, parent = document) =>
+        parent.querySelector(selector);
+
+    const $$ = (selector, parent = document) =>
+        Array.from(parent.querySelectorAll(selector));
+
+    const byId = (id) =>
+        document.querySelector(`[id="${id}"]`);
+
+    const allById = (id) =>
+        $$(`[id="${id}"]`);
+
+    const escapeHTML = (value) =>
+        String(value ?? "").replace(/[&<>"']/g, character => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;"
+        })[character]);
+
+    const makeId = () =>
+        `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 9)}`;
+
+    const todayISO = () => {
+        const date = new Date();
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, "0");
+        const day = String(date.getDate()).padStart(2, "0");
+
+        return `${year}-${month}-${day}`;
+    };
+
+    const parseDate = (value) => {
+        if (!value) return null;
+
+        const date = new Date(`${value}T00:00:00`);
+
+        return Number.isNaN(date.getTime()) ? null : date;
+    };
+
+    const formatDate = (value, options = {}) => {
+        const date = parseDate(value);
+
+        if (!date) return "No date set";
+
+        return date.toLocaleDateString(undefined, {
+            day: "numeric",
+            month: "short",
+            year: "numeric",
+            ...options
+        });
+    };
+
+    const formatDuration = (minutes) => {
+        const total = Math.max(0, Number(minutes) || 0);
+        const hours = Math.floor(total / 60);
+        const remaining = total % 60;
+
+        if (hours && remaining) return `${hours}h ${remaining}m`;
+        if (hours) return `${hours}h`;
+
+        return `${remaining}m`;
+    };
+
+    const safeNumber = (value, fallback = 0) => {
+        const number = Number(value);
+
+        return Number.isFinite(number) ? number : fallback;
+    };
+
+    const normaliseText = (value) =>
+        String(value ?? "").trim();
+
+    /* -------------------------
+       DEFAULT APPLICATION DATA
+    ------------------------- */
+
+    const defaultData = () => ({
+        version: 1,
+
+        courses: [],
+
+        sessions: [],
+
+        resources: [],
+
+        weeklyTarget: 10,
+
+        studyRecords: [],
+
+        updatedAt: new Date().toISOString()
+    });
+
+    let data = defaultData();
+
+    /* -------------------------
+       STORAGE
+    ------------------------- */
+
+    function loadData() {
+        try {
+            const saved = localStorage.getItem(STORAGE_KEY);
+
+            if (!saved) {
+                data = defaultData();
+                return;
+            }
+
+            const parsed = JSON.parse(saved);
+
+            if (!parsed || typeof parsed !== "object") {
+                data = defaultData();
+                return;
+            }
+
+            data = {
+                ...defaultData(),
+                ...parsed,
+
+                courses: Array.isArray(parsed.courses)
+                    ? parsed.courses
+                    : [],
+
+                sessions: Array.isArray(parsed.sessions)
+                    ? parsed.sessions
+                    : [],
+
+                resources: Array.isArray(parsed.resources)
+                    ? parsed.resources
+                    : [],
+
+                studyRecords: Array.isArray(parsed.studyRecords)
+                    ? parsed.studyRecords
+                    : [],
+
+                weeklyTarget: Math.min(
+                    168,
+                    Math.max(1, safeNumber(parsed.weeklyTarget, 10))
+                )
+            };
+
+            data.courses = data.courses.map(course => ({
+                id: course.id || makeId(),
+                name: normaliseText(course.name),
+                category: course.category || "Other",
+                description: course.description || "",
+                deadline: course.deadline || "",
+                progress: Math.min(
+                    100,
+                    Math.max(0, safeNumber(course.progress, 0))
+                ),
+                createdAt: course.createdAt || new Date().toISOString(),
+                updatedAt: course.updatedAt || new Date().toISOString()
+            }));
+
+            data.sessions = data.sessions.map(session => ({
+                id: session.id || makeId(),
+                title: normaliseText(session.title),
+                date: session.date || todayISO(),
+                time: session.time || "09:00",
+                duration: Math.max(5, safeNumber(session.duration, 60)),
+                completed: Boolean(session.completed),
+                completedAt: session.completedAt || null,
+                source: session.source || "planned"
+            }));
+
+            data.resources = data.resources.map(resource => ({
+                id: resource.id || makeId(),
+                name: normaliseText(resource.name),
+                url: resource.url || "",
+                type: String(resource.type || "Other").toLowerCase(),
+                createdAt: resource.createdAt || new Date().toISOString()
+            }));
+
+            data.studyRecords = data.studyRecords.filter(record =>
+                record &&
+                typeof record.date === "string" &&
+                Number.isFinite(Number(record.minutes))
+            );
+
+        } catch (error) {
+            console.error("LifeTrack Study: Could not load saved data.", error);
+            data = defaultData();
+        }
+    }
+
+    function saveData() {
+        data.updatedAt = new Date().toISOString();
+
+        try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+            return true;
+        } catch (error) {
+            console.error("LifeTrack Study: Could not save data.", error);
+
+            showToast(
+                "Could not save your changes. Check your device storage."
+            );
+
+            return false;
+        }
+    }
+
+    /* -------------------------
+       TOAST NOTIFICATIONS
+    ------------------------- */
+
+    let toastTimeout = null;
+
+    function showToast(message) {
+        const toast = byId("toast");
+
+        if (!toast) return;
+
+        toast.textContent = message;
+        toast.classList.add("show");
+
+        clearTimeout(toastTimeout);
+
+        toastTimeout = setTimeout(() => {
+            toast.classList.remove("show");
+        }, 3000);
+    }
+
+    /* -------------------------
+       MODAL HELPERS
+    ------------------------- */
+
+    function openModal(id) {
+        const modal = byId(id);
+
+        if (!modal) return;
+
+        modal.classList.add("active");
+        modal.setAttribute("aria-hidden", "false");
+
+        document.body.style.overflow = "hidden";
+
+        const firstInput = $("input, select, textarea", modal);
+
+        if (firstInput) {
+            setTimeout(() => firstInput.focus(), 100);
+        }
+    }
+
+    function closeModal(id) {
+        const modal = byId(id);
+
+        if (!modal) return;
+
+        modal.classList.remove("active");
+        modal.classList.remove("show");
+        modal.setAttribute("aria-hidden", "true");
+
+        if (!$(".modal.active, .modal.show", page)) {
+            document.body.style.overflow = "";
+        }
+    }
+
+    function closeAllModals() {
+        $$(".modal", page).forEach(modal => {
+            modal.classList.remove("active", "show");
+            modal.setAttribute("aria-hidden", "true");
+        });
+
+        document.body.style.overflow = "";
+    }
+
+    /* -------------------------
+       THEME MANAGEMENT
+    ------------------------- */
+
+    function applyTheme(theme) {
+        const selected = theme === "dark" ? "dark" : "light";
+
+        page.dataset.theme = selected;
+        document.documentElement.dataset.theme = selected;
+
+        const icon = byId("themeIcon");
+        const button = byId("themeToggle");
+
+        if (icon) {
+            icon.textContent = selected === "dark" ? "☀" : "☾";
+        }
+
+        if (button) {
+            button.setAttribute(
+                "aria-label",
+                selected === "dark"
+                    ? "Switch to light theme"
+                    : "Switch to dark theme"
+            );
+        }
+
+        try {
+            localStorage.setItem(THEME_KEY, selected);
+        } catch (error) {
+            console.warn("LifeTrack Study: Theme preference was not saved.");
+        }
+    }
+
+    function initialiseTheme() {
+        let savedTheme = "light";
+
+        try {
+            savedTheme = localStorage.getItem(THEME_KEY) || "light";
+        } catch (error) {
+            console.warn("LifeTrack Study: Theme storage unavailable.");
+        }
+
+        applyTheme(savedTheme);
+    }
+
+    /* -------------------------
+       TAB NAVIGATION
+    ------------------------- */
+
+    function showTab(tabName) {
+        const validTabs = [
+            "overview",
+            "courses",
+            "planner",
+            "resources"
+        ];
+
+        if (!validTabs.includes(tabName)) return;
+
+        $$(".study-tab", page).forEach(button => {
+            const active = button.dataset.tab === tabName;
+
+            button.classList.toggle("active", active);
+            button.setAttribute("aria-selected", String(active));
+        });
+
+        validTabs.forEach(name => {
+            allById(name).forEach(section => {
+                section.classList.toggle("active", name === tabName);
+                section.hidden = name !== tabName;
+            });
+        });
+
+        try {
+            sessionStorage.setItem("lifetrack_study_active_tab", tabName);
+        } catch (error) {
+            // Tab preference is optional.
+        }
+    }
+
+    function initialiseTabs() {
+        $$(".study-tab", page).forEach(button => {
+            button.addEventListener("click", () => {
+                showTab(button.dataset.tab);
+            });
+        });
+
+        $$("[data-open]", page).forEach(button => {
+            button.addEventListener("click", () => {
+                showTab(button.dataset.open);
+            });
+        });
+
+        let initialTab = "overview";
+
+        try {
+            const saved = sessionStorage.getItem(
+                "lifetrack_study_active_tab"
+            );
+
+            if (saved) initialTab = saved;
+        } catch (error) {
+            // Use overview when session storage is unavailable.
+        }
+
+        showTab(initialTab);
+    }
+
+    /* -------------------------
+       COURSE STATUS
+    ------------------------- */
+
+    function getCourseStatus(course) {
+        const progress = safeNumber(course.progress);
+
+        if (progress >= 100) return "completed";
+        if (progress > 0) return "in-progress";
+
+        return "not-started";
+    }
+
+    function getCourseStatusLabel(course) {
+        const status = getCourseStatus(course);
+
+        if (status === "completed") return "Completed";
+        if (status === "in-progress") return "In progress";
+
+        return "Not started";
+    }
+
+    /* -------------------------
+       COURSE EMPTY STATE
+    ------------------------- */
+
+    function courseEmptyState() {
+        return `
+            <div class="empty-state">
+                <div class="empty-icon">🎓</div>
+                <h3>No courses yet</h3>
+                <p>
+                    Add your first course to begin tracking
+                    your learning journey.
+                </p>
+                <button
+                    type="button"
+                    class="primary-button"
+                    data-action="add-course"
+                >
+                    Add your first course
+                </button>
+            </div>
+        `;
+    }
+
+    /* -------------------------
+       COURSE CARD
+    ------------------------- */
+
+    function courseCard(course) {
+        const status = getCourseStatus(course);
+        const progress = Math.round(safeNumber(course.progress));
+
+        return `
+            <article class="course-card" data-course-id="${escapeHTML(course.id)}">
+
+                <div class="card-heading">
+                    <span class="status">${escapeHTML(getCourseStatusLabel(course))}</span>
+                    <small>${escapeHTML(course.category)}</small>
+                </div>
+
+                <h3>${escapeHTML(course.name)}</h3>
+
+                ${
+                    course.description
+                        ? `<p>${escapeHTML(course.description)}</p>`
+                        : `<p class="muted">No description added.</p>`
+                }
+
+                ${
+                    course.deadline
+                        ? `<small>Target date: ${escapeHTML(formatDate(course.deadline))}</small>`
+                        : `<small>No target date</small>`
+                }
+
+                <div class="progress-track"
+                    role="progressbar"
+                    aria-label="${escapeHTML(course.name)} progress"
+                    aria-valuemin="0"
+                    aria-valuemax="100"
+                    aria-valuenow="${progress}">
+                    <div class="progress-fill" style="width:${progress}%"></div>
+                </div>
+
+                <p class="progress-caption">${progress}% complete</p>
+
+                <div class="card-actions">
+                    <button type="button"
+                        data-action="update-course"
+                        data-id="${escapeHTML(course.id)}">
+                        Update progress
+                    </button>
+
+                    ${
+                        status !== "completed"
+                            ? `<button type="button"
+                                data-action="complete-course"
+                                data-id="${escapeHTML(course.id)}">
+                                Mark complete
+                            </button>`
+                            : ""
+                    }
+
+                    <button type="button"
+                        class="danger"
+                        data-action="delete-course"
+                        data-id="${escapeHTML(course.id)}">
+                        Delete
+                    </button>
+                </div>
+
+            </article>
+        `;
+    }
+
+    /* -------------------------
+       COURSE RENDERING
+    ------------------------- */
+
+    function renderCourses() {
+        const search = (
+            byId("courseSearch")?.value || ""
+        ).trim().toLowerCase();
+
+        const filter = byId("courseFilter")?.value || "all";
+
+        let courses = [...data.courses];
+
+        if (search) {
+            courses = courses.filter(course =>
+                course.name.toLowerCase().includes(search) ||
+                course.category.toLowerCase().includes(search) ||
+                course.description.toLowerCase().includes(search)
+            );
+        }
+
+        if (filter !== "all") {
+            courses = courses.filter(course =>
+                getCourseStatus(course) === filter
+            );
+        }
+
+        allById("courseList").forEach(container => {
+            container.innerHTML = courses.length
+                ? courses.map(courseCard).join("")
+                : search || filter !== "all"
+                    ? `
+                        <div class="empty-state">
+                            <div class="empty-icon">🔎</div>
+                            <h3>No matching courses</h3>
+                            <p>Try another search or filter.</p>
+                        </div>
+                    `
+                    : courseEmptyState();
+        });
+
+        const completed = data.courses.filter(course =>
+            getCourseStatus(course) === "completed"
+        ).length;
+
+        const inProgress = data.courses.filter(course =>
+            getCourseStatus(course) === "in-progress"
+        ).length;
+
+        const values = {
+            courseCountAll: data.courses.length,
+            courseCountProgress: inProgress,
+            courseCountCompleted: completed,
+            totalCourses: data.courses.length,
+            completedLessons: completed
+        };
+
+        Object.entries(values).forEach(([id, value]) => {
+            allById(id).forEach(element => {
+                element.textContent = value;
+            });
+        });
+
+        renderContinueLearning();
+    }
+
+    /* -------------------------
+       CONTINUE LEARNING
+    ------------------------- */
+
+    function renderContinueLearning() {
+        const container = byId("continueLearning");
+
+        if (!container) return;
+
+        const courses = data.courses
+            .filter(course => getCourseStatus(course) !== "completed")
+            .sort((a, b) =>
+                new Date(b.updatedAt) - new Date(a.updatedAt)
+            )
+            .slice(0, 3);
+
+        if (!courses.length) {
+            container.innerHTML = `
+                <div class="empty-state">
+                    <div class="empty-icon">📖</div>
+                    <h4>
+                        ${
+                            data.courses.length
+                                ? "All your courses are complete!"
+                                : "Your learning journey starts here"
+                        }
+                    </h4>
+                    <p>
+                        ${
+                            data.courses.length
+                                ? "Add another course to continue learning."
+                                : "Add a course to see your current learning progress."
+                        }
+                    </p>
+                    <button type="button"
+                        class="secondary-button"
+                        data-action="add-course">
+                        Add a course
+                    </button>
+                </div>
+            `;
+
+            return;
+        }
+
+        container.innerHTML = courses.map(course => {
+            const progress = Math.round(safeNumber(course.progress));
+
+            return `
+                <article class="course-card">
+                    <div class="card-heading">
+                        <h3>${escapeHTML(course.name)}</h3>
+                        <span class="status">${progress}%</span>
+                    </div>
+
+                    <p>${escapeHTML(course.category)}</p>
+
+                    <div class="progress-track">
+                        <div class="progress-fill"
+                            style="width:${progress}%"></div>
+                    </div>
+
+                    <div class="card-actions">
+                        <button type="button"
+                            data-action="update-course"
+                            data-id="${escapeHTML(course.id)}">
+                            Update progress
+                        </button>
+                    </div>
+                </article>
+            `;
+        }).join("");
+    }
+
+    /* -------------------------
+       COURSE FORM
+    ------------------------- */
+
+    function openCourseForm() {
+        const form = byId("courseForm");
+
+        if (form) form.reset();
+
+        openModal("courseModal");
+    }
+
+    function saveCourse(event) {
+        event.preventDefault();
+
+        const name = normaliseText(byId("courseName")?.value);
+
+        if (!name) {
+            showToast("Please enter a course name.");
+            return;
+        }
+
+        const course = {
+            id: makeId(),
+            name,
+            category: byId("courseCategory")?.value || "Other",
+            description: normaliseText(
+                byId("courseDescription")?.value
+            ),
+            
