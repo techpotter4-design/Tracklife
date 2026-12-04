@@ -532,10 +532,23 @@
 
   async function init() {
     if (!supabase) {
-      setAlert("LifeTrack could not connect to Supabase. Check supabase.js and refresh.", true);
-      $("goals-loading").querySelector("span").textContent = "Connection unavailable.";
-      return;
+    setAlert(
+        "LifeTrack could not connect to Supabase. Check supabase.js and refresh.",
+        true
+    );
+
+    $("connection-label").textContent = "Connection unavailable";
+
+    $("goal-grid").innerHTML = `
+        <div class="gl-empty">
+            LifeTrack could not connect to the database.
+            Check your connection and refresh.
+        </div>
+    `;
+
+    return;
     }
+    
     const theme = localStorage.getItem("lifetrack-theme");
     if (theme === "dark") document.body.classList.add("dark");
     bindEvents();
@@ -556,7 +569,7 @@
         await loadGoals();
         renderAll();
         setSync(true, "Synced");
-        $("goals-loading").remove();
+        
       } catch (error) {
         console.error(error);
         setSync(false, "Sync issue");
