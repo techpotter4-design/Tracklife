@@ -799,3 +799,691 @@ function initialiseCourseEvents() {
     }
   });
 }
+/* =========================================================
+   PART 2 OF 3 — STUDY SESSIONS, RESOURCES, WEEKLY TARGET
+========================================================= */
+
+    /* -------------------------
+       SESSION DATE HELPERS
+    ------------------------- */
+
+    function sessionDateTime(session) {
+        return new Date(
+            `${session.date}T${session.time || "00:00"}`
+        );
+    }
+
+    function isSessionPast(session) {
+        return sessionDateTime(session).getTime() < Date.now();
+    }
+
+    function sessionIsUpcoming(session) {
+        return !session.completed && !isSessionPast(session);
+    }
+
+    function sessionIsCompleted(session) {
+        return Boolean(session.completed);
+    }
+
+    /* -------------------------
+       SESSION EMPTY STATE
+    ------------------------- */
+
+    function sessionEmptyState(message = "No study sessions") {
+        return `
+            <div class="empty-state">
+                <div class="empty-icon">🗓</div>
+                <h3>${escapeHTML(message)}</h3>
+                <p>Schedule a study session and make time for learning.</p>
+                <button type="button"
+                    class="primary-button"
+                    data-action="add-session">
+                    Add session
+                </button>
+            </div>
+        `;
+    }
+
+    /* -------------------------
+       SESSION CARD
+    ------------------------- */
+
+    function sessionCard(session) {
+        const status = session.completed
+            ? "Completed"
+            : isSessionPast(session)
+                ? "Past session"
+                : "Upcoming";
+
+        const dateLabel = formatDate(session.date, {
+            weekday: "short",
+            day: "numeric",
+            month: "short"
+        });
+
+        return `
+            <article class="session-card"
+                data-session-id="${escapeHTML(session.id)}">
+
+                <div class="card-heading">
+                    <div>
+                        <h3>${escapeHTML(session.title)}</h3>
+                        <small>
+                            ${escapeHTML(dateLabel)}
+                            · ${escapeHTML(session.time)}
+                        </small>
+                    </div>
+
+                    <span class="status">${status}</span>
+                </div>
+
+                <p>Duration: ${escapeHTML(formatDuration(session.duration))}</p>
+
+                <div class="card-actions">
+                    ${
+                        !session.completed
+                            ? `<button type="button"
+                                data-action="complete-session"
+                                data-id="${escapeHTML(session.id)}">
+                                Mark completed
+                            </button>`
+                            : ""
+                    }
+
+                    <button type="button"
+                        class="danger"
+                        data-action="delete-session"
+                        data-id="${escapeHTML(session.id)}">
+                        Delete
+                    </button>
+                </div>
+
+            </article>
+        `;
+    }
+
+    /* -------------------------
+       SESSION FILTERING
+    ------------------------- */
+
+    let activeSessionFilter = "all";
+
+    function getFilteredSessions() {
+        let sessions = [...data.sessions];
+
+        if (activeSessionFilter === "upcoming") {
+            sessions = sessions.filter(session =>
+                sessionIsUpcoming(session)
+            );
+        }
+
+        if (activeSessionFilter === "completed") {
+            sessions = sessions.filter(session =>
+                sessionIsCompleted(session)
+            );
+        }
+
+        sessions.sort((a, b) =>
+            sessionDateTime(a) - sessionDateTime(b)
+        );
+
+        return sessions;
+    }
+
+    /* -------------------------
+       SESSION RENDERING
+    ------------------------- */
+
+    function renderSessions() {
+        const sessions = getFilteredSessions();
+
+        allById("sessionList").forEach(container => {
+            container.innerHTML = sessions.length
+                ? sessions.map(sessionCard).join("")
+                : sessionEmptyState(
+                    activeSessionFilter === "completed"
+                        ? "No completed sessions yet"
+                        : activeSessionFilter === "upcoming"
+                            ? "No upcoming sessions"
+                            : "No study sessions"
+                );
+        });
+
+        const total = data.sessions.length;
+
+        allById("sessionCount").forEach(element => {
+            element.textContent =
+                `${total} ${total === 1 ? "session" : "sessions"}`;
+        });
+
+        renderOverviewSessions();
+    }
+
+    /* -------------------------
+       OVERVIEW SESSION PREVIEW
+    ------------------------- */
+
+    function renderOverviewSessions() {
+        const container = byId("overviewSessions");
+
+        if (!container) return;
+
+        const sessions = data.sessions
+            .filter(session => sessionIsUpcoming(session))
+            .sort((a, b) =>
+                sessionDateTime(a) - sessionDateTime(b)
+            )
+            .slice(0, 3);
+
+        if (!sessions.length) {
+            container.innerHTML = `
+                <div class="empty-state compact-empty">
+                    <div class="empty-icon">📅</div>
+                    <p>No upcoming study sessions.</p>
+                    <button type="button"
+                        class="secondary-button"
+                        data-action="add-session">
+                        Schedule a session
+                    </button>
+                </div>
+            `;
+
+            return;
+        }
+
+        container.innerHTML = sessions.map(session => `
+            <article class="session-card">
+                <div class="card-heading">
+                    <h3>${escapeHTML(session.title)}</h3>
+                    <span class="status">Upcoming</span>
+                </div>
+
+                <p>
+                    ${escapeHTML(formatDate(session.date))}
+                    · ${escapeHTML(session.time)}
+                </p>
+
+                <p>
+                    ${escapeHTML(formatDuration(session.duration))}
+                </p>
+            </article>
+        `).join("");
+    }
+
+    /* -------------------------
+       SESSION FORM
+    ------------------------- */
+
+    function openSessionForm() {
+        const form = byId("sessionForm");
+
+        if (form) {
+            form.reset();
+
+            const dateInput = byId("sessionDate");
+            const timeInput = byId("sessionTime");
+            const durationInput = byId("sessionDuration");
+
+            if (dateInput) dateInput.value = todayISO();
+
+            if (timeInput) {
+                const now = new Date();
+                const nextHour = new Date(now);
+                nextHour.setHours(now.getHours() + 1, 0, 0, 0);
+
+                timeInput.value =
+                    `${String(nextHour.getHours()).padStart(2, "0")}:00`;
+            }
+
+            if (durationInput) durationInput.value = 60;
+        }
+
+        openModal("sessionModal");
+    }
+
+    function saveSession(event) {
+        event.preventDefault();
+
+        const title = normaliseText(byId("sessionTitle")?.value);
+        const date = byId("sessionDate")?.value;
+        const time = byId("sessionTime")?.value;
+        const duration = Number(byId("sessionDuration")?.value);
+
+        if (!title || !date || !time) {
+            showToast("Complete all required session fields.");
+            return;
+        }
+
+        if (!parseDate(date)) {
+            showToast("Please select a valid session date.");
+            return;
+        }
+
+        if (!Number.isFinite(duration) || duration < 5 || duration > 1440) {
+            showToast("Session duration must be between 5 and 1,440 minutes.");
+            return;
+        }
+
+        data.sessions.push({
+            id: makeId(),
+            title,
+            date,
+            time,
+            duration,
+            completed: false,
+            completedAt: null,
+            source: "planned"
+        });
+
+        if (!saveData()) return;
+
+        closeModal("sessionModal");
+        byId("sessionForm")?.reset();
+
+        renderAll();
+
+        showToast("Study session scheduled.");
+    }
+
+    /* -------------------------
+       COMPLETE A SESSION
+    ------------------------- */
+
+    function recordStudyMinutes(minutes, date = todayISO(), source = "session") {
+        const amount = Math.max(0, safeNumber(minutes));
+
+        if (!amount) return;
+
+        data.studyRecords.push({
+            id: makeId(),
+            date,
+            minutes: amount,
+            source,
+            createdAt: new Date().toISOString()
+        });
+    }
+
+    function completeSession(id) {
+        const session = data.sessions.find(item => item.id === id);
+
+        if (!session || session.completed) return;
+
+        const confirmed = window.confirm(
+            `Mark "${session.title}" as completed?`
+        );
+
+        if (!confirmed) return;
+
+        session.completed = true;
+        session.completedAt = new Date().toISOString();
+
+        recordStudyMinutes(
+            session.duration,
+            session.date,
+            "planned-session"
+        );
+
+        saveData();
+        renderAll();
+
+        showToast("Session completed and study time recorded.");
+    }
+
+    function deleteSession(id) {
+        const session = data.sessions.find(item => item.id === id);
+
+        if (!session) return;
+
+        if (!window.confirm(`Delete "${session.title}"?`)) return;
+
+        data.sessions = data.sessions.filter(item => item.id !== id);
+
+        saveData();
+        renderAll();
+
+        showToast("Study session deleted.");
+    }
+
+    /* -------------------------
+       SESSION EVENTS
+    ------------------------- */
+
+    function initialiseSessionEvents() {
+        allById("addSession").forEach(button => {
+            button.addEventListener("click", openSessionForm);
+        });
+
+        byId("sessionForm")?.addEventListener(
+            "submit",
+            saveSession
+        );
+
+        $$(".session-filter", page).forEach(button => {
+            button.addEventListener("click", () => {
+                activeSessionFilter =
+                    button.dataset.sessionFilter || "all";
+
+                $$(".session-filter", page).forEach(item => {
+                    item.classList.toggle(
+                        "active",
+                        item === button
+                    );
+                });
+
+                renderSessions();
+            });
+        });
+
+        page.addEventListener("click", event => {
+            const button = event.target.closest("[data-action]");
+
+            if (!button || !page.contains(button)) return;
+
+            const id = button.dataset.id;
+
+            if (button.dataset.action === "add-session") {
+                openSessionForm();
+            }
+
+            if (button.dataset.action === "complete-session") {
+                completeSession(id);
+            }
+
+            if (button.dataset.action === "delete-session") {
+                deleteSession(id);
+            }
+        });
+    }
+
+    /* -------------------------
+       RESOURCE EMPTY STATE
+    ------------------------- */
+
+    function resourceEmptyState() {
+        return `
+            <div class="empty-state">
+                <div class="empty-icon">🔖</div>
+                <h3>Your resource library is empty</h3>
+                <p>
+                    Save useful videos, articles, books and websites
+                    to make them easy to find later.
+                </p>
+                <button type="button"
+                    class="primary-button"
+                    data-action="add-resource">
+                    Add your first resource
+                </button>
+            </div>
+        `;
+    }
+
+    /* -------------------------
+       RESOURCE URL VALIDATION
+    ------------------------- */
+
+    function normaliseResourceURL(value) {
+        const raw = normaliseText(value);
+
+        if (!raw) return null;
+
+        try {
+            const url = new URL(raw);
+
+            if (!["http:", "https:"].includes(url.protocol)) {
+                return null;
+            }
+
+            return url.href;
+        } catch (error) {
+            return null;
+        }
+    }
+
+    /* -------------------------
+       RESOURCE CARD
+    ------------------------- */
+
+    function resourceCard(resource) {
+        const type = String(resource.type || "other");
+        const label = type.charAt(0).toUpperCase() + type.slice(1);
+
+        const icons = {
+            video: "▶",
+            article: "📄",
+            book: "📚",
+            website: "🌐",
+            document: "📁",
+            other: "🔖"
+        };
+
+        return `
+            <article class="resource-card"
+                data-resource-id="${escapeHTML(resource.id)}">
+
+                <div class="resource-icon">
+                    ${icons[type] || icons.other}
+                </div>
+
+                <div class="resource-content">
+                    <span class="status">${escapeHTML(label)}</span>
+
+                    <h3>${escapeHTML(resource.name)}</h3>
+
+                    <a href="${escapeHTML(resource.url)}"
+                        target="_blank"
+                        rel="noopener noreferrer">
+                        Open resource ↗
+                    </a>
+
+                    <div class="card-actions">
+                        <button type="button"
+                            class="danger"
+                            data-action="delete-resource"
+                            data-id="${escapeHTML(resource.id)}">
+                            Delete
+                        </button>
+                    </div>
+                </div>
+
+            </article>
+        `;
+    }
+
+    /* -------------------------
+       RESOURCE RENDERING
+    ------------------------- */
+
+    function renderResources() {
+        const search = (
+            byId("resourceSearch")?.value || ""
+        ).trim().toLowerCase();
+
+        const filter = (
+            byId("resourceFilter")?.value || "all"
+        ).toLowerCase();
+
+        let resources = [...data.resources];
+
+        if (search) {
+            resources = resources.filter(resource =>
+                resource.name.toLowerCase().includes(search) ||
+                resource.type.toLowerCase().includes(search) ||
+                resource.url.toLowerCase().includes(search)
+            );
+        }
+
+        if (filter !== "all") {
+            resources = resources.filter(resource =>
+                resource.type === filter
+            );
+        }
+
+        allById("resourceList").forEach(container => {
+            container.innerHTML = resources.length
+                ? resources.map(resourceCard).join("")
+                : search || filter !== "all"
+                    ? `
+                        <div class="empty-state">
+                            <div class="empty-icon">🔎</div>
+                            <h3>No matching resources</h3>
+                            <p>Try another search or resource type.</p>
+                        </div>
+                    `
+                    : resourceEmptyState();
+        });
+    }
+
+    /* -------------------------
+       RESOURCE FORM
+    ------------------------- */
+
+    function openResourceForm() {
+        byId("resourceForm")?.reset();
+        openModal("resourceModal");
+    }
+
+    function saveResource(event) {
+        event.preventDefault();
+
+        const name = normaliseText(byId("resourceName")?.value);
+        const url = normaliseResourceURL(byId("resourceUrl")?.value);
+        const type = (
+            byId("resourceType")?.value || "Other"
+        ).toLowerCase();
+
+        if (!name) {
+            showToast("Please enter a resource name.");
+            return;
+        }
+
+        if (!url) {
+            showToast("Enter a valid web address beginning with https:// or http://.");
+            return;
+        }
+
+        data.resources.unshift({
+            id: makeId(),
+            name,
+            url,
+            type,
+            createdAt: new Date().toISOString()
+        });
+
+        if (!saveData()) return;
+
+        closeModal("resourceModal");
+        byId("resourceForm")?.reset();
+
+        renderResources();
+
+        showToast("Resource saved.");
+    }
+
+    function deleteResource(id) {
+        const resource = data.resources.find(item => item.id === id);
+
+        if (!resource) return;
+
+        if (!window.confirm(`Delete "${resource.name}"?`)) return;
+
+        data.resources = data.resources.filter(item => item.id !== id);
+
+        saveData();
+        renderResources();
+
+        showToast("Resource deleted.");
+    }
+
+    /* -------------------------
+       RESOURCE EVENTS
+    ------------------------- */
+
+    function initialiseResourceEvents() {
+        allById("addResource").forEach(button => {
+            button.addEventListener("click", openResourceForm);
+        });
+
+        byId("emptyAddResource")?.addEventListener(
+            "click",
+            openResourceForm
+        );
+
+        byId("resourceForm")?.addEventListener(
+            "submit",
+            saveResource
+        );
+
+        byId("resourceSearch")?.addEventListener(
+            "input",
+            renderResources
+        );
+
+        byId("resourceFilter")?.addEventListener(
+            "change",
+            renderResources
+        );
+
+        page.addEventListener("click", event => {
+            const button = event.target.closest("[data-action]");
+
+            if (!button || !page.contains(button)) return;
+
+            if (button.dataset.action === "add-resource") {
+                openResourceForm();
+            }
+
+            if (button.dataset.action === "delete-resource") {
+                deleteResource(button.dataset.id);
+            }
+        });
+    }
+
+    /* -------------------------
+       WEEKLY TARGET
+    ------------------------- */
+
+    function openTargetForm() {
+        const input = byId("targetHours");
+
+        if (input) {
+            input.value = data.weeklyTarget;
+        }
+
+        openModal("targetModal");
+    }
+
+    function saveTarget(event) {
+        event.preventDefault();
+
+        const hours = Number(byId("targetHours")?.value);
+
+        if (
+            !Number.isFinite(hours) ||
+            hours < 1 ||
+            hours > 168
+        ) {
+            showToast("Weekly target must be between 1 and 168 hours.");
+            return;
+        }
+
+        data.weeklyTarget = hours;
+
+        if (!saveData()) return;
+
+        closeModal("targetModal");
+        renderStatistics();
+
+        showToast("Weekly study target updated.");
+    }
+
+    function initialiseTargetEvents() {
+        byId("editTarget")?.addEventListener(
+            "click",
+            openTargetForm
+        );
+
+        byId("targetForm")?.addEventListener(
+            "submit",
+            saveTarget
+        );
+    }
