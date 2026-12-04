@@ -1487,3 +1487,504 @@ function initialiseCourseEvents() {
             saveTarget
         );
     }
+/* =========================================================
+   PART 3 OF 3 — TIMER, STATISTICS, MODALS, STARTUP
+========================================================= */
+
+    /* -------------------------
+       STUDY RECORD HELPERS
+    ------------------------- */
+
+    function getTotalStudyMinutes() {
+        return data.studyRecords.reduce(
+            (total, record) =>
+                total + Math.max(0, safeNumber(record.minutes)),
+            0
+        );
+    }
+
+    function getDateKey(date) {
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, "0");
+        const day = String(date.getDate()).padStart(2, "0");
+
+        return `${year}-${month}-${day}`;
+    }
+
+    function getRecentStudyDates() {
+        return new Set(
+            data.studyRecords
+                .filter(record => safeNumber(record.minutes) > 0)
+                .map(record => record.date)
+        );
+    }
+
+    /* -------------------------
+       STUDY STREAK
+    ------------------------- */
+
+    function getStudyStreak() {
+        const dates = getRecentStudyDates();
+
+        if (!dates.size) return 0;
+
+        const cursor = new Date();
+        cursor.setHours(0, 0, 0, 0);
+
+        const today = getDateKey(cursor);
+
+        if (!dates.has(today)) {
+            cursor.setDate(cursor.getDate() - 1);
+
+            if (!dates.has(getDateKey(cursor))) {
+                return 0;
+            }
+        }
+
+        let streak = 0;
+
+        while (dates.has(getDateKey(cursor))) {
+            streak += 1;
+            cursor.setDate(cursor.getDate() - 1);
+        }
+
+        return streak;
+    }
+
+    /* -------------------------
+       LAST SEVEN DAYS
+    ------------------------- */
+
+    function getLastSevenDays() {
+        const days = [];
+        const today = new Date();
+
+        today.setHours(0, 0, 0, 0);
+
+        for (let offset = 6; offset >= 0; offset -= 1) {
+            const date = new Date(today);
+            date.setDate(today.getDate() - offset);
+
+            const key = getDateKey(date);
+
+            const minutes = data.studyRecords
+                .filter(record => record.date === key)
+                .reduce(
+                    (total, record) =>
+                        total + safeNumber(record.minutes),
+                    0
+                );
+
+            days.push({
+                date: key,
+                label: date.toLocaleDateString(undefined, {
+                    weekday: "short"
+                }),
+                minutes
+            });
+        }
+
+        return days;
+    }
+
+    function getWeeklyMinutes() {
+        return getLastSevenDays().reduce(
+            (total, day) => total + day.minutes,
+            0
+        );
+    }
+
+    /* -------------------------
+       WEEKLY ACTIVITY CHART
+    ------------------------- */
+
+    function renderWeeklyActivity() {
+        const container = byId("weeklyActivity");
+
+        if (!container) return;
+
+        const days = getLastSevenDays();
+        const maximum = Math.max(
+            60,
+            ...days.map(day => day.minutes)
+        );
+
+        const hasActivity = days.some(day => day.minutes > 0);
+
+        if (!hasActivity) {
+            container.innerHTML = `
+                <div class="chart-empty">
+                    Your study activity will appear here after your first session.
+                </div>
+            `;
+
+            return;
+        }
+
+        container.innerHTML = days.map(day => {
+            const height = day.minutes > 0
+                ? Math.max(5, (day.minutes / maximum) * 100)
+                : 3;
+
+            return `
+                <div class="chart-day"
+                    title="${escapeHTML(day.label)}: ${escapeHTML(formatDuration(day.minutes))}">
+
+                    <strong class="chart-value">
+                        ${day.minutes ? escapeHTML(formatDuration(day.minutes)) : ""}
+                    </strong>
+
+                    <div class="chart-bar"
+                        style="height:${height}%"
+                        aria-label="${escapeHTML(day.label)}: ${day.minutes} minutes">
+                    </div>
+
+                    <small class="chart-label">
+                        ${escapeHTML(day.label)}
+                    </small>
+
+                </div>
+            `;
+        }).join("");
+    }
+
+    /* -------------------------
+       STATISTICS
+    ------------------------- */
+
+    function renderStatistics() {
+        const totalMinutes = getTotalStudyMinutes();
+        const totalHours = totalMinutes / 60;
+        const weeklyMinutes = getWeeklyMinutes();
+        const weeklyHours = weeklyMinutes / 60;
+        const target = safeNumber(data.weeklyTarget, 10);
+
+        const completedCourses = data.courses.filter(course =>
+            getCourseStatus(course) === "completed"
+        ).length;
+
+        allById("totalCourses").forEach(element => {
+            element.textContent = data.courses.length;
+        });
+
+        allById("studyHours").forEach(element => {
+            element.textContent = `${Number(totalHours.toFixed(1))}h`;
+        });
+
+        /*
+         * The current HTML has a "Completed lessons" statistic,
+         * but its course form has no lesson-tracking fields.
+         * Until lesson tracking is added, this displays completed
+         * courses rather than inventing a lesson count.
+         */
+
+        allById("completedLessons").forEach(element => {
+            element.textContent = completedCourses;
+            element.title = "Completed courses";
+        });
+
+        allById("studyStreak").forEach(element => {
+            element.textContent = getStudyStreak();
+        });
+
+        allById("weeklyProgress").forEach(element => {
+            element.textContent = Number(weeklyHours.toFixed(1));
+        });
+
+        allById("weeklyTarget").forEach(element => {
+            element.textContent = target;
+        });
+
+        const percentage = target > 0
+            ? Math.min(100, (weeklyHours / target) * 100)
+            : 0;
+
+        allById("weeklyBar").forEach(element => {
+            element.style.width = `${percentage}%`;
+        });
+
+        allById("weeklyProgressTrack").forEach(element => {
+            element.setAttribute(
+                "aria-valuenow",
+                String(Math.round(percentage))
+            );
+        });
+
+        allById("weeklyCaption").forEach(element => {
+            if (weeklyHours >= target) {
+                element.textContent =
+                    "Great work! You have reached your weekly study target.";
+            } else {
+                const remaining = Math.max(0, target - weeklyHours);
+
+                element.textContent =
+                    `${Number(remaining.toFixed(1))} more hours to reach your weekly target.`;
+            }
+        });
+
+        renderWeeklyActivity();
+    }
+
+    /* -------------------------
+       FOCUS TIMER
+    ------------------------- */
+
+    let timerDuration = 25 * 60;
+    let timerRemaining = timerDuration;
+    let timerInterval = null;
+    let timerRunning = false;
+
+    function formatTimer(seconds) {
+        const minutes = Math.floor(seconds / 60);
+        const remainingSeconds = seconds % 60;
+
+        return (
+            `${String(minutes).padStart(2, "0")}:` +
+            `${String(remainingSeconds).padStart(2, "0")}`
+        );
+    }
+
+    function updateTimerDisplay() {
+        allById("timerDisplay").forEach(element => {
+            element.textContent = formatTimer(timerRemaining);
+        });
+
+        const startButton = byId("timerStart");
+
+        if (startButton) {
+            startButton.textContent = timerRunning
+                ? "Pause"
+                : timerRemaining === 0
+                    ? "Start again"
+                    : "Start focus";
+        }
+
+        $$(".timer-preset", page).forEach(button => {
+            const selected =
+                Number(button.dataset.minutes) * 60 === timerDuration;
+
+            button.classList.toggle("active", selected);
+        });
+    }
+
+    function setTimerStatus(message) {
+        const status = byId("timerStatus");
+
+        if (status) {
+            status.textContent = message;
+        }
+    }
+
+    function stopTimerInterval() {
+        if (timerInterval !== null) {
+            clearInterval(timerInterval);
+            timerInterval = null;
+        }
+
+        timerRunning = false;
+    }
+
+    function resetTimer() {
+        stopTimerInterval();
+
+        timerRemaining = timerDuration;
+
+        updateTimerDisplay();
+
+        setTimerStatus("Ready for a focused study session");
+    }
+
+    function completeFocusSession() {
+        stopTimerInterval();
+
+        timerRemaining = 0;
+        updateTimerDisplay();
+
+        recordStudyMinutes(
+            Math.round(timerDuration / 60),
+            todayISO(),
+            "focus-timer"
+        );
+
+        saveData();
+        renderStatistics();
+
+        setTimerStatus("Focus session completed. Well done!");
+
+        showToast("Focus session completed. Study time recorded.");
+    }
+
+    function timerTick() {
+        if (!timerRunning) return;
+
+        timerRemaining = Math.max(0, timerRemaining - 1);
+
+        updateTimerDisplay();
+
+        if (timerRemaining <= 0) {
+            completeFocusSession();
+        }
+    }
+
+    function startOrPauseTimer() {
+        if (timerRunning) {
+            stopTimerInterval();
+
+            setTimerStatus("Timer paused");
+            updateTimerDisplay();
+
+            return;
+        }
+
+        if (timerRemaining <= 0) {
+            timerRemaining = timerDuration;
+        }
+
+        timerRunning = true;
+
+        setTimerStatus("Stay focused. You've got this!");
+
+        updateTimerDisplay();
+
+        timerInterval = setInterval(timerTick, 1000);
+    }
+
+    function selectTimerDuration(minutes) {
+        const value = Number(minutes);
+
+        if (![25, 45, 60].includes(value)) return;
+
+        stopTimerInterval();
+
+        timerDuration = value * 60;
+        timerRemaining = timerDuration;
+
+        setTimerStatus("Ready for a focused study session");
+
+        updateTimerDisplay();
+    }
+
+    function initialiseTimer() {
+        byId("timerStart")?.addEventListener(
+            "click",
+            startOrPauseTimer
+        );
+
+        byId("timerReset")?.addEventListener(
+            "click",
+            resetTimer
+        );
+
+        $$(".timer-preset", page).forEach(button => {
+            button.addEventListener("click", () => {
+                selectTimerDuration(button.dataset.minutes);
+            });
+        });
+
+        updateTimerDisplay();
+    }
+
+    /* -------------------------
+       MODAL EVENT HANDLING
+    ------------------------- */
+
+    function initialiseModalEvents() {
+        $$("[data-close]", page).forEach(button => {
+            button.addEventListener("click", () => {
+                closeModal(button.dataset.close);
+            });
+        });
+
+        $$(".modal", page).forEach(modal => {
+            modal.addEventListener("click", event => {
+                if (event.target === modal) {
+                    closeModal(modal.id);
+                }
+            });
+        });
+
+        document.addEventListener("keydown", event => {
+            if (event.key === "Escape") {
+                closeAllModals();
+            }
+        });
+    }
+
+    /* -------------------------
+       THEME EVENT
+    ------------------------- */
+
+    function initialiseThemeEvents() {
+        byId("themeToggle")?.addEventListener("click", () => {
+            const current = page.dataset.theme || "light";
+
+            applyTheme(current === "dark" ? "light" : "dark");
+        });
+    }
+
+    /* -------------------------
+       WELCOME BUTTON
+    ------------------------- */
+
+    function initialiseWelcomeButton() {
+        byId("startLearning")?.addEventListener("click", () => {
+            if (data.courses.length) {
+                showTab("courses");
+            } else {
+                openCourseForm();
+            }
+        });
+    }
+
+    /* -------------------------
+       RENDER EVERYTHING
+    ------------------------- */
+
+    function renderAll() {
+        renderCourses();
+        renderSessions();
+        renderResources();
+        renderStatistics();
+    }
+
+    /* -------------------------
+       APPLICATION STARTUP
+    ------------------------- */
+
+    function initialiseStudyPage() {
+        loadData();
+
+        initialiseTheme();
+        initialiseTabs();
+
+        initialiseThemeEvents();
+        initialiseWelcomeButton();
+
+        initialiseCourseEvents();
+        initialiseSessionEvents();
+        initialiseResourceEvents();
+        initialiseTargetEvents();
+
+        initialiseTimer();
+        initialiseModalEvents();
+
+        renderAll();
+
+        console.info("LifeTrack Study & Learning initialised.");
+    }
+
+    /* -------------------------
+       START
+    ------------------------- */
+
+    if (document.readyState === "loading") {
+        document.addEventListener(
+            "DOMContentLoaded",
+            initialiseStudyPage,
+            { once: true }
+        );
+    } else {
+        initialiseStudyPage();
+    }
+
+})();
