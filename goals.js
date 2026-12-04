@@ -574,7 +574,7 @@
         console.error(error);
         setSync(false, "Sync issue");
         setAlert(`We could not load your goal records: ${error.message || "Please refresh and try again."}`, true);
-        $("goals-loading").remove();
+        
       }
     });
     if (window.lifeTrackUser?.id) {
