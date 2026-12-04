@@ -3,6 +3,11 @@
   "use strict";
   const db=window.lifeTrackSupabase,$=id=>document.getElementById(id);
   const RANK={standard:1,advanced:2,pro:3};
+  // Prevent a stalled network request from leaving the boot screen visible forever.
+  const withTimeout=(promise,label,ms=15000)=>new Promise((resolve,reject)=>{
+    const timer=setTimeout(()=>reject(new Error(`${label} timed out. Check your connection and Supabase configuration, then refresh the page.`)),ms);
+    Promise.resolve(promise).then(value=>{clearTimeout(timer);resolve(value);},error=>{clearTimeout(timer);reject(error);});
+  });
   const state={user:null,plan:"standard",subscription:null,goals:[],milestones:[],progress:[],reviews:[],attachments:[],budgets:[],dependencies:[],selected:null,filter:"active",step:1,busy:false};
   const templates={
     learning:{title:"Build a learning habit",category:"Education & learning",goal_type:"short_term",target_value:30,unit:"study sessions",description:"Build a consistent learning practice and complete a defined learning target.",why_it_matters:"Learning creates new opportunities and strengthens my skills.",success_criteria:"Complete 30 focused study sessions.",action_plan:"Choose a learning resource, set a weekly study schedule and complete the first session.",priority:"high"},
@@ -18,12 +23,16 @@
   const progressOf=g=>Math.max(0,Math.min(100,Math.round((Number(g.current_value||0)/Math.max(Number(g.target_value||0),1))*100)));
   function toast(msg,error=false){const el=$("goals-toast");el.textContent=msg;el.style.background=error?"#9d3345":"#172235";el.classList.add("show");clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove("show"),3000);}
   function alertBox(msg,error=false){const el=$("goals-alert");el.hidden=!msg;el.textContent=msg||"";el.style.background=error?"#fff0f1":"#fff4df";el.style.color=error?"#9d3345":"#865b16";}
+  function revealApp(){
+    $("app-loading").hidden=true;
+    const app=$("app-container");app.hidden=false;app.classList.add("ready");
+  }
   function setSync(ok,label){$("connection-label").textContent=label;$("sync-dot").style.background=ok?"#25a47e":"#d69b35";}
   function requirePlan(plan){if(can(plan))return true;toast(`${plan[0].toUpperCase()+plan.slice(1)} access is required. Your plan cannot use this feature.`,true);return false;}
   function isActiveSubscription(row){if(!row||String(row.status).toLowerCase()!=="active")return false;const now=Date.now();return(!row.starts_at||new Date(row.starts_at).getTime()<=now)&&(!row.ends_at||new Date(row.ends_at).getTime()>now);}
   async function resolveSubscription(){
     // Resolve the current plan from the user's own subscription row, never from editable metadata/local storage.
-    const {data,error}=await db.from("subscriptions").select("*").eq("user_id",state.user.id).order("created_at",{ascending:false}).limit(10);
+    const {data,error}=await withTimeout(db.from("subscriptions").select("*").eq("user_id",state.user.id).order("created_at",{ascending:false}).limit(10),"Subscription verification",12000);
     if(error)throw error;
     const rows=(data||[]).filter(isActiveSubscription).sort((a,b)=>new Date(b.starts_at||0)-new Date(a.starts_at||0));
     state.subscription=rows[0]||null;
@@ -46,13 +55,13 @@
     document.querySelectorAll("[data-requires]").forEach(el=>{el.hidden=!can(el.dataset.requires);});
   }
   async function loadGoals(){
-    const {data,error}=await db.from("goals").select("*").eq("user_id",state.user.id).order("created_at",{ascending:false});if(error)throw error;state.goals=data||[];
+    const {data,error}=await withTimeout(db.from("goals").select("*").eq("user_id",state.user.id).order("created_at",{ascending:false}),"Loading your goals",15000);if(error)throw error;state.goals=data||[];
     const ids=state.goals.map(g=>g.id);state.milestones=[];state.progress=[];state.reviews=[];state.attachments=[];state.budgets=[];state.dependencies=[];
     if(!ids.length)return;
     const jobs=[db.from("goal_progress_entries").select("*").eq("user_id",state.user.id).in("goal_id",ids).order("recorded_at",{ascending:false})];
     if(can("advanced")){jobs.push(db.from("goal_milestones").select("*").eq("user_id",state.user.id).in("goal_id",ids).order("position"));jobs.push(db.from("goal_reviews").select("*").eq("user_id",state.user.id).in("goal_id",ids).order("review_date",{ascending:false}));jobs.push(db.from("goal_attachments").select("*").eq("user_id",state.user.id).in("goal_id",ids).order("created_at",{ascending:false}));}
     if(can("pro")){jobs.push(db.from("goal_budgets").select("*").eq("user_id",state.user.id).in("goal_id",ids).order("created_at",{ascending:false}));jobs.push(db.from("goal_dependencies").select("*").eq("user_id",state.user.id).in("goal_id",ids));}
-    const results=await Promise.all(jobs);results.forEach(r=>{if(r.error)throw r.error;});state.progress=results[0].data||[];
+    const results=await withTimeout(Promise.all(jobs),"Loading goal details",15000);results.forEach(r=>{if(r.error)throw r.error;});state.progress=results[0].data||[];
     if(can("advanced")){state.milestones=results[1].data||[];state.reviews=results[2].data||[];state.attachments=results[3].data||[];}
     if(can("pro")){state.budgets=results[4].data||[];state.dependencies=results[5].data||[];}
   }
@@ -137,10 +146,34 @@
   }
   async function start(user){
     if(!user?.id||state.busy)return;state.busy=true;state.user=user;
-    try{await resolveSubscription();renderPlan();const name=user.user_metadata?.username||user.user_metadata?.full_name||user.email?.split("@")[0]||"Your account";$("sidebar-user-name").textContent=name;$("profile-avatar").textContent=name.charAt(0).toUpperCase();$("topbar-avatar").textContent=name.charAt(0).toUpperCase();await loadGoals();renderAll();setSync(true,"Synced");$("app-loading").hidden=true;$("app-container").hidden=false;}
-    catch(err){console.error("LifeTrack goals initialization:",err);setSync(false,"Access check failed");alertBox(err.message||"Could not verify your subscription or load goals.",true);$("goal-grid").innerHTML="<div class=\"gl-empty\">Your account could not be verified. Please open Subscription or sign in again.</div>";$("app-loading").hidden=true;$("app-container").hidden=false;}
+    try{await resolveSubscription();renderPlan();const name=user.user_metadata?.username||user.user_metadata?.full_name||user.email?.split("@")[0]||"Your account";$("sidebar-user-name").textContent=name;$("profile-avatar").textContent=name.charAt(0).toUpperCase();$("topbar-avatar").textContent=name.charAt(0).toUpperCase();await loadGoals();renderAll();setSync(true,"Synced");revealApp();}
+    catch(err){console.error("LifeTrack goals initialization:",err);setSync(false,"Access check failed");alertBox(err.message||"Could not verify your subscription or load goals.",true);$("goal-grid").innerHTML="<div class=\"gl-empty\">Your account could not be verified. Please open Subscription or sign in again.</div>";revealApp();}
     finally{state.busy=false;}
   }
-  async function init(){if(!db){$("app-loading").hidden=true;$("app-container").hidden=false;alertBox("Supabase client is unavailable. Check supabase.js.",true);return;}if(localStorage.getItem("lifetrack-theme")==="dark")document.body.classList.add("dark-theme");bind();if(window.lifeTrackUser?.id)start(window.lifeTrackUser);}
+  async function init(){
+    if(!db){revealApp();alertBox("Supabase client is unavailable. Check supabase.js and confirm the Supabase CDN loaded.",true);return;}
+    if(localStorage.getItem("lifetrack-theme")==="dark")document.body.classList.add("dark-theme");
+    bind();
+    if(window.lifeTrackUser?.id){start(window.lifeTrackUser);return;}
+    // auth-guard.js normally dispatches lifetrack:ready. This fallback covers a missed
+    // event or a delayed guard without relying on event timing alone.
+    window.setTimeout(async()=>{
+      if(state.user||state.busy)return;
+      try{
+        const {data,error}=await withTimeout(db.auth.getSession(),"Checking your sign-in session",8000);
+        if(error)throw error;
+        const user=data?.session?.user;
+        if(user){start(user);return;}
+        revealApp();
+        setSync(false,"Sign-in required");
+        alertBox("Your sign-in session could not be found. Please sign in again, then reopen Goals & milestones.",true);
+      }catch(err){
+        console.error("LifeTrack goals session fallback:",err);
+        revealApp();
+        setSync(false,"Connection check failed");
+        alertBox(err.message||"LifeTrack could not check your sign-in session. Please refresh and try again.",true);
+      }
+    },4000);
+  }
   document.addEventListener("DOMContentLoaded",init);
 })();
