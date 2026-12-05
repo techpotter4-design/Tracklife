@@ -1546,26 +1546,12 @@
     /* =====================================================
        AUTHENTICATION AND STARTUP
     ===================================================== */
+   
 
     async function startJournal(user) {
         if (!user || !supabase) return;
 
         state.user = user;
-
-        const metadata = {
-            ...(user.app_metadata || {}),
-            ...(user.user_metadata || {})
-        };
-
-        const possiblePlan = String(
-            metadata.plan ||
-            metadata.subscription_plan ||
-            "standard"
-        ).toLowerCase();
-
-        state.plan = PLAN_LEVEL[possiblePlan]
-            ? possiblePlan
-            : "standard";
 
         initializeTheme();
         initializeNavigation();
@@ -1581,12 +1567,13 @@
         showConnectionStatus();
 
         loadPreferences();
-        applyTierAccess();
 
-        try {
-            await loadProfile();
-            await loadJournalData();
+try {
+    await loadSubscriptionPlan();
+    applyTierAccess();
 
+    await loadProfile();
+    await loadJournalData();
             showApp();
         } catch (error) {
             console.error("Journal startup:", error);
