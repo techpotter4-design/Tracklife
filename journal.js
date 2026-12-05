@@ -170,30 +170,31 @@
     };
 
     const DB_TYPE_MAP = {
-        free_write: "free_write",
-        daily_reflection: "daily_reflection",
-        gratitude: "gratitude",
-        thought_record: "thought_record",
-        expressive_writing: "expressive_writing",
-        self_compassion: "self_compassion",
-        letter: "letter",
-        dream: "dream",
-        idea: "idea",
-        decision: "decision",
-        prayer_reflection: "prayer_reflection",
-        memory: "memory",
-        work_reflection: "work_reflection",
-        relationship_reflection: "relationship_reflection",
+    free_write: "free_write",
+    daily_reflection: "daily_reflection",
+    gratitude: "gratitude",
+    thought_record: "thought_record",
+    expressive_writing: "expressive_writing",
+    self_compassion: "self_compassion",
+    letter: "letter",
+    dream: "dream",
+    idea: "idea",
+    decision: "decision",
+    prayer_reflection: "prayer_reflection",
+    memory: "memory",
+    work_reflection: "work_reflection",
+    relationship_reflection: "relationship_reflection",
 
-        // These page formats are stored as "other" because
-        // the current database constraint does not include them.
-        goal_reflection: "other",
-        stress_reflection: "other",
-        behavior_reflection: "other",
-        weekly_review: "other",
-        custom: "other",
-        other: "other"
-    };
+    // These types are supported by the database.
+    stress_reflection: "stress_reflection",
+    behavior_reflection: "behavior_reflection",
+    weekly_review: "weekly_review",
+    custom: "custom",
+
+    // No separate database type exists for this one.
+    goal_reflection: "other",
+    other: "other"
+};
 
     /* =====================================================
        GENERAL HELPERS
@@ -1864,27 +1865,62 @@ try {
     }
 
     function restoreTodayCheckin() {
-        const today = dateKey();
+    const today = dateKey();
 
-        const checkin = (state.checkins || []).find(item =>
-            item.checkin_date === today
-        );
+    const checkin = (state.checkins || []).find(item =>
+        item.checkin_date === today
+    );
 
-        if (!checkin) return;
+    if (!checkin) return;
 
-        const values = {
-            mood: checkin.mood,
-            energy: checkin.energy,
-            stress: checkin.stress,
-            sleep: checkin.sleep_quality
-        };
+    const values = {
+        mood: checkin.mood_score,
+        energy: checkin.energy_score,
+        stress: checkin.stress_score,
+        sleep: checkin.sleep_quality
+    };
 
-        Object.entries(values).forEach(([name, value]) => {
-            const input = $(`${name}-score`);
-            const output = $(`${name}-value`);
+    Object.entries(values).forEach(([name, value]) => {
+        const input = $(`${name}-score`);
+        const output = $(`${name}-value`);
 
-            if (!input || value == null) return;
+        if (!input || value == null) return;
 
+        const displayValue = name === "sleep"
+            ? Number(value)
+            : Math.max(1, Math.min(5, Math.round(Number(value) / 2)));
+
+        input.value = displayValue;
+
+        if (output) {
+            output.textContent = `${displayValue} / 5`;
+        }
+    });
+
+    // Restore the saved emotions.
+    const savedEmotions = Array.isArray(checkin.emotions)
+        ? checkin.emotions
+        : [];
+
+    document.querySelectorAll("#emotion-options [data-emotion]")
+        .forEach(button => {
+            const selected = savedEmotions.includes(
+                button.dataset.emotion
+            );
+
+            button.classList.toggle("active", selected);
+            button.setAttribute("aria-pressed", String(selected));
+        });
+
+    // Restore the saved note.
+    const note = $("checkin-note");
+
+    if (note) {
+        note.value = checkin.note || "";
+    }
+
+    setText("checkin-state", "Today's saved check-in is loaded.");
+                                   }
             // Mood, energy and stress are stored on a 1–10 scale.
             const displayValue = name === "sleep"
                 ? Number(value)
