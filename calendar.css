@@ -50,3 +50,8 @@
 @media(max-width:760px){.calendar-layout{grid-template-columns:1fr}.calendar-side-column{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.calendar-panel-heading{flex-direction:column}.calendar-heading-actions{flex-wrap:wrap}.calendar-welcome-actions{width:100%;justify-content:space-between}.calendar-day-cell{min-height:80px}}
 @media(max-width:520px){.calendar-side-column{grid-template-columns:1fr}.calendar-metrics{gap:9px}.metric-card{padding:13px}.calendar-view-button{padding:8px 7px}.calendar-panel-heading h2{font-size:17px}.calendar-day-cell{min-height:66px;padding:5px 3px}.calendar-event-chip{font-size:8px}.form-grid{grid-template-columns:1fr}}
 @media print{.sidebar,.topbar,.calendar-welcome-actions,.calendar-heading-actions,.calendar-toolbar button,.calendar-filters,.calendar-side-column,.selected-day-section,.calendar-footer{display:none!important}.calendar-layout{display:block}.panel,.metric-card{box-shadow:none;break-inside:avoid}.calendar-content{max-width:none}}
+
+/* Fix: make the Calendar page visible */
+.calendar-page .shell {
+    display: block;
+}
