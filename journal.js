@@ -2324,28 +2324,7 @@
   }
 
   /* =======================================================
-     INITIAL DATA LOAD
-  ======================================================= */
 
-                     async function loadInitialData() {
-    try {
-      await Promise.all([
-        loadEntries(),
-        loadCheckins(),
-        loadPreferences()
-      ]);
-
-      await loadTemplates();
-
-      updateDashboard();
-      renderHistory();
-      loadInsights();
-      applyTierAccess();
-
-    } catch (error) {
-      showToast(getErrorMessage(error), "error");
-    }
-                     }
   /* =======================================================
      INSIGHTS FILTER
   ======================================================= */
