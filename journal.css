@@ -1119,4 +1119,241 @@
     background: var(--surface);
     color: var(--ink);
     box-shadow: 0 12px 35px rgba(0,0,0,.16);
-    font-size: 
+    font-size:
+10px;
+    line-height: 1.5;
+}
+
+.journal-toast button {
+    flex: 0 0 auto;
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    font-size: 18px;
+}
+
+/* ACCESSIBILITY */
+
+.journal-page button:focus-visible,
+.journal-page a:focus-visible,
+.journal-page input:focus-visible,
+.journal-page select:focus-visible,
+.journal-page textarea:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .journal-page *,
+    .journal-page *::before,
+    .journal-page *::after {
+        scroll-behavior: auto !important;
+        animation-duration: .01ms !important;
+        transition-duration: .01ms !important;
+    }
+}
+
+/* TABLET */
+
+@media (max-width: 1050px) {
+    .journal-writing-layout {
+        grid-template-columns: minmax(0, 1.3fr) minmax(210px, .8fr);
+    }
+
+    .journal-stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .toolkit-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .insight-comparison-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .history-toolbar {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .history-search {
+        grid-column: 1 / -1;
+    }
+}
+
+/* MOBILE */
+
+@media (max-width: 760px) {
+    .journal-hero {
+        align-items: flex-start;
+        flex-direction: column;
+        padding: 22px;
+    }
+
+    .journal-hero-actions {
+        width: 100%;
+    }
+
+    .journal-writing-layout,
+    .checkin-layout,
+    .journal-insights-grid,
+    .journal-settings-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .journal-writing-sidebar {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .insight-metric-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .journal-section .section-heading h2 {
+        font-size: 17px;
+    }
+
+    .journal-panel {
+        padding: 16px;
+    }
+}
+
+@media (max-width: 540px) {
+    .journal-hero {
+        padding: 19px;
+        border-radius: 14px;
+    }
+
+    .journal-hero h1 {
+        font-size: 25px;
+    }
+
+    .journal-hero p:not(.eyebrow) {
+        font-size: 10px;
+    }
+
+    .journal-hero-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .journal-hero-actions button {
+        width: 100%;
+        padding: 9px 8px;
+        font-size: 9px;
+    }
+
+    .journal-stats-grid {
+        gap: 9px;
+    }
+
+    .journal-stat-card {
+        padding: 12px;
+    }
+
+    .journal-stat-card strong {
+        font-size: 22px;
+    }
+
+    .journal-stat-card > span {
+        font-size: 8px;
+    }
+
+    .journal-writing-sidebar {
+        grid-template-columns: 1fr;
+    }
+
+    .mood-options {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .guided-tool-grid,
+    .toolkit-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .insight-comparison-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .history-toolbar {
+        grid-template-columns: 1fr;
+    }
+
+    .history-search {
+        grid-column: auto;
+    }
+
+    .editor-footer {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .editor-footer-actions {
+        width: 100%;
+    }
+
+    .editor-footer-actions button {
+        flex: 1;
+    }
+
+    .editor-tools {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .tag-field {
+        width: 100%;
+    }
+
+    .data-action {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .data-action button {
+        width: 100%;
+    }
+
+    .dialog-content {
+        padding: 17px;
+    }
+
+    .dialog-actions {
+        flex-direction: column-reverse;
+    }
+
+    .dialog-actions button {
+        width: 100%;
+    }
+
+    .journal-toast {
+        right: 12px;
+        bottom: 12px;
+    }
+}
+
+@media (max-width: 360px) {
+    .journal-stats-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .journal-hero-actions {
+        grid-template-columns: 1fr;
+    }
+
+    .insight-metric-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .scale-options {
+        gap: 5px;
+    }
+
+    .scale-option {
+        width: 32px;
+        height: 32px;
+    }
+           }
+
