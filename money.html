@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101827">
+  <meta name="description" content="LifeTrack Money Manager — a private Pro financial command centre.">
+  <title>Money Manager | LifeTrack Pro</title>
+  <link rel="icon" type="image/png" href="lifetrack-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="dashboard.css">
+  <link rel="stylesheet" href="money.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script defer src="supabase.js?v=20261205-1"></script>
+  <script defer src="auth-guard.js?v=20261205-1"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <script defer src="money.js?v=20261205-1"></script>
+</head>
+<body class="lt-money-page">
+  <div class="boot-screen" id="money-loading">
+    <div class="boot-mark">L</div><strong>LifeTrack</strong><span>Securing your Pro finance workspace…</span>
+  </div>
+
+  <div class="shell ready" id="money-shell">
+    <div class="mobile-scrim" id="sidebar-overlay"></div>
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="dashboard.html" aria-label="LifeTrack home"><span class="brand-symbol">L</span><span><b>LifeTrack</b><small>YOUR PERSONAL SYSTEM</small></span></a>
+      <div class="profile-mini"><div class="avatar" id="profile-avatar">U</div><div class="profile-mini-copy"><strong id="sidebar-user-name">Your account</strong><span id="sidebar-user-plan">Checking plan…</span></div><span class="online-dot"></span></div>
+      <nav class="nav-groups" aria-label="Main navigation">
+        <div class="nav-group"><p class="nav-label">WORKSPACE</p>
+          <a class="nav-link" href="dashboard.html"><span class="nav-icon">⌂</span><span>Overview</span></a>
+          <a class="nav-link" href="tasks.html"><span class="nav-icon">☷</span><span>Tasks & planning</span></a>
+          <a class="nav-link" href="calendar.html"><span class="nav-icon">▦</span><span>Calendar & scheduling</span></a>
+          <a class="nav-link" href="habits.html"><span class="nav-icon">↗</span><span>Habits & routines</span></a>
+          <a class="nav-link" href="notifications.html"><span class="nav-icon">♧</span><span>Notifications</span></a>
+        </div>
+        <div class="nav-group"><p class="nav-label">LIFE AREAS</p>
+          <a class="nav-link" href="goals.html"><span class="nav-icon">◎</span><span>Goals & milestones</span></a>
+          <a class="nav-link active" href="money.html" aria-current="page"><span class="nav-icon">▤</span><span>Money manager</span><em class="nav-pro">PRO</em></a>
+          <a class="nav-link" href="studying.html"><span class="nav-icon">▦</span><span>Study & learning</span></a>
+          <a class="nav-link" href="journal.html"><span class="nav-icon">◌</span><span>Wellbeing journal</span></a>
+          <a class="nav-link" href="business-career.html"><span class="nav-icon">▧</span><span>Career & business</span></a>
+          <a class="nav-link" href="life-hub.html"><span class="nav-icon">⌂</span><span>Home & life admin</span></a>
+        </div>
+        <div class="nav-group"><p class="nav-label">YOUR ACCOUNT</p>
+          <a class="nav-link" href="settings.html"><span class="nav-icon">⚙</span><span>Settings & profile</span></a>
+          <a class="nav-link" href="pay.html"><span class="nav-icon">◇</span><span>Subscription</span></a>
+        </div>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="plan-box"><div class="plan-box-top"><span>YOUR PLAN</span><span class="plan-status" id="plan-status">VERIFYING</span></div><strong id="subscription-plan">Checking…</strong><p id="subscription-expiry">Verifying subscription</p><a href="pay.html" class="plan-manage">Manage subscription <span>↗</span></a></div>
+        <button class="logout-button" id="logout-button" type="button"><span>↪</span> Sign out</button>
+        <p class="copyright">POTTER TECH CREATION · LIFETRACK</p>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <button class="mobile-menu" id="menu-toggle" type="button" aria-label="Open menu"><span></span><span></span><span></span></button>
+        <div class="breadcrumb"><span>MY WORKSPACE</span><i>/</i><strong>Money Manager</strong></div>
+        <div class="topbar-actions"><div class="sync-indicator"><span class="sync-dot" id="sync-dot"></span><span id="connection-label">Checking account</span></div><button class="icon-button theme-toggle" id="money-theme-toggle" type="button" aria-label="Toggle theme">◐</button><a class="top-avatar" href="settings.html" id="topbar-avatar">U</a></div>
+      </header>
+
+      <div class="money-content" id="money-content" hidden>
+        <section class="money-hero">
+          <div class="money-hero-copy">
+            <p class="money-eyebrow"><span></span> YOUR FINANCIAL COMMAND CENTRE <b>PRO</b></p>
+            <h1>Make every shilling <em>count.</em></h1>
+            <p>One clear view of what comes in, what goes out, what you owe and what you’re building.</p>
+            <div class="money-hero-actions"><button class="mm-btn mm-btn-primary" id="add-transaction-open">＋ Add transaction</button><button class="mm-btn mm-btn-ghost" id="export-csv">↓ Export records</button></div>
+          </div>
+          <div class="money-hero-orb" aria-hidden="true"><div class="orb-ring ring-one"></div><div class="orb-ring ring-two"></div><div class="orb-core"><span>FINANCIAL</span><strong>CLARITY</strong><small>PLAN · TRACK · GROW</small></div></div>
+          <div class="money-hero-footer"><span><i class="mm-live-dot"></i> PRIVATE FINANCIAL WORKSPACE</span><span id="last-updated-label">Your records stay under your account</span></div>
+        </section>
+
+        <section class="mm-toolbar">
+          <div><p class="mm-kicker">OVERVIEW</p><h2>Your money at a glance</h2><p class="mm-muted">A live summary calculated from your saved records.</p></div>
+          <label class="mm-period">PERIOD <select id="period-select"><option value="month">This month</option><option value="last-month">Last month</option><option value="year">This year</option><option value="all">All time</option></select></label>
+        </section>
+
+        <section class="mm-metrics" aria-label="Financial summary">
+          <article class="mm-metric mm-metric-dark"><div class="mm-metric-head"><span>NET CASH FLOW</span><i>↗</i></div><strong id="metric-net">KES 0</strong><p id="metric-net-note">Income minus expenses</p><div class="mm-metric-foot"><span>Current selected period</span><b id="metric-net-change">—</b></div></article>
+          <article class="mm-metric"><div class="mm-metric-head"><span>TOTAL INCOME</span><i class="mm-icon-income">＋</i></div><strong id="metric-income">KES 0</strong><p>Money received in this period</p><div class="mm-metric-foot"><span>Recorded income</span><b class="mm-positive">IN</b></div></article>
+          <article class="mm-metric"><div class="mm-metric-head"><span>TOTAL EXPENSES</span><i class="mm-icon-expense">−</i></div><strong id="metric-expense">KES 0</strong><p>Money spent in this period</p><div class="mm-metric-foot"><span>Recorded spending</span><b class="mm-negative">OUT</b></div></article>
+          <article class="mm-metric"><div class="mm-metric-head"><span>AVAILABLE BALANCE</span><i class="mm-icon-balance">◈</i></div><strong id="metric-balance">KES 0</strong><p>Opening balances plus activity</p><div class="mm-metric-foot"><span>Across active accounts</span><b id="metric-accounts">0 ACCOUNTS</b></div></article>
+        </section>
+
+        <section class="mm-main-grid">
+          <article class="mm-panel mm-cashflow-panel">
+            <div class="mm-panel-head"><div><p class="mm-kicker">CASH FLOW</p><h3>Income vs. expenses</h3><p class="mm-muted">Compare the money coming in with what leaves.</p></div><span class="mm-panel-tag">TREND</span></div>
+            <div class="mm-chart-wrap"><canvas id="cashflow-chart" aria-label="Income and expense chart"></canvas><div class="mm-chart-empty" id="cashflow-empty">Add transactions to build your cash-flow picture.</div></div>
+            <div class="mm-chart-legend"><span><i class="legend-income"></i> Income</span><span><i class="legend-expense"></i> Expenses</span></div>
+          </article>
+          <article class="mm-panel mm-budget-panel">
+            <div class="mm-panel-head"><div><p class="mm-kicker">SPENDING PLAN</p><h3>Budget health</h3><p class="mm-muted">Know what is still safe to spend.</p></div><button class="mm-text-button" data-tab-link="budgets">Manage budgets →</button></div>
+            <div class="mm-budget-total"><div><span>MONTHLY BUDGET</span><strong id="budget-total">KES 0</strong></div><div><span>SPENT SO FAR</span><strong id="budget-spent">KES 0</strong></div></div>
+            <div class="mm-progress-track"><span id="budget-progress"></span></div>
+            <div class="mm-budget-status"><strong id="budget-status">No budget set yet</strong><span id="budget-remaining">Add a budget to begin</span></div>
+            <div class="mm-budget-list" id="budget-preview"><div class="mm-empty-inline">Your category budgets will appear here.</div></div>
+          </article>
+        </section>
+
+        <section class="mm-lower-grid">
+          <article class="mm-panel">
+            <div class="mm-panel-head"><div><p class="mm-kicker">RECENT ACTIVITY</p><h3>Latest transactions</h3><p class="mm-muted">Review and keep your records accurate.</p></div><button class="mm-text-button" data-tab-link="transactions">All transactions →</button></div>
+            <div class="mm-table-wrap"><table class="mm-table"><thead><tr><th>RECORD ID</th><th>DETAILS</th><th>DATE</th><th>ACCOUNT</th><th>AMOUNT</th></tr></thead><tbody id="recent-transactions"><tr><td colspan="4" class="mm-empty-cell">No transactions yet. Add your first record.</td></tr></tbody></table></div>
+          </article>
+          <article class="mm-panel mm-goals-panel">
+            <div class="mm-panel-head"><div><p class="mm-kicker">FUTURE YOU</p><h3>Savings goals</h3><p class="mm-muted">Give every goal a target and a plan.</p></div><button class="mm-text-button" data-tab-link="goals">View goals →</button></div>
+            <div id="goal-preview" class="mm-goal-preview"><div class="mm-empty-inline">Your savings goals will show here.</div></div>
+          </article>
+        </section>
+
+        <section class="mm-workspace">
+          <div class="mm-section-heading"><div><p class="mm-kicker">MONEY WORKSPACE</p><h2>Manage the details</h2><p class="mm-muted">Move between your ledger, budgets, goals, bills, accounts and debt.</p></div></div>
+          <div class="mm-tabs" role="tablist" aria-label="Money management sections">
+            <button class="mm-tab active" data-tab="transactions" role="tab" aria-selected="true">Transactions</button>
+            <button class="mm-tab" data-tab="budgets" role="tab" aria-selected="false">Budgets</button>
+            <button class="mm-tab" data-tab="goals" role="tab" aria-selected="false">Savings goals</button>
+            <button class="mm-tab" data-tab="bills" role="tab" aria-selected="false">Bills & recurring</button>
+            <button class="mm-tab" data-tab="accounts" role="tab" aria-selected="false">Accounts</button>
+            <button class="mm-tab" data-tab="debts" role="tab" aria-selected="false">Debt tracker</button>
+          </div>
+
+          <section class="mm-tab-panel active" data-panel="transactions">
+            <div class="mm-panel mm-ledger-panel">
+              <div class="mm-panel-head mm-ledger-head"><div><p class="mm-kicker">YOUR LEDGER</p><h3>Transactions</h3><p class="mm-muted">Every income and expense, searchable and exportable.</p></div><button class="mm-btn mm-btn-primary mm-btn-small" id="add-transaction-open-2">＋ Add record</button></div>
+              <div class="mm-filters"><input id="transaction-search" type="search" placeholder="Search description, category or reference…"><select id="transaction-type-filter"><option value="all">All types</option><option value="income">Income</option><option value="expense">Expense</option></select><select id="transaction-month-filter"><option value="all">All dates</option><option value="month">This month</option><option value="last-month">Last month</option><option value="year">This year</option></select></div>
+              <div class="mm-table-wrap"><table class="mm-table mm-full-table"><thead><tr><th>RECORD ID</th><th>TRANSACTION</th><th>CATEGORY</th><th>ACCOUNT</th><th>DATE</th><th>TYPE</th><th>AMOUNT</th><th></th></tr></thead><tbody id="transactions-body"><tr><td colspan="8" class="mm-empty-cell">Loading your ledger…</td></tr></tbody></table></div>
+              <div class="mm-table-foot"><span id="transaction-count">0 records</span><span>Amounts are stored as positive values; transaction type determines cash-flow direction.</span></div>
+            </div>
+          </section>
+
+          <section class="mm-tab-panel" data-panel="budgets">
+            <div class="mm-panel">
+              <div class="mm-panel-head"><div><p class="mm-kicker">PLAN BEFORE YOU SPEND</p><h3>Monthly budgets</h3><p class="mm-muted">Set category limits and compare them with actual expenses.</p></div><button class="mm-btn mm-btn-primary mm-btn-small" id="add-budget-open">＋ Create budget</button></div>
+              <div id="budgets-list" class="mm-card-grid"><div class="mm-empty-state">No budgets yet. Create your first monthly spending limit.</div></div>
+            </div>
+          </section>
+
+          <section class="mm-tab-panel" data-panel="goals">
+            <div class="mm-panel">
+              <div class="mm-panel-head"><div><p class="mm-kicker">SAVE WITH PURPOSE</p><h3>Savings goals</h3><p class="mm-muted">Track emergency funds, education, home assets and long-term plans.</p></div><button class="mm-btn mm-btn-primary mm-btn-small" id="add-goal-open">＋ Create goal</button></div>
+              <div id="goals-list" class="mm-card-grid"><div class="mm-empty-state">No savings goals yet.</div></div>
+            </div>
+          </section>
+
+          <section class="mm-tab-panel" data-panel="bills">
+            <div class="mm-panel">
+              <div class="mm-panel-head"><div><p class="mm-kicker">STAY AHEAD</p><h3>Bills & recurring items</h3><p class="mm-muted">Keep regular payments and expected income visible.</p></div><button class="mm-btn mm-btn-primary mm-btn-small" id="add-recurring-open">＋ Add recurring item</button></div>
+              <div id="recurring-list" class="mm-card-grid"><div class="mm-empty-state">No recurring items recorded.</div></div>
+            </div>
+          </section>
+
+          <section class="mm-tab-panel" data-panel="accounts">
+            <div class="mm-panel">
+              <div class="mm-panel-head"><div><p class="mm-kicker">WHERE YOUR MONEY LIVES</p><h3>Accounts & balances</h3><p class="mm-muted">Cash, bank, mobile money, savings and investment accounts.</p></div><button class="mm-btn mm-btn-primary mm-btn-small" id="add-account-open">＋ Add account</button></div>
+              <div id="accounts-list" class="mm-card-grid"><div class="mm-empty-state">Add your first account to start tracking balances.</div></div>
+            </div>
+          </section>
+
+          <section class="mm-tab-panel" data-panel="debts">
+            <div class="mm-panel">
+              <div class="mm-panel-head"><div><p class="mm-kicker">CLEAR THE OBLIGATIONS</p><h3>Debt tracker</h3><p class="mm-muted">Record balances, interest and minimum payments. This is a tracker, not a lender connection.</p></div><button class="mm-btn mm-btn-primary mm-btn-small" id="add-debt-open">＋ Add debt</button></div>
+              <div id="debts-list" class="mm-card-grid"><div class="mm-empty-state">No debts recorded. Add a debt only if you have one to track.</div></div>
+            </div>
+          </section>
+        </section>
+
+        <section class="mm-insight-strip"><div class="mm-insight-mark">✦</div><div><p class="mm-kicker">A BETTER MONEY HABIT</p><strong>Give every shilling a job before it disappears.</strong><span>Record transactions consistently, review your budget weekly and keep your savings goals realistic.</span></div><a href="goals.html">Review life goals ↗</a></section>
+        <footer class="mm-footer"><span>LifeTrack Money Manager · Pro workspace</span><span>Private by account · Data stored in your LifeTrack database</span></footer>
+      </div>
+    </main>
+  </div>
+
+  <div class="mm-access-screen" id="pro-access-screen" hidden>
+    <div class="mm-access-card"><div class="mm-access-icon">◇</div><p class="mm-kicker">LIFETRACK PRO FEATURE</p><h1>Money clarity is a Pro benefit.</h1><p>Money Manager is exclusively available to members with an active Pro subscription. Your records remain protected by database-level access rules.</p><a class="mm-btn mm-btn-primary" href="pay.html">View subscription plans</a><a class="mm-access-back" href="dashboard.html">Return to LifeTrack</a></div>
+  </div>
+
+  <dialog class="mm-dialog" id="transaction-dialog"><form id="transaction-form"><div class="mm-dialog-head"><div><p class="mm-kicker">MONEY LEDGER</p><h2 id="transaction-dialog-title">Add transaction</h2><p>Record the real amount and the date it happened.</p></div><button class="mm-dialog-close" type="button" data-close="transaction-dialog">×</button></div><div class="mm-form-grid"><label class="mm-field">Transaction type<select id="tx-type" required><option value="expense">Expense</option><option value="income">Income</option></select></label><label class="mm-field">Amount<input id="tx-amount" type="number" min="0.01" step="0.01" required placeholder="0.00"></label><label class="mm-field mm-span-2">Description<input id="tx-title" maxlength="140" required placeholder="e.g. Monthly salary, groceries, rent"></label><label class="mm-field">Category<select id="tx-category" required></select></label><label class="mm-field">Account<select id="tx-account" required></select></label><label class="mm-field">Date<input id="tx-date" type="date" required></label><label class="mm-field">Currency<input id="tx-currency" maxlength="3" value="KES" required></label><label class="mm-field mm-span-2">Merchant / source (optional)<input id="tx-merchant" maxlength="140" placeholder="Shop, employer or payment source"></label><label class="mm-field mm-span-2">Notes / reference (optional)<textarea id="tx-notes" rows="3" maxlength="1200" placeholder="Add a reference, purpose or short note"></textarea></label></div><div class="mm-dialog-actions"><button class="mm-btn mm-btn-ghost" type="button" data-close="transaction-dialog">Cancel</button><button class="mm-btn mm-btn-primary" type="submit" id="transaction-submit">Save transaction</button></div></form></dialog>
+
+  <dialog class="mm-dialog" id="account-dialog"><form id="account-form"><div class="mm-dialog-head"><div><p class="mm-kicker">ACCOUNT SETUP</p><h2>Add an account</h2><p>Enter the starting balance you want this tracker to use.</p></div><button class="mm-dialog-close" type="button" data-close="account-dialog">×</button></div><div class="mm-form-grid"><label class="mm-field mm-span-2">Account name<input id="account-name" maxlength="100" required placeholder="e.g. M-PESA, Cash wallet, Bank"></label><label class="mm-field">Account type<select id="account-type"><option value="mobile_money">Mobile money</option><option value="cash">Cash</option><option value="bank">Bank</option><option value="savings">Savings</option><option value="investment">Investment</option><option value="other">Other</option></select></label><label class="mm-field">Currency<input id="account-currency" maxlength="3" value="KES" required></label><label class="mm-field">Opening balance<input id="account-opening" type="number" step="0.01" value="0" required></label><label class="mm-field">Institution (optional)<input id="account-institution" maxlength="100" placeholder="Provider or bank"></label></div><div class="mm-dialog-actions"><button class="mm-btn mm-btn-ghost" type="button" data-close="account-dialog">Cancel</button><button class="mm-btn mm-btn-primary" type="submit">Save account</button></div></form></dialog>
+
+  <dialog class="mm-dialog" id="budget-dialog"><form id="budget-form"><div class="mm-dialog-head"><div><p class="mm-kicker">SPENDING PLAN</p><h2>Create monthly budget</h2><p>Set a category limit for a specific month.</p></div><button class="mm-dialog-close" type="button" data-close="budget-dialog">×</button></div><div class="mm-form-grid"><label class="mm-field">Category<select id="budget-category" required></select></label><label class="mm-field">Monthly limit<input id="budget-amount" type="number" min="0.01" step="0.01" required></label><label class="mm-field">Month<input id="budget-month" type="month" required></label><label class="mm-field">Currency<input id="budget-currency" maxlength="3" value="KES" required></label></div><div class="mm-dialog-actions"><button class="mm-btn mm-btn-ghost" type="button" data-close="budget-dialog">Cancel</button><button class="mm-btn mm-btn-primary" type="submit">Save budget</button></div></form></dialog>
+
+  <dialog class="mm-dialog" id="goal-dialog"><form id="goal-form"><div class="mm-dialog-head"><div><p class="mm-kicker">FUTURE YOU</p><h2>Create savings goal</h2><p>Give a meaningful target a clear amount and deadline.</p></div><button class="mm-dialog-close" type="button" data-close="goal-dialog">×</button></div><div class="mm-form-grid"><label class="mm-field mm-span-2">Goal name<input id="goal-name" maxlength="120" required placeholder="e.g. Emergency fund, exam fees, new bed"></label><label class="mm-field">Target amount<input id="goal-target" type="number" min="0.01" step="0.01" required></label><label class="mm-field">Already saved<input id="goal-saved" type="number" min="0" step="0.01" value="0" required></label><label class="mm-field">Currency<input id="goal-currency" maxlength="3" value="KES" required></label><label class="mm-field">Target date<input id="goal-date" type="date"></label></div><div class="mm-dialog-actions"><button class="mm-btn mm-btn-ghost" type="button" data-close="goal-dialog">Cancel</button><button class="mm-btn mm-btn-primary" type="submit">Save goal</button></div></form></dialog>
+
+  <dialog class="mm-dialog" id="recurring-dialog"><form id="recurring-form"><div class="mm-dialog-head"><div><p class="mm-kicker">REPEATING MONEY</p><h2>Add recurring item</h2><p>Track bills, subscriptions or expected regular income.</p></div><button class="mm-dialog-close" type="button" data-close="recurring-dialog">×</button></div><div class="mm-form-grid"><label class="mm-field mm-span-2">Name<input id="recurring-name" maxlength="120" required placeholder="e.g. Rent, internet, salary"></label><label class="mm-field">Type<select id="recurring-type"><option value="expense">Expense / bill</option><option value="income">Expected income</option></select></label><label class="mm-field">Amount<input id="recurring-amount" type="number" min="0.01" step="0.01" required></label><label class="mm-field">Frequency<select id="recurring-frequency"><option value="weekly">Weekly</option><option value="monthly" selected>Monthly</option><option value="quarterly">Quarterly</option><option value="yearly">Yearly</option></select></label><label class="mm-field">Next due date<input id="recurring-date" type="date" required></label><label class="mm-field">Currency<input id="recurring-currency" maxlength="3" value="KES" required></label></div><div class="mm-dialog-actions"><button class="mm-btn mm-btn-ghost" type="button" data-close="recurring-dialog">Cancel</button><button class="mm-btn mm-btn-primary" type="submit">Save recurring item</button></div></form></dialog>
+
+  <dialog class="mm-dialog" id="debt-dialog"><form id="debt-form"><div class="mm-dialog-head"><div><p class="mm-kicker">LIABILITY TRACKING</p><h2>Add debt</h2><p>Track what is outstanding and what payment is expected.</p></div><button class="mm-dialog-close" type="button" data-close="debt-dialog">×</button></div><div class="mm-form-grid"><label class="mm-field mm-span-2">Debt / lender name<input id="debt-name" maxlength="120" required placeholder="e.g. Personal loan, shop credit"></label><label class="mm-field">Original amount<input id="debt-original" type="number" min="0.01" step="0.01" required></label><label class="mm-field">Current balance<input id="debt-balance" type="number" min="0" step="0.01" required></label><label class="mm-field">Interest rate % (optional)<input id="debt-interest" type="number" min="0" max="100" step="0.01"></label><label class="mm-field">Minimum payment<input id="debt-minimum" type="number" min="0" step="0.01" value="0"></label><label class="mm-field">Next due date<input id="debt-date" type="date"></label><label class="mm-field">Currency<input id="debt-currency" maxlength="3" value="KES" required></label></div><div class="mm-dialog-actions"><button class="mm-btn mm-btn-ghost" type="button" data-close="debt-dialog">Cancel</button><button class="mm-btn mm-btn-primary" type="submit">Save debt</button></div></form></dialog>
+
+  <div class="mm-toast" id="money-toast" role="status" aria-live="polite"></div>
+  <div class="mm-alert" id="money-alert" role="alert" hidden></div>
+</body>
+</html>
