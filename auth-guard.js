@@ -283,20 +283,22 @@ plan: subscription?.plan || "expired"
             }
 
             const subscription = await getActiveSubscription(
-                user.id
-            );
+    user.id
+);
 
-            if (!subscription) {
-                redirectTo("pay.html");
-                return;
-            }
+if (!subscription) {
+    redirectTo("pay.html");
+    return;
+}
 
-            if (!isSubscriptionValid(subscription)) {
-                redirectTo("pay.html");
-                return;
-            }
+if (!isSubscriptionValid(subscription)) {
+    redirectTo("pay.html");
+    return;
+}
 
-            initializeUser(user, subscription);
+initializeUser(user, subscription);
+
+         
 
         } catch (error) {
             console.error(
