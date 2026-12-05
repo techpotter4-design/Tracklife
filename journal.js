@@ -1358,86 +1358,111 @@
        INSIGHTS AND CUSTOM TEMPLATE DISPLAY
     ===================================================== */
 
-    function renderInsights() {
-        const checkins = state.checkins || [];
+    
+function renderInsights() {
+    const checkins = state.checkins || [];
 
-        setText("insight-total-checkins", checkins.length);
+    setText("insight-total-checkins", checkins.length);
 
-        const range = $("insight-range")?.value || "30";
+    const range = $("insight-range")?.value || "30";
 
-        const cutoff = new Date();
-        cutoff.setDate(cutoff.getDate() - Number(range));
+    const cutoff = new Date();
+    cutoff.setDate(cutoff.getDate() - Number(range));
 
-        const filtered = checkins.filter(item => {
-            return new Date(item.checkin_date) >= cutoff;
-        });
+    const filtered = checkins.filter(item => {
+        return new Date(item.checkin_date) >= cutoff;
+    });
 
-        const average = key => {
-            if (!filtered.length) return "—";
+    const average = key => {
+        const validRecords = filtered.filter(item =>
+            item[key] !== null &&
+            item[key] !== undefined &&
+            Number.isFinite(Number(item[key]))
+        );
 
-            const total = filtered.reduce(
-                (sum, item) => sum + Number(item[key] || 0),
-                0
-            );
+        if (!validRecords.length) return "—";
 
-            return (total / filtered.length).toFixed(1);
-        };
+        const total = validRecords.reduce(
+            (sum, item) => sum + Number(item[key]),
+            0
+        );
 
-        setText("insight-average-mood", average("mood"));
-        setText("insight-average-energy", average("energy"));
-        setText("insight-average-stress", average("stress"));
+        return (total / validRecords.length).toFixed(1);
+    };
+
+    // Use the actual Supabase database column names.
+    setText("insight-average-mood", average("mood_score"));
+    setText("insight-average-energy", average("energy_score"));
+    setText("insight-average-stress", average("stress_score"));
+}
+
+function renderCustomTemplates() {
+    const container = $("custom-template-list");
+    if (!container) return;
+
+    const templates = state.templates || [];
+
+    if (!templates.length) {
+        container.innerHTML =
+            '<p class="empty-state">No custom templates yet.</p>';
+        return;
     }
 
-    function renderCustomTemplates() {
-        const container = $("custom-template-list");
-        if (!container) return;
+    container.innerHTML = templates.map(template => `
+        <article class="template-card">
+            <div>
+                <h3>${escapeHTML(template.title || "Untitled template")}</h3>
+                <p>${escapeHTML(template.description || "")}</p>
+            </div>
 
-        const templates = state.templates || [];
+            <button
+                type="button"
+                class="journal-btn secondary-btn"
+                data-template-id="${escapeAttr(template.id)}"
+            >
+                Use template
+            </button>
+        </article>
+    `).join("");
 
-        if (!templates.length) {
-            container.innerHTML =
-                '<p class="empty-state">No custom templates yet.</p>';
-            return;
-        }
+    container.querySelectorAll("[data-template-id]")
+        .forEach(button => {
+            button.addEventListener("click", () => {
+                const template = templates.find(
+                    item => String(item.id) === button.dataset.templateId
+                );
 
-        container.innerHTML = templates.map(template => `
-            <article class="template-card">
-                <div>
-                    <h3>${escapeHTML(template.title || "Untitled template")}</h3>
-                    <p>${escapeHTML(template.description || "")}</p>
-                </div>
-                <button
-                    type="button"
-                    class="journal-btn secondary-btn"
-                    data-template-id="${escapeAttr(template.id)}"
-                >
-                    Use template
-                </button>
-            </article>
-        `).join("");
+                if (!template) return;
 
-        container.querySelectorAll("[data-template-id]")
-            .forEach(button => {
-                button.addEventListener("click", () => {
-                    const template = templates.find(
-                        item => String(item.id) === button.dataset.templateId
-                    );
+                // Custom templates are Pro-only.
+                if (!requireFeature("pro")) return;
 
-                    if (!template) return;
-                    if (!requireFeature("pro")) return;
+                openNewEntry();
 
-                    openNewEntry();
+                // Ensure the entry is saved as a custom entry.
+                $("entry-type").value = "custom";
 
-                    $("entry-title").value = template.title || "";
-$("entry-content").value =
-    (template.prompts ||
-        (template.prompt ? [template.prompt] : [])
-    ).join("\n\n");
+                $("entry-title").value = template.title || "";
 
-                    updateWordCount();
-                });
+                const prompts = Array.isArray(template.prompts)
+                    ? template.prompts
+                    : template.prompt
+                        ? [template.prompt]
+                        : [];
+
+                $("entry-content").value = prompts.join("\n\n");
+
+                $("entry-content").dispatchEvent(
+                    new Event("input", { bubbles: true })
+                );
+
+                updateWordCount();
+
+                $("entry-content").focus();
             });
-    }
+        });
+}
+   
 
     /* =====================================================
        DIALOGS AND PAGE EVENTS
