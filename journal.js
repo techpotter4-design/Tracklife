@@ -2136,7 +2136,7 @@
         user_id: currentUser.id,
         reminder_enabled: Boolean($("reminder-enabled")?.checked),
         reminder_time: $("reminder-time")?.value || "20:00",
-        weekly_review_day: $("weekly-review-day")?.value || "sunday",
+        weekly_review_day: Number($("weekly-review-day")?.value ?? 0),
         updated_at: new Date().toISOString()
       };
 
