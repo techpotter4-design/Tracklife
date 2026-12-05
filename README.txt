@@ -1,42 +1,31 @@
-LifeTrack Journal JavaScript delivery
+LIFETRACK JOURNAL — FRESH FILE PACKAGE
 
-Files:
-- journal.js: fresh implementation for the existing journal.html.
-- No HTML, CSS, Supabase schema, or GitHub files were modified.
+Files
+- journal.html: Journal page markup.
+- journal.css: Responsive page styling.
+- journal.js: Journal functionality and Supabase integration.
 
-Install:
-1. Extract journal.js from this ZIP.
-2. Replace the existing journal.js with this file.
-3. Keep the script order already present in journal.html:
-   Supabase CDN -> supabase.js -> auth-guard.js -> defer journal.js
-4. Keep Chart.js loaded on the page as it is currently included at the bottom of journal.html.
-5. Deploy the updated journal.js through your normal Wasmer/GitHub workflow.
+INSTALLATION
+1. Upload journal.html, journal.css, and journal.js to the same folder as the existing LifeTrack supabase.js file.
+2. Replace the existing Journal files when prompted.
+3. Keep supabase.js unchanged. The page loads the Supabase JS v2 library, then supabase.js, then journal.js.
+4. Confirm the HTML stylesheet reference points to journal.css in the same folder.
+5. Open the Journal page while signed in and test creating, editing, favoriting, archiving, and exporting an entry.
 
-Subscription access:
-- Standard: free writing, daily reflections, gratitude, check-ins, history, basic insights, export.
-- Advanced: Standard plus CBT thought records, stress/trigger reflections, self-compassion, behaviour reflections, weekly reviews, and advanced analytics.
-- Pro: Advanced plus custom templates and reusable custom writing prompts.
-- The script verifies the signed-in Supabase user and the active row in public.subscriptions. It never reads a plan from localStorage.
-- Paid-only panels are hidden until verification succeeds. Protected actions also check the verified tier.
-- Supabase RLS policies remain authoritative. No client-side check replaces RLS.
+DATABASE / SQL
+The existing Journal tables and policies were inspected. This package uses the existing tables:
+- wellbeing_journal_entries
+- wellbeing_journal_checkins
+- wellbeing_journal_templates
+- wellbeing_journal_preferences
 
-Schema checks performed (read-only):
-- Confirmed the actual columns and constraints for profiles, subscriptions, and all four wellbeing journal tables.
-- Confirmed subscription plan values are standard, advanced, and pro; active status and starts_at/ends_at are validated.
-- Confirmed the journal entry and template entry_type constraints.
-- Confirmed a unique index exists on wellbeing_journal_checkins(user_id, checkin_date), so the requested upsert conflict target is supported.
-- Confirmed the existing RLS policies enforce ownership and plan eligibility for journal entries and Pro-only access for templates.
-- Confirmed wellbeing_journal_preferences has no DELETE policy; deletion resets its supported values rather than attempting a forbidden delete.
-- goal_reflection is mapped to the accepted database entry_type "other".
-- Journal history and export load records in pages rather than silently stopping at the first 500 rows.
+No SQL migration is included because no additional schema change was identified as required for this build. No live database changes were made.
 
-Important database behaviour:
-The current journal-entry RLS policies apply plan eligibility to SELECT, UPDATE, and DELETE as well as INSERT. If an account is downgraded, older Advanced/Pro entries may be hidden or undeletable until the required plan is active again. This is an existing database-policy behaviour; this delivery does not change it.
+SUBSCRIPTION ACCESS
+The page checks the user's feature plan and relies on the existing database RLS policies for server-side access enforcement. Keep the existing subscriptions and lifetrack_has_feature_plan database setup intact.
 
-Verification performed:
-- JavaScript syntax check passed with Node.js (node --check).
-- Static references to existing HTML IDs were compared against the current journal.html; no missing static byId selectors were found.
-- Existing HTML and CSS were left unchanged.
+VALIDATION NOTE
+The JavaScript syntax check passed with Node.js. This package has not been verified in a signed-in browser session against the live Supabase project. Complete an end-to-end test after uploading.
 
-Testing limitation:
-The file has not been run in a real signed-in browser session against the Wasmer deployment. Test with Standard, Advanced, and Pro accounts, including creating/editing/deleting entries and a same-day check-in update, before treating it as fully production-tested.
+GITHUB / DEPLOYMENT
+These files have not been committed, pushed, or deployed. Upload/commit them through your normal GitHub workflow.

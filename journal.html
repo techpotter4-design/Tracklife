@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101827">
+  <title>Journal | LifeTrack</title>
+  <link rel="stylesheet" href="journal.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase.js"></script>
+  <script defer src="journal.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="index.html"><span class="brand-mark">L</span><span>LifeTrack</span></a>
+      <div class="side-label">WORKSPACE</div>
+      <nav class="side-nav" aria-label="Main navigation">
+        <a href="dashboard.html"><span>⌂</span> Overview</a>
+        <a href="goals.html"><span>◎</span> Goals &amp; milestones</a>
+        <a href="habits.html"><span>◷</span> Habits</a>
+        <a href="routines.html"><span>▤</span> Routines</a>
+        <a href="calendar.html"><span>▦</span> Calendar</a>
+        <a href="study.html"><span>▧</span> Study &amp; learning</a>
+        <a class="active" href="journal.html"><span>✎</span> Journal</a>
+        <a href="wellbeing.html"><span>♡</span> Wellbeing</a>
+        <a href="money.html"><span>◇</span> Money manager</a>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="side-label">ACCOUNT</div>
+        <a href="profile.html"><span>◉</span> Profile &amp; settings</a>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <button class="icon-button mobile-menu" id="menu-toggle" aria-label="Open navigation">☰</button>
+        <div><div class="eyebrow">PERSONAL WELLBEING</div><h1>Journal</h1></div>
+        <div class="topbar-right">
+          <span class="plan-pill" id="plan-label">Checking plan…</span>
+          <button class="avatar" id="user-avatar" aria-label="Account">U</button>
+        </div>
+      </header>
+
+      <section class="welcome-row">
+        <div><p class="muted" id="today-label">Make space to reflect.</p><h2>Your thoughts deserve a place.</h2><p class="muted">Capture your day, notice patterns, and build a clearer understanding of yourself.</p></div>
+        <button class="primary-button" id="new-entry-button">＋ New entry</button>
+      </section>
+
+      <div class="notice hidden" id="app-notice" role="status"></div>
+
+      <section class="metric-grid" aria-label="Journal summary">
+        <article class="metric-card"><span class="metric-icon violet">✎</span><span class="metric-caption">Entries this month</span><strong id="metric-month">—</strong><small id="metric-month-note">Your reflections</small></article>
+        <article class="metric-card"><span class="metric-icon green">⌁</span><span class="metric-caption">Current writing streak</span><strong id="metric-streak">—</strong><small>Consecutive days</small></article>
+        <article class="metric-card"><span class="metric-icon amber">♡</span><span class="metric-caption">Average mood</span><strong id="metric-mood">—</strong><small>From daily check-ins</small></article>
+        <article class="metric-card"><span class="metric-icon blue">▤</span><span class="metric-caption">Saved reflections</span><strong id="metric-total">—</strong><small>Entries in your journal</small></article>
+      </section>
+
+      <section class="checkin-card">
+        <div class="section-heading"><div><div class="eyebrow">DAILY CHECK-IN</div><h3>How are you feeling today?</h3></div><span class="muted" id="checkin-date"></span></div>
+        <form id="checkin-form" class="checkin-grid">
+          <label>Mood <output id="mood-output">5 / 10</output><input type="range" min="1" max="10" value="5" id="checkin-mood"></label>
+          <label>Energy <output id="energy-output">5 / 10</output><input type="range" min="1" max="10" value="5" id="checkin-energy"></label>
+          <label>Stress <output id="stress-output">5 / 10</output><input type="range" min="1" max="10" value="5" id="checkin-stress"></label>
+          <label>Sleep quality <output id="sleep-output">3 / 5</output><input type="range" min="1" max="5" value="3" id="checkin-sleep"></label>
+          <label class="checkin-note">A quick note (optional)<input id="checkin-note" maxlength="3000" placeholder="What is on your mind?"></label>
+          <button class="secondary-button" type="submit" id="save-checkin">Save check-in</button>
+        </form>
+      </section>
+
+      <section class="content-grid">
+        <div class="panel journal-panel">
+          <div class="section-heading"><div><div class="eyebrow">YOUR SPACE</div><h3>Recent entries</h3></div><button class="text-button" id="export-button">Export</button></div>
+          <div class="toolbar">
+            <input id="entry-search" type="search" placeholder="Search your entries…" aria-label="Search entries">
+            <select id="entry-filter" aria-label="Filter entries"><option value="all">All entries</option><option value="favorites">Favorites</option><option value="archived">Archived</option><option value="active">Not archived</option></select>
+            <select id="entry-sort" aria-label="Sort entries"><option value="newest">Newest first</option><option value="oldest">Oldest first</option></select>
+          </div>
+          <div id="entry-list" class="entry-list"><div class="loading-state">Loading your journal…</div></div>
+          <button class="secondary-button full-width hidden" id="load-more">Load more</button>
+        </div>
+
+        <aside class="right-column">
+          <div class="panel prompt-panel"><div class="eyebrow">A MOMENT TO REFLECT</div><h3 id="prompt-title">What went well today?</h3><p id="prompt-copy" class="muted">Small moments count. Write down one thing you are glad happened.</p><button class="secondary-button full-width" id="prompt-write">Write about this</button></div>
+          <div class="panel insight-panel"><div class="section-heading"><div><div class="eyebrow">YOUR PATTERNS</div><h3>Reflection snapshot</h3></div><span class="lock-mark" id="insight-lock">ADVANCED</span></div><div id="insight-content"><p class="muted">Your reflection insights will appear as you add entries and check-ins.</p></div></div>
+          <div class="panel template-panel"><div class="section-heading"><div><div class="eyebrow">MAKE IT EASIER</div><h3>Writing templates</h3></div><span class="lock-mark">PRO</span></div><div id="template-list"><p class="muted">Reusable prompts for your personal writing practice.</p></div><button class="secondary-button full-width" id="manage-templates">Manage templates</button></div>
+          <div class="panel preferences-panel"><div class="eyebrow">YOUR ROUTINE</div><h3>Journal reminders</h3><label class="toggle-row"><span>Daily reminder</span><input type="checkbox" id="reminder-enabled"></label><label class="field-label">Reminder time<input type="time" id="reminder-time" value="20:00"></label><button class="secondary-button full-width" id="save-preferences">Save preferences</button><p class="tiny muted">Reminders are stored in your account. Browser notifications require permission and may depend on device settings.</p></div>
+        </aside>
+      </section>
+      <footer class="page-footer">Your journal is private to your account. Take your time.</footer>
+    </main>
+  </div>
+
+  <dialog class="modal" id="entry-dialog">
+    <form id="entry-form" method="dialog">
+      <div class="modal-heading"><div><div class="eyebrow">JOURNAL ENTRY</div><h2 id="entry-dialog-title">New reflection</h2></div><button class="icon-button" type="button" data-close="entry-dialog" aria-label="Close">×</button></div>
+      <input type="hidden" id="entry-id">
+      <label class="field-label">Title<input id="entry-title" maxlength="180" placeholder="Give this reflection a title"></label>
+      <div class="form-row"><label class="field-label">Entry type<select id="entry-type"><option value="free_write">Free writing</option><option value="daily_reflection">Daily reflection</option><option value="gratitude">Gratitude</option><option value="thought_record" data-tier="advanced">CBT thought record · Advanced</option><option value="stress_reflection" data-tier="advanced">Stress reflection · Advanced</option><option value="self_compassion" data-tier="advanced">Self-compassion · Advanced</option><option value="behavior_reflection" data-tier="advanced">Behaviour reflection · Advanced</option><option value="weekly_review" data-tier="advanced">Weekly review · Advanced</option></select></label><label class="field-label">Date<input id="entry-date" type="date"></label></div>
+      <label class="field-label">Your reflection<textarea id="entry-content" rows="8" maxlength="50000" required placeholder="Start wherever you are…"></textarea></label>
+      <div class="form-row score-row"><label class="field-label">Mood (optional)<input id="entry-mood" type="number" min="1" max="10" placeholder="1–10"></label><label class="field-label">Energy<input id="entry-energy" type="number" min="1" max="10" placeholder="1–10"></label><label class="field-label">Stress<input id="entry-stress" type="number" min="1" max="10" placeholder="1–10"></label></div>
+      <label class="field-label">Emotions <input id="entry-emotions" placeholder="e.g. calm, hopeful, anxious"></label>
+      <label class="field-label">Tags <input id="entry-tags" placeholder="e.g. work, family, growth"></label>
+      <div class="modal-actions"><button class="secondary-button" type="button" data-close="entry-dialog">Cancel</button><button class="primary-button" type="submit" id="save-entry">Save entry</button></div>
+    </form>
+  </dialog>
+
+  <dialog class="modal" id="template-dialog">
+    <form id="template-form" method="dialog">
+      <div class="modal-heading"><div><div class="eyebrow">PRO WORKSPACE</div><h2>Create a template</h2></div><button class="icon-button" type="button" data-close="template-dialog">×</button></div>
+      <label class="field-label">Template name<input id="template-title" maxlength="100" required></label>
+      <label class="field-label">Entry type<select id="template-type"><option value="free_write">Free writing</option><option value="daily_reflection">Daily reflection</option><option value="gratitude">Gratitude</option><option value="thought_record">Thought record</option><option value="self_compassion">Self-compassion</option><option value="other">Other</option></select></label>
+      <label class="field-label">Description<input id="template-description" maxlength="500"></label>
+      <label class="field-label">Writing prompt<textarea id="template-prompt" rows="5" maxlength="5000" required></textarea></label>
+      <div class="modal-actions"><button class="secondary-button" type="button" data-close="template-dialog">Cancel</button><button class="primary-button" type="submit">Save template</button></div>
+    </form>
+  </dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
