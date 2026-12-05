@@ -654,6 +654,7 @@
     ===================================================== */
 
     function renderEverything() {
+        renderAllCharts();
         renderStatistics();
         renderRecentEntries();
         renderWeeklySummary();
@@ -1617,7 +1618,7 @@
 
         supabase.auth.onAuthStateChange((event, session) => {
             if (event === "SIGNED_OUT" || !session?.user) {
-                window.location.href = "login.html";
+                window.location.href = "auth.html";
             }
         });
     }
