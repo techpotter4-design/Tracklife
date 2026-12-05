@@ -2262,4 +2262,97 @@
     link.href = url;
     link.download = `lifetrack-journal-${todayISO()}.json`;
 
-    doc
+    
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+    URL.revokeObjectURL(url);
+
+    showToast("Journal backup exported.");
+  }
+
+  async function deleteAllJournalData() {
+    const tables = [
+      TABLES.entries,
+      TABLES.checkins,
+      TABLES.templates,
+      TABLES.preferences
+    ];
+
+    try {
+      for (const table of tables) {
+        const { error } = await supabase
+          .from(table)
+          .delete()
+          .eq("user_id", currentUser.id);
+
+        if (error) throw error;
+      }
+
+      entries = [];
+      checkins = [];
+      templates = [];
+      preferences = {};
+
+      localStorage.removeItem("lifetrack_journal_draft");
+      localStorage.removeItem("lifetrack_journal_autosave");
+      localStorage.removeItem("lifetrack_journal_default_mood");
+      localStorage.removeItem("lifetrack_journal_editor_size");
+
+      renderHistory();
+      renderTemplates();
+      updateDashboard();
+      loadInsights();
+
+      showToast("Your journal data has been deleted.");
+
+    } catch (error) {
+      showToast(
+        "Some data may have been deleted, but the operation did not finish: " +
+        getErrorMessage(error),
+        "error"
+      );
+    }
+  }
+
+  /* =======================================================
+     INITIAL DATA LOAD
+  ======================================================= */
+
+  async function loadInitialData() {
+    try {
+      await Promise.all([
+        loadEntries(),
+        loadCheckins(),
+        loadPreferences()
+      ]);
+
+      await loadTemplates();
+
+      updateDashboard();
+      renderHistory();
+      loadInsights();
+      applyTierAccess();
+
+    } catch (error) {
+      showToast(getErrorMessage(error), "error");
+    }
+  }
+
+  /* =======================================================
+     INSIGHTS FILTER
+  ======================================================= */
+
+  $("insights-period")?.addEventListener("change", loadInsights);
+
+  /* =======================================================
+     STARTUP
+  ======================================================= */
+
+  if (window.lifeTrackUser?.id) {
+    initialize(window.lifeTrackUser);
+  }
+
+})();
+
