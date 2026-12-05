@@ -241,7 +241,7 @@
             id: user.id,
             email: user.email,
             subscription: subscription,
-            plan: subscription.plan
+plan: subscription?.plan || "expired"
         };
 
         window.lifeTrackUser = lifeTrackUser;
