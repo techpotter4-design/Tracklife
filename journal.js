@@ -2114,8 +2114,10 @@
     }
 
     setValue("reminder-time", preferences.reminder_time || "20:00");
-    setValue("weekly-review-day", preferences.weekly_review_day || "sunday");
-
+    setValue(
+  "weekly-review-day",
+  String(preferences.weekly_review_day ?? 0)
+);
     const autosave = localStorage.getItem("lifetrack_journal_autosave");
     if ($("journal-autosave") && autosave !== null) {
       $("journal-autosave").checked = autosave === "true";
