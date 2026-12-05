@@ -721,3 +721,307 @@
                         <div class="insight-controls">
                             <label for="insight-range">Comparison period</label>
                             <select id="insight-rang
+e" class="journal-select">
+                                <option value="7">Last 7 days</option>
+                                <option value="30" selected>Last 30 days</option>
+                                <option value="90">Last 90 days</option>
+                                <option value="180">Last 6 months</option>
+                            </select>
+                        </div>
+
+                        <div class="insight-comparison-grid">
+                            <article class="comparison-card">
+                                <span class="comparison-label">MOOD TREND</span>
+                                <div id="advanced-mood-chart" class="chart-container">
+                                    <div class="chart-empty-inline">Your mood trend will appear here as you record check-ins.</div>
+                                </div>
+                            </article>
+
+                            <article class="comparison-card">
+                                <span class="comparison-label">ENERGY TREND</span>
+                                <div id="advanced-energy-chart" class="chart-container">
+                                    <div class="chart-empty-inline">Your energy trend will appear here as you record check-ins.</div>
+                                </div>
+                            </article>
+
+                            <article class="comparison-card">
+                                <span class="comparison-label">STRESS TREND</span>
+                                <div id="advanced-stress-chart" class="chart-container">
+                                    <div class="chart-empty-inline">Your stress trend will appear here as you record check-ins.</div>
+                                </div>
+                            </article>
+                        </div>
+
+                        <p class="form-hint">
+                            These charts reflect your recorded check-ins. They do not diagnose or explain the causes of changes.
+                        </p>
+                    </div>
+                </section>
+
+                <!-- JOURNAL HISTORY -->
+                <section class="journal-section" id="journal-history-section">
+                    <div class="section-heading">
+                        <div>
+                            <p class="eyebrow">YOUR JOURNEY</p>
+                            <h2>Journal history</h2>
+                            <p class="section-description">Find, revisit and reflect on your previous entries.</p>
+                        </div>
+                    </div>
+
+                    <div class="journal-panel">
+                        <div class="history-toolbar">
+                            <div class="history-search">
+                                <label for="entry-search">Search entries</label>
+                                <input
+                                    id="entry-search"
+                                    class="journal-input"
+                                    type="search"
+                                    placeholder="Search your reflections..."
+                                    autocomplete="off"
+                                >
+                            </div>
+
+                            <div class="history-filter">
+                                <label for="entry-filter">Filter entries</label>
+                                <select id="entry-filter" class="journal-select">
+                                    <option value="all">All entries</option>
+                                    <option value="favorite">Favourites</option>
+                                    <option value="text">Written entries</option>
+                                    <option value="checkin">Check-ins</option>
+                                </select>
+                            </div>
+
+                            <div class="history-sort">
+                                <label for="entry-sort">Sort by</label>
+                                <select id="entry-sort" class="journal-select">
+                                    <option value="newest">Newest first</option>
+                                    <option value="oldest">Oldest first</option>
+                                    <option value="updated">Recently updated</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="history-tags" id="history-tags">
+                            <button type="button" class="tag-filter active" data-tag="all">All tags</button>
+                        </div>
+
+                        <div id="journal-entry-list" class="journal-entry-list">
+                            <div class="journal-empty-state" id="journal-history-empty">
+                                <span class="empty-state-icon">✦</span>
+                                <h3>Your journal starts here</h3>
+                                <p>Your saved reflections and check-ins will appear here.</p>
+                            </div>
+                        </div>
+
+                        <div class="history-pagination" id="history-pagination" hidden>
+                            <button type="button" class="journal-btn secondary-btn" id="history-load-more">
+                                Load more entries
+                            </button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- JOURNAL PREFERENCES -->
+                <section class="journal-section" id="journal-preferences-section">
+                    <div class="section-heading">
+                        <div>
+                            <p class="eyebrow">YOUR SPACE</p>
+                            <h2>Journal preferences</h2>
+                            <p class="section-description">Control how your journal is organised and how your data is handled.</p>
+                        </div>
+                    </div>
+
+                    <div class="journal-settings-grid">
+                        <article class="journal-panel">
+                            <h3>Writing preferences</h3>
+                            <p class="panel-subtitle">Adjust your journal writing experience.</p>
+
+                            <div class="settings-field">
+                                <label for="journal-default-mood">Default writing mood</label>
+                                <select id="journal-default-mood" class="journal-select">
+                                    <option value="">No default mood</option>
+                                    <option value="calm">Calm</option>
+                                    <option value="happy">Happy</option>
+                                    <option value="hopeful">Hopeful</option>
+                                    <option value="neutral">Neutral</option>
+                                    <option value="sad">Sad</option>
+                                    <option value="anxious">Anxious</option>
+                                    <option value="stressed">Stressed</option>
+                                    <option value="angry">Angry</option>
+                                </select>
+                            </div>
+
+                            <div class="settings-field">
+                                <label for="journal-editor-size">Writing text size</label>
+                                <select id="journal-editor-size" class="journal-select">
+                                    <option value="small">Small</option>
+                                    <option value="medium" selected>Medium</option>
+                                    <option value="large">Large</option>
+                                </select>
+                            </div>
+
+                            <label class="check-label settings-check">
+                                <input id="journal-autosave" type="checkbox" checked>
+                                Enable automatic draft saving
+                            </label>
+
+                            <label class="check-label settings-check">
+                                <input id="journal-confirm-delete" type="checkbox" checked>
+                                Ask before deleting entries
+                            </label>
+
+                            <button type="button" class="journal-btn primary-btn" id="save-journal-preferences">
+                                Save preferences
+                            </button>
+                        </article>
+
+                        <article class="journal-panel">
+                            <h3>Your journal data</h3>
+                            <p class="panel-subtitle">Your journal belongs to you. You can export or delete your records.</p>
+
+                            <div class="data-action">
+                                <div>
+                                    <strong>Export your journal</strong>
+                                    <p>Download your journal records for your personal use.</p>
+                                </div>
+                                <button type="button" class="journal-btn secondary-btn" id="export-journal">
+                                    Export data
+                                </button>
+                            </div>
+
+                            <div class="data-action danger-action">
+                                <div>
+                                    <strong>Delete journal data</strong>
+                                    <p>Permanently delete your journal records. This action cannot be undone.</p>
+                                </div>
+                                <button type="button" class="journal-btn danger-btn" id="delete-journal-data">
+                                    Delete my data
+                                </button>
+                            </div>
+
+                            <p class="privacy-note">
+                                Your journal is personal information. Avoid entering passwords, payment details or other highly sensitive information.
+                            </p>
+                        </article>
+                    </div>
+                </section>
+
+                <!-- CUSTOM TEMPLATE BUILDER -->
+                <dialog class="journal-dialog" id="template-builder-dialog">
+                    <div class="dialog-content">
+                        <div class="dialog-heading">
+                            <div>
+                                <p class="eyebrow">PRO FEATURE</p>
+                                <h2>Create a journal template</h2>
+                            </div>
+                            <button type="button" class="dialog-close" data-close-dialog="template-builder-dialog" aria-label="Close">
+                                &times;
+                            </button>
+                        </div>
+
+                        <p class="panel-subtitle">Build a reusable writing structure that suits your reflection style.</p>
+
+                        <form id="template-builder-form">
+                            <div class="field-group">
+                                <label for="template-name">Template name</label>
+                                <input id="template-name" class="journal-input" type="text" maxlength="80" required placeholder="e.g. My evening reflection">
+                            </div>
+
+                            <div class="field-group">
+                                <label for="template-description">Description</label>
+                                <textarea id="template-description" class="journal-textarea" rows="2" maxlength="300" placeholder="What is this template for?"></textarea>
+                            </div>
+
+                            <div class="field-group">
+                                <label for="template-prompts">Writing prompts</label>
+                                <textarea id="template-prompts" class="journal-textarea" rows="6" maxlength="3000" required placeholder="Write one prompt per line.&#10;What happened today?&#10;What did I learn?&#10;What would I do differently?"></textarea>
+                                <span class="form-hint">Each line becomes a separate prompt.</span>
+                            </div>
+
+                            <div class="dialog-actions">
+                                <button type="button" class="journal-btn secondary-btn" data-close-dialog="template-builder-dialog">
+                                    Cancel
+                                </button>
+                                <button type="submit" class="journal-btn primary-btn">
+                                    Save template
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </dialog>
+
+                <!-- ENTRY VIEW DIALOG -->
+                <dialog class="journal-dialog" id="entry-view-dialog">
+                    <div class="dialog-content entry-view-content">
+                        <div class="dialog-heading">
+                            <div>
+                                <p class="eyebrow">YOUR REFLECTION</p>
+                                <h2 id="view-entry-title">Journal entry</h2>
+                                <span id="view-entry-date" class="entry-date"></span>
+                            </div>
+                            <button type="button" class="dialog-close" data-close-dialog="entry-view-dialog" aria-label="Close">
+                                &times;
+                            </button>
+                        </div>
+
+                        <div class="entry-view-meta" id="view-entry-meta"></div>
+                        <div class="entry-view-body" id="view-entry-body"></div>
+                        <div class="entry-view-tags" id="view-entry-tags"></div>
+
+                        <div class="dialog-actions">
+                            <button type="button" class="journal-btn secondary-btn" id="view-entry-edit">
+                                Edit entry
+                            </button>
+                            <button type="button" class="journal-btn danger-btn" id="view-entry-delete">
+                                Delete entry
+                            </button>
+                        </div>
+                    </div>
+                </dialog>
+
+                <!-- CONFIRMATION DIALOG -->
+                <dialog class="journal-dialog confirmation-dialog" id="journal-confirm-dialog">
+                    <div class="dialog-content">
+                        <div class="dialog-heading">
+                            <div>
+                                <p class="eyebrow">PLEASE CONFIRM</p>
+                                <h2 id="confirm-dialog-title">Are you sure?</h2>
+                            </div>
+                            <button type="button" class="dialog-close" data-close-dialog="journal-confirm-dialog" aria-label="Close">
+                                &times;
+                            </button>
+                        </div>
+
+                        <p id="confirm-dialog-message">This action may not be reversible.</p>
+
+                        <div class="dialog-actions">
+                            <button type="button" class="journal-btn secondary-btn" id="confirm-dialog-cancel">
+                                Cancel
+                            </button>
+                            <button type="button" class="journal-btn danger-btn" id="confirm-dialog-accept">
+                                Confirm
+                            </button>
+                        </div>
+                    </div>
+                </dialog>
+
+                <!-- NOTIFICATION TOAST -->
+                <div class="journal-toast" id="journal-toast" role="status" aria-live="polite" hidden>
+                    <span id="journal-toast-message"></span>
+                    <button type="button" id="journal-toast-close" aria-label="Dismiss notification">
+                        &times;
+                    </button>
+                </div>
+
+            </main>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase.js"></script>
+    <script src="auth-guard.js"></script>
+    <script src="journal.js"></script>
+</body>
+    </html>
+
