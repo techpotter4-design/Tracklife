@@ -391,3 +391,333 @@
                                 <label for="entry-tags">Tags <span>Separate with commas</span></label>
                                 <input id="entry-tags" class="journal-input" type="text" maxlength="300" placeholder="work, family, confidence, progress">
   </div>
+                            
+                            <label class="check-label">
+                                <input id="entry-favorite" type="checkbox">
+                                Save as favourite
+                            </label>
+                        </div>
+
+                        <div class="editor-footer">
+                            <span>
+                                <strong id="word-count">0</strong> words ·
+                                <span id="character-count">0</span> characters
+                            </span>
+                            <div>
+                                <button id="clear-entry" class="subtle-button" type="button">Clear</button>
+                                <button id="cancel-edit" class="outline-button" type="button" hidden>Cancel edit</button>
+                                <button id="save-entry" class="primary-button" type="button">Save entry →</button>
+                            </div>
+                        </div>
+
+                        <p id="edit-indicator" class="tiny-note" aria-live="polite"></p>
+                    </div>
+
+                    <!-- WRITING COLLECTIONS -->
+                    <div class="journal-panel writing-collections">
+                        <div class="panel-title-row">
+                            <div>
+                                <p class="eyebrow">CHOOSE YOUR APPROACH</p>
+                                <h3>Ways to use your journal</h3>
+                            </div>
+                        </div>
+                        <div class="collection-grid">
+                            <button type="button" class="collection-card" data-mode="free_write">
+                                <span>✎</span>
+                                <b>Free writing</b>
+                                <small>Get thoughts out without a fixed structure.</small>
+                            </button>
+                            <button type="button" class="collection-card" data-mode="gratitude">
+                                <span>✧</span>
+                                <b>Gratitude</b>
+                                <small>Notice what you appreciate and why.</small>
+                            </button>
+                            <button type="button" class="collection-card" data-mode="daily_reflection">
+                                <span>◷</span>
+                                <b>Daily reflection</b>
+                                <small>Review what happened and what you learned.</small>
+                            </button>
+                            <button type="button" class="collection-card" data-mode="goal_reflection">
+                                <span>◎</span>
+                                <b>Goal reflection</b>
+                                <small>Connect your actions to your intentions.</small>
+                            </button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- CHECK-IN WORKSPACE -->
+                <section class="journal-section" id="journal-checkin">
+                    <div class="section-heading">
+                        <div>
+                            <p class="eyebrow">EMOTIONAL AWARENESS</p>
+                            <h2>Wellbeing check-in</h2>
+                            <p>Capture a snapshot of how you are doing today.</p>
+                        </div>
+                        <span class="section-tag">All plans</span>
+                    </div>
+
+                    <div class="journal-panel checkin-panel">
+                        <div class="checkin-intro">
+                            <span class="panel-icon">☼</span>
+                            <div>
+                                <h3>How are you doing right now?</h3>
+                                <p>There are no right or wrong answers.</p>
+                            </div>
+                        </div>
+
+                        <div class="checkin-grid">
+                            <div class="checkin-scale">
+                                <label for="mood-score">Mood <strong id="mood-value">3 / 5</strong></label>
+                                <input id="mood-score" type="range" min="1" max="5" value="3">
+                                <div class="scale-ends"><span>Very low</span><span>Very good</span></div>
+                            </div>
+
+                            <div class="checkin-scale">
+                                <label for="energy-score">Energy <strong id="energy-value">3 / 5</strong></label>
+                                <input id="energy-score" type="range" min="1" max="5" value="3">
+                                <div class="scale-ends"><span>Drained</span><span>Full of energy</span></div>
+                            </div>
+
+                            <div class="checkin-scale">
+                                <label for="stress-score">Stress <strong id="stress-value">3 / 5</strong></label>
+                                <input id="stress-score" type="range" min="1" max="5" value="3">
+                                <div class="scale-ends"><span>Calm</span><span>Very stressed</span></div>
+                            </div>
+
+                            <div class="checkin-scale">
+                                <label for="sleep-score">Sleep quality <strong id="sleep-value">3 / 5</strong></label>
+                                <input id="sleep-score" type="range" min="1" max="5" value="3">
+                                <div class="scale-ends"><span>Poor</span><span>Restful</span></div>
+                            </div>
+                        </div>
+
+                        <div class="field-group">
+                            <label>Which emotions are present?</label>
+                            <div id="emotion-options" class="emotion-options">
+                                <button type="button" data-emotion="Calm">Calm</button>
+                                <button type="button" data-emotion="Hopeful">Hopeful</button>
+                                <button type="button" data-emotion="Happy">Happy</button>
+                                <button type="button" data-emotion="Grateful">Grateful</button>
+                                <button type="button" data-emotion="Anxious">Anxious</button>
+                                <button type="button" data-emotion="Sad">Sad</button>
+                                <button type="button" data-emotion="Frustrated">Frustrated</button>
+                                <button type="button" data-emotion="Lonely">Lonely</button>
+                                <button type="button" data-emotion="Overwhelmed">Overwhelmed</button>
+                                <button type="button" data-emotion="Tired">Tired</button>
+                                <button type="button" data-emotion="Motivated">Motivated</button>
+                                <button type="button" data-emotion="Confused">Confused</button>
+                            </div>
+                        </div>
+
+                        <div class="field-group">
+                            <label for="checkin-note">What might be influencing how you feel?</label>
+                            <textarea id="checkin-note" class="checkin-note" rows="3" maxlength="2000" placeholder="Think about events, people, responsibilities, rest, or anything else..."></textarea>
+                        </div>
+
+                        <div class="checkin-actions">
+                            <span id="checkin-state">You can update today's check-in.</span>
+                            <button id="save-checkin" class="primary-button" type="button">Save check-in →</button>
+                        </div>
+                    </div>
+
+                    <!-- ADVANCED TRIGGER TRACKING -->
+                    <div class="journal-panel tier-panel" data-tier="advanced">
+                        <div class="panel-title-row">
+                            <div>
+                                <p class="eyebrow">ADVANCED REFLECTION</p>
+                                <h3>Understand what affects your mood</h3>
+                                <p class="panel-subtitle">Record possible triggers and helpful responses. These are personal observations, not diagnoses.</p>
+                            </div>
+                            <span class="tier-pill advanced-pill">ADVANCED</span>
+                        </div>
+
+                        <div class="trigger-grid">
+                            <div class="field-group">
+                                <label for="trigger-context">What was happening?</label>
+                                <input id="trigger-context" class="journal-input" type="text" maxlength="300" placeholder="Situation or environment">
+                            </div>
+                            <div class="field-group">
+                                <label for="trigger-response">How did you respond?</label>
+                                <input id="trigger-response" class="journal-input" type="text" maxlength="300" placeholder="What you did or avoided">
+                            </div>
+                            <div class="field-group">
+                                <label for="trigger-need">What did you need?</label>
+                                <input id="trigger-need" class="journal-input" type="text" maxlength="300" placeholder="Rest, support, clarity, space...">
+                            </div>
+                            <div class="field-group">
+                                <label for="trigger-helpful">What might help next time?</label>
+                                <input id="trigger-helpful" class="journal-input" type="text" maxlength="300" placeholder="A practical response">
+                            </div>
+                        </div>
+
+                        <button id="save-trigger" class="outline-button" type="button">Save reflection</button>
+                    </div>
+                </section>
+
+                <!-- GUIDED TOOLS WORKSPACE -->
+                <section class="journal-section" id="journal-toolkit">
+                    <div class="section-heading">
+                        <div>
+                            <p class="eyebrow">STRUCTURED SELF-REFLECTION</p>
+                            <h2>Your guided wellbeing toolkit</h2>
+                            <p>Choose a tool based on what you want to understand or work through.</p>
+                        </div>
+                    </div>
+
+                    <div class="toolkit-grid">
+                        <button class="toolkit-card" type="button" data-mode="gratitude">
+                            <span class="toolkit-icon gold">✧</span>
+                            <span class="toolkit-level">STANDARD</span>
+                            <b>Gratitude practice</b>
+                            <small>Notice meaningful moments, helpful people, and things you may overlook.</small>
+                            <span class="toolkit-link">Start reflection →</span>
+                        </button>
+
+                        <button class="toolkit-card" type="button" data-mode="daily_reflection">
+                            <span class="toolkit-icon purple">◷</span>
+                            <span class="toolkit-level">STANDARD</span>
+                            <b>Daily reflection</b>
+                            <small>Review events, decisions, lessons, and what you want to change.</small>
+                            <span class="toolkit-link">Start reflection →</span>
+                        </button>
+
+                        <button class="toolkit-card" type="button" data-mode="goal_reflection">
+                            <span class="toolkit-icon blue">◎</span>
+                            <span class="toolkit-level">STANDARD</span>
+                            <b>Personal progress</b>
+                            <small>Reflect on your goals, effort, obstacles, and next actions.</small>
+                            <span class="toolkit-link">Start reflection →</span>
+                        </button>
+
+                        <button class="toolkit-card" type="button" data-mode="thought_record" data-tier="advanced">
+                            <span class="toolkit-icon blue">◇</span>
+                            <span class="toolkit-level">ADVANCED</span>
+                            <b>Thought record</b>
+                            <small>Explore a difficult situation, automatic thoughts, evidence, and balanced alternatives.</small>
+                            <span class="toolkit-link">Start exercise →</span>
+                        </button>
+
+                        <button class="toolkit-card" type="button" data-mode="stress_reflection" data-tier="advanced">
+                            <span class="toolkit-icon rose">⌁</span>
+                            <span class="toolkit-level">ADVANCED</span>
+                            <b>Stress mapping</b>
+                            <small>Identify stressors, what is within your control, and possible next steps.</small>
+                            <span class="toolkit-link">Start exercise →</span>
+                        </button>
+
+                        <button class="toolkit-card" type="button" data-mode="self_compassion" data-tier="advanced">
+                            <span class="toolkit-icon green">♡</span>
+                            <span class="toolkit-level">ADVANCED</span>
+                            <b>Self-compassion</b>
+                            <small>Practise responding to mistakes and difficult emotions with fairness.</small>
+                            <span class="toolkit-link">Start exercise →</span>
+                        </button>
+
+                        <button class="toolkit-card" type="button" data-mode="behavior_reflection" data-tier="advanced">
+                            <span class="toolkit-icon amber">↗</span>
+                            <span class="toolkit-level">ADVANCED</span>
+                            <b>Behaviour and activity review</b>
+                            <small>Notice how your activities, avoidance, and daily choices affect your wellbeing.</small>
+                            <span class="toolkit-link">Start exercise →</span>
+                        </button>
+
+                        <button class="toolkit-card" type="button" data-mode="weekly_review" data-tier="advanced">
+                            <span class="toolkit-icon purple">▦</span>
+                            <span class="toolkit-level">ADVANCED</span>
+                            <b>Weekly review</b>
+                            <small>Look back at challenges, progress, support, and intentions for next week.</small>
+                            <span class="toolkit-link">Start review →</span>
+                        </button>
+
+                        <button class="toolkit-card pro-toolkit-card" type="button" data-mode="custom" data-tier="pro">
+                            <span class="toolkit-icon dark">✦</span>
+                            <span class="toolkit-level">PRO</span>
+                            <b>Custom reflection templates</b>
+                            <small>Build and organise your own structured reflection formats.</small>
+                            <span class="toolkit-link">Open template builder →</span>
+                        </button>
+                    </div>
+
+                    <div class="journal-panel custom-template-panel" data-tier="pro">
+                        <div class="panel-title-row">
+                            <div>
+                                <p class="eyebrow">PRO WORKSPACE</p>
+                                <h3>Your custom templates</h3>
+                                <p class="panel-subtitle">Create reusable questions for the areas of life you want to reflect on.</p>
+                            </div>
+                            <span class="tier-pill pro-pill">PRO</span>
+                        </div>
+
+                        <div id="custom-template-list" class="custom-template-list">
+                            <div class="empty-state">
+                                <span>✦</span>
+                                <b>No custom templates yet</b>
+                                <p>Your personal templates will appear here after you create them.</p>
+                            </div>
+                        </div>
+
+                        <button id="create-template" class="primary-button" type="button">Create a template +</button>
+                    </div>
+                </section>
+
+                <!-- INSIGHTS WORKSPACE -->
+                <section class="journal-section" id="journal-insights">
+                    <div class="section-heading">
+                        <div>
+                            <p class="eyebrow">REFLECT ON YOUR RECORDS</p>
+                            <h2>Wellbeing insights</h2>
+                            <p>Use recorded check-ins to notice patterns over time. A pattern is not a diagnosis or proof of cause.</p>
+                        </div>
+                    </div>
+
+                    <div class="insights-grid">
+                        <article class="journal-panel insight-card">
+                            <p class="eyebrow">MOOD HISTORY</p>
+                            <h3>Your mood over time</h3>
+                            <p class="panel-subtitle">Recorded daily mood scores.</p>
+                            <div id="mood-chart" class="chart-container">
+                                <div class="chart-empty-inline">Your check-ins will appear here.</div>
+                            </div>
+                        </article>
+
+                        <article class="journal-panel insight-card">
+                            <p class="eyebrow">WELLBEING DIMENSIONS</p>
+                            <h3>Energy, stress and sleep</h3>
+                            <p class="panel-subtitle">Compare your recorded check-in dimensions.</p>
+                            <div id="wellbeing-chart" class="chart-container">
+                                <div class="chart-empty-inline">More check-ins will build this view.</div>
+                            </div>
+                        </article>
+                    </div>
+
+                    <div class="journal-panel">
+                        <div class="panel-title-row">
+                            <div>
+                                <p class="eyebrow">YOUR RECORDED DATA</p>
+                                <h3>Reflection summary</h3>
+                            </div>
+                            <span class="summary-period" id="insight-period">Last 30 days</span>
+                        </div>
+
+                        <div class="insight-metric-grid">
+                            <div><span>Average mood</span><strong id="insight-average-mood">—</strong></div>
+                            <div><span>Average energy</span><strong id="insight-average-energy">—</strong></div>
+                            <div><span>Average stress</span><strong id="insight-average-stress">—</strong></div>
+                            <div><span>Check-ins recorded</span><strong id="insight-total-checkins">0</strong></div>
+                        </div>
+                    </div>
+
+                    <div class="journal-panel tier-panel" data-tier="advanced">
+                        <div class="panel-title-row">
+                            <div>
+                                <p class="eyebrow">ADVANCED PATTERN REVIEW</p>
+                                <h3>Explore your patterns</h3>
+                                <p class="panel-subtitle">Review changes across selected periods and compare your recorded dimensions.</p>
+                            </div>
+                            <span class="tier-pill advanced-pill">ADVANCED</span>
+                        </div>
+
+                        <div class="insight-controls">
+                            <label for="insight-range">Comparison period</label>
+                            <select id="insight-rang
