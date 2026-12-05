@@ -1,1023 +1,120 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#f5f6fb">
-    <meta name="description" content="LifeTrack Wellbeing Journal — reflect, understand patterns, and build healthier routines.">
-    <title>Wellbeing Journal | LifeTrack</title>
-
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
-
-    <link rel="stylesheet" href="dashboard.css">
-    <link rel="stylesheet" href="journal.css?v=20261205-1">
-
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="supabase.js"></script>
-    <script src="auth-guard.js"></script>
-    <script defer src="journal.js"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101827">
+  <title>Journal | LifeTrack</title>
+  <link rel="stylesheet" href="journal.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase.js"></script>
+  <script defer src="journal.js"></script>
 </head>
-
-<body class="journal-page">
-
-    <div id="app-loading" class="boot-screen">
-        <div class="boot-mark">L</div>
-        <strong>LifeTrack</strong>
-        <span>Preparing your wellbeing space...</span>
-    </div>
-
-    <div class="shell" id="app-container">
-
-        <div class="mobile-scrim" id="sidebar-overlay"></div>
-
-        <aside class="sidebar" id="sidebar">
-
-            <a href="dashboard.html" class="brand">
-                <span class="brand-symbol">L</span>
-                <span>
-                    <b>LifeTrack</b>
-                    <small>YOUR PERSONAL SYSTEM</small>
-                </span>
-            </a>
-
-            <div class="profile-mini">
-                <div class="avatar" id="profile-avatar">U</div>
-                <div class="profile-mini-copy">
-                    <strong id="sidebar-user-name">Your account</strong>
-                    <span id="sidebar-user-plan">Loading plan...</span>
-                </div>
-                <span class="online-dot"></span>
-            </div>
-
-            <nav class="nav-groups" aria-label="Main navigation">
-
-                <div class="nav-group">
-                    <p class="nav-label">WORKSPACE</p>
-                    <a class="nav-link" href="dashboard.html">
-                        <span class="nav-icon">⌂</span>
-                        <span>Overview</span>
-                    </a>
-                    <a class="nav-link" href="tasks.html">
-                        <span class="nav-icon">☷</span>
-                        <span>Tasks & planning</span>
-                    </a>
-                    <a class="nav-link" href="calendar.html">
-                        <span class="nav-icon">▦</span>
-                        <span>Calendar</span>
-                    </a>
-                    <a class="nav-link" href="habits.html">
-                        <span class="nav-icon">↗</span>
-                        <span>Habits & routines</span>
-                    </a>
-                </div>
-
-                <div class="nav-group">
-                    <p class="nav-label">LIFE AREAS</p>
-                    <a class="nav-link" href="goals.html">
-                        <span class="nav-icon">◎</span>
-                        <span>Goals & milestones</span>
-                    </a>
-                    <a class="nav-link" href="studying.html">
-                        <span class="nav-icon">▤</span>
-                        <span>Study & learning</span>
-                    </a>
-                    <a class="nav-link active" href="journal.html">
-                        <span class="nav-icon">♡</span>
-                        <span>Wellbeing journal</span>
-                    </a>
-                </div>
-
-                <div class="nav-group">
-                    <p class="nav-label">ACCOUNT</p>
-                    <a class="nav-link" href="settings.html">
-                        <span class="nav-icon">⚙</span>
-                        <span>Settings & profile</span>
-                    </a>
-                    <a class="nav-link" href="pay.html">
-                        <span class="nav-icon">◇</span>
-                        <span>Subscription</span>
-                    </a>
-                </div>
-
-            </nav>
-
-            <div class="sidebar-bottom">
-                <div class="plan-box">
-                    <div class="plan-box-top">
-                        <span>YOUR PLAN</span>
-                        <span class="plan-status">ACTIVE</span>
-                    </div>
-                    <strong id="subscription-plan">Loading...</strong>
-                    <p id="subscription-expiry">Your current subscription</p>
-                    <a href="pay.html" class="plan-manage">
-                        Manage subscription <span>↗</span>
-                    </a>
-                </div>
-
-                <button class="logout-button" id="logout-button" type="button">
-                    <span>↪</span> Sign out
-                </button>
-
-                <p class="copyright">POTTER TECH CREATION · LIFETRACK</p>
-            </div>
-        </aside>
-
-        <main class="main-area">
-
-            <header class="topbar">
-                <button class="mobile-menu" id="menu-toggle" type="button" aria-label="Open navigation">
-                    <span></span><span></span><span></span>
-                </button>
-
-                <div class="breadcrumb">
-                    <span>PERSONAL WELLBEING</span>
-                    <i>/</i>
-                    <strong>Journal</strong>
-                </div>
-
-                <div class="topbar-actions">
-                    <div class="sync-indicator">
-                        <span class="sync-dot"></span>
-                        <span id="connection-label">Connecting</span>
-                    </div>
-                    <button class="icon-button" id="desktop-theme-toggle" type="button" aria-label="Toggle theme">◐</button>
-                    <a href="settings.html" class="top-avatar" id="topbar-avatar">U</a>
-                </div>
-            </header>
-
-            <div class="content journal-content">
-
-                <!-- JOURNAL HERO -->
-                <section class="journal-hero">
-                    <div class="journal-hero-copy">
-                        <p class="eyebrow">YOUR PRIVATE REFLECTION SPACE</p>
-                        <h1>Understand yourself.<br><span>One day at a time.</span></h1>
-                        <p>
-                            Record what you experience, recognise what affects you,
-                            and make intentional changes without judging yourself.
-                        </p>
-                        <div class="hero-meta">
-                            <span class="hero-lock">Private account workspace</span>
-                            <span id="journal-plan-label">Checking your plan...</span>
-                        </div>
-                        <div class="hero-actions">
-                            <button class="primary-button" type="button" data-journal-action="new-entry">
-                                Write an entry →
-                            </button>
-                            <button class="outline-button" type="button" data-journal-action="checkin">
-                                Daily check-in
-                            </button>
-                        </div>
-                    </div>
-                    <div class="hero-art" aria-hidden="true">
-                        <div class="hero-art-ring"></div>
-                        <div class="hero-art-card">
-                            <span>✧</span>
-                            <b>Pause.</b>
-                            <small>Notice. Reflect. Grow.</small>
-                        </div>
-                    </div>
-                </section>
-
-                <!-- QUICK OVERVIEW -->
-                <section class="journal-overview-grid" aria-label="Journal overview">
-
-                    <article class="journal-stat">
-                        <span class="stat-symbol purple">▤</span>
-                        <div><strong id="stat-total">0</strong><small>Total entries</small></div>
-                        <span class="stat-footnote">Your writing archive</span>
-                    </article>
-
-                    <article class="journal-stat">
-                        <span class="stat-symbol green">♡</span>
-                        <div><strong id="stat-checkins">0</strong><small>Check-ins</small></div>
-                        <span class="stat-footnote">Recorded wellbeing moments</span>
-                    </article>
-
-                    <article class="journal-stat">
-                        <span class="stat-symbol amber">◷</span>
-                        <div><strong id="stat-active-days">0</strong><small>Active days</small></div>
-                        <span class="stat-footnote">This month</span>
-                    </article>
-
-                    <article class="journal-stat">
-                        <span class="stat-symbol blue">✧</span>
-                        <div><strong id="stat-favorites">0</strong><small>Favourites</small></div>
-                        <span class="stat-footnote">Entries worth revisiting</span>
-                    </article>
-
-                </section>
-
-                <!-- WORKSPACE NAVIGATION -->
-                <nav class="journal-workspace-nav" aria-label="Journal workspaces">
-                    <a href="#journal-home" class="workspace-link active">Overview</a>
-                    <a href="#journal-writer" class="workspace-link">Write</a>
-                    <a href="#journal-checkin" class="workspace-link">Check-in</a>
-                    <a href="#journal-toolkit" class="workspace-link">Guided tools</a>
-                    <a href="#journal-insights" class="workspace-link">Insights</a>
-                    <a href="#journal-history" class="workspace-link">My entries</a>
-                    <a href="#journal-settings" class="workspace-link">Preferences</a>
-                </nav>
-
-                <!-- OVERVIEW WORKSPACE -->
-                <section class="journal-section" id="journal-home">
-
-                    <div class="section-heading">
-                        <div>
-                            <p class="eyebrow">TODAY'S WELLBEING</p>
-                            <h2>Your personal check-in space</h2>
-                            <p>Small observations can help you understand your needs.</p>
-                        </div>
-                        <span class="today-date" id="journal-today-date">Today</span>
-                    </div>
-
-                    <div class="overview-dashboard-grid">
-
-                        <article class="journal-panel today-card">
-                            <div class="panel-title-row">
-                                <div>
-                                    <p class="eyebrow">START WITH YOURSELF</p>
-                                    <h3>How are you feeling today?</h3>
-                                </div>
-                                <span class="panel-icon">☼</span>
-                            </div>
-                            <p class="panel-subtitle">
-                                You do not need to have everything figured out.
-                                Start by noticing how you feel.
-                            </p>
-                            <div class="quick-mood-options" id="quick-mood-options">
-                                <button type="button" data-quick-mood="1"><span>☹</span><small>Very low</small></button>
-                                <button type="button" data-quick-mood="2"><span>◔</span><small>Low</small></button>
-                                <button type="button" data-quick-mood="3"><span>◌</span><small>Okay</small></button>
-                                <button type="button" data-quick-mood="4"><span>☺</span><small>Good</small></button>
-                                <button type="button" data-quick-mood="5"><span>✧</span><small>Great</small></button>
-                            </div>
-                            <button class="text-action" type="button" data-journal-action="checkin">
-                                Complete full check-in →
-                            </button>
-                        </article>
-
-                        <article class="journal-panel daily-question-card">
-                            <p class="eyebrow">QUESTION OF THE DAY</p>
-                            <span class="question-mark">“</span>
-                            <h3 id="daily-question">
-                                What is one thing you need more of in your life right now?
-                            </h3>
-                            <button class="outline-button" type="button" data-journal-action="use-prompt">
-                                Reflect on this →
-                            </button>
-                        </article>
-
-                    </div>
-
-                    <div class="overview-dashboard-grid secondary-overview">
-
-                        <article class="journal-panel">
-                            <div class="panel-title-row">
-                                <div>
-                                    <p class="eyebrow">YOUR RECENT ACTIVITY</p>
-                                    <h3>Recent journal entries</h3>
-                                </div>
-                                <a href="#journal-history" class="text-action">View all →</a>
-                            </div>
-                            <div id="recent-entries" class="recent-entries">
-                                <div class="empty-state">
-                                    <span>✧</span>
-                                    <b>Your journal is ready</b>
-                                    <p>Your latest saved entries will appear here.</p>
-                                </div>
-                            </div>
-                        </article>
-
-                        <article class="journal-panel weekly-summary-card">
-                            <p class="eyebrow">YOUR WEEK AT A GLANCE</p>
-                            <h3>Consistency, not perfection</h3>
-                            <div class="weekly-summary-metrics">
-                                <div><strong id="week-entry-count">0</strong><span>Entries</span></div>
-                                <div><strong id="week-checkin-count">0</strong><span>Check-ins</span></div>
-                                <div><strong id="week-active-days">0</strong><span>Active days</span></div>
-                            </div>
-                            <div class="week-activity-strip" id="week-activity-strip">
-                                <span data-day="1">M</span><span data-day="2">T</span>
-                                <span data-day="3">W</span><span data-day="4">T</span>
-                                <span data-day="5">F</span><span data-day="6">S</span>
-                                <span data-day="0">S</span>
-                            </div>
-                            <p class="tiny-note">
-                                Missing a day is not failure. You can return whenever you are ready.
-                            </p>
-                        </article>
-
-                    </div>
-                </section>
-
-                <!-- WRITING WORKSPACE -->
-                <section class="journal-section" id="journal-writer">
-
-                    <div class="section-heading">
-                        <div>
-                            <p class="eyebrow">YOUR PERSONAL JOURNAL</p>
-                            <h2>Write what is on your mind</h2>
-                            <p>Free writing, structured reflection, or a simple daily record.</p>
-                        </div>
-                    </div>
-
-                    <div class="journal-panel composer-panel">
-
-                        <div class="panel-title-row">
-                            <div>
-                                <h3 id="composer-heading">Create a new entry</h3>
-                                <p class="panel-subtitle">Your entry is saved to your account when you choose Save.</p>
-                            </div>
-                            <span id="save-state" class="autosave-label">Not saved</span>
-                        </div>
-
-                        <div class="writer-toolbar">
-                            <div class="field-group">
-                                <label for="entry-type">Entry format</label>
-                                <select id="entry-type" class="journal-select">
-                                    <option value="free_write">Free writing</option>
-                                    <option value="daily_reflection">Daily reflection</option>
-                                    <option value="gratitude">Gratitude practice</option>
-                                    <option value="goal_reflection">Goal reflection</option>
-                                    <option value="thought_record" data-tier="advanced">CBT thought record · Advanced</option>
-                                    <option value="stress_reflection" data-tier="advanced">Stress reflection · Advanced</option>
-                                    <option value="self_compassion" data-tier="advanced">Self-compassion · Advanced</option>
-                                    <option value="behavior_reflection" data-tier="advanced">Behaviour reflection · Advanced</option>
-                                    <option value="weekly_review" data-tier="advanced">Weekly review · Advanced</option>
-                                    <option value="custom" data-tier="pro">Custom template · Pro</option>
-                                </select>
-                            </div>
-
-                            <div class="field-group">
-                                <label for="entry-date">Entry date</label>
-                                <input id="entry-date" class="journal-input" type="date">
-                            </div>
-
-                            <div class="field-group">
-                                <label for="entry-visibility">Visibility</label>
-                                <select id="entry-visibility" class="journal-select">
-                                    <option value="private">Private to my account</option>
-                                </select>
-                            </div>
-                        </div>
-
-                        <div class="prompt-card">
-                            <span class="prompt-icon">✧</span>
-                            <div>
-                                <b>Your writing prompt</b>
-                                <p id="prompt-text">What has been taking up the most space in your mind today?</p>
-                            </div>
-                            <button id="next-prompt" class="subtle-button" type="button">Change prompt ↻</button>
-                        </div>
-
-                        <div id="guided-fields" class="guided-fields" hidden></div>
-
-                        <div class="field-group">
-                            <label for="entry-title">Entry title <span>Optional</span></label>
-                            <input id="entry-title" class="entry-title-input" type="text" maxlength="140" placeholder="Give this moment a title...">
-                        </div>
-
-                        <div class="field-group">
-                            <label for="entry-content">Your reflection</label>
-                            <textarea id="entry-content" class="journal-editor" rows="12" maxlength="30000" placeholder="Start wherever you are. Write freely, without needing to make it sound perfect..."></textarea>
-                        </div>
-
-                        <div class="editor-tools">
-                            <div class="field-group tag-field">
-                                <label for="entry-tags">Tags <span>Separate with commas</span></label>
-                                <input id="entry-tags" class="journal-input" type="text" maxlength="300" placeholder="work, family, confidence, progress">
-  </div>
-                            
-                            <label class="check-label">
-                                <input id="entry-favorite" type="checkbox">
-                                Save as favourite
-                            </label>
-                        </div>
-
-                        <div class="editor-footer">
-                            <span>
-                                <strong id="word-count">0</strong> words ·
-                                <span id="character-count">0</span> characters
-                            </span>
-                            <div>
-                                <button id="clear-entry" class="subtle-button" type="button">Clear</button>
-                                <button id="cancel-edit" class="outline-button" type="button" hidden>Cancel edit</button>
-                                <button id="save-entry" class="primary-button" type="button">Save entry →</button>
-                            </div>
-                        </div>
-
-                        <p id="edit-indicator" class="tiny-note" aria-live="polite"></p>
-                    </div>
-
-                    <!-- WRITING COLLECTIONS -->
-                    <div class="journal-panel writing-collections">
-                        <div class="panel-title-row">
-                            <div>
-                                <p class="eyebrow">CHOOSE YOUR APPROACH</p>
-                                <h3>Ways to use your journal</h3>
-                            </div>
-                        </div>
-                        <div class="collection-grid">
-                            <button type="button" class="collection-card" data-mode="free_write">
-                                <span>✎</span>
-                                <b>Free writing</b>
-                                <small>Get thoughts out without a fixed structure.</small>
-                            </button>
-                            <button type="button" class="collection-card" data-mode="gratitude">
-                                <span>✧</span>
-                                <b>Gratitude</b>
-                                <small>Notice what you appreciate and why.</small>
-                            </button>
-                            <button type="button" class="collection-card" data-mode="daily_reflection">
-                                <span>◷</span>
-                                <b>Daily reflection</b>
-                                <small>Review what happened and what you learned.</small>
-                            </button>
-                            <button type="button" class="collection-card" data-mode="goal_reflection">
-                                <span>◎</span>
-                                <b>Goal reflection</b>
-                                <small>Connect your actions to your intentions.</small>
-                            </button>
-                        </div>
-                    </div>
-                </section>
-
-                <!-- CHECK-IN WORKSPACE -->
-                <section class="journal-section" id="journal-checkin">
-                    <div class="section-heading">
-                        <div>
-                            <p class="eyebrow">EMOTIONAL AWARENESS</p>
-                            <h2>Wellbeing check-in</h2>
-                            <p>Capture a snapshot of how you are doing today.</p>
-                        </div>
-                        <span class="section-tag">All plans</span>
-                    </div>
-
-                    <div class="journal-panel checkin-panel">
-                        <div class="checkin-intro">
-                            <span class="panel-icon">☼</span>
-                            <div>
-                                <h3>How are you doing right now?</h3>
-                                <p>There are no right or wrong answers.</p>
-                            </div>
-                        </div>
-
-                        <div class="checkin-grid">
-                            <div class="checkin-scale">
-                                <label for="mood-score">Mood <strong id="mood-value">3 / 5</strong></label>
-                                <input id="mood-score" type="range" min="1" max="5" value="3">
-                                <div class="scale-ends"><span>Very low</span><span>Very good</span></div>
-                            </div>
-
-                            <div class="checkin-scale">
-                                <label for="energy-score">Energy <strong id="energy-value">3 / 5</strong></label>
-                                <input id="energy-score" type="range" min="1" max="5" value="3">
-                                <div class="scale-ends"><span>Drained</span><span>Full of energy</span></div>
-                            </div>
-
-                            <div class="checkin-scale">
-                                <label for="stress-score">Stress <strong id="stress-value">3 / 5</strong></label>
-                                <input id="stress-score" type="range" min="1" max="5" value="3">
-                                <div class="scale-ends"><span>Calm</span><span>Very stressed</span></div>
-                            </div>
-
-                            <div class="checkin-scale">
-                                <label for="sleep-score">Sleep quality <strong id="sleep-value">3 / 5</strong></label>
-                                <input id="sleep-score" type="range" min="1" max="5" value="3">
-                                <div class="scale-ends"><span>Poor</span><span>Restful</span></div>
-                            </div>
-                        </div>
-
-                        <div class="field-group">
-                            <label>Which emotions are present?</label>
-                            <div id="emotion-options" class="emotion-options">
-                                <button type="button" data-emotion="Calm">Calm</button>
-                                <button type="button" data-emotion="Hopeful">Hopeful</button>
-                                <button type="button" data-emotion="Happy">Happy</button>
-                                <button type="button" data-emotion="Grateful">Grateful</button>
-                                <button type="button" data-emotion="Anxious">Anxious</button>
-                                <button type="button" data-emotion="Sad">Sad</button>
-                                <button type="button" data-emotion="Frustrated">Frustrated</button>
-                                <button type="button" data-emotion="Lonely">Lonely</button>
-                                <button type="button" data-emotion="Overwhelmed">Overwhelmed</button>
-                                <button type="button" data-emotion="Tired">Tired</button>
-                                <button type="button" data-emotion="Motivated">Motivated</button>
-                                <button type="button" data-emotion="Confused">Confused</button>
-                            </div>
-                        </div>
-
-                        <div class="field-group">
-                            <label for="checkin-note">What might be influencing how you feel?</label>
-                            <textarea id="checkin-note" class="checkin-note" rows="3" maxlength="2000" placeholder="Think about events, people, responsibilities, rest, or anything else..."></textarea>
-                        </div>
-
-                        <div class="checkin-actions">
-                            <span id="checkin-state">You can update today's check-in.</span>
-                            <button id="save-checkin" class="primary-button" type="button">Save check-in →</button>
-                        </div>
-                    </div>
-
-                    <!-- ADVANCED TRIGGER TRACKING -->
-                    <div class="journal-panel tier-panel" data-tier="advanced">
-                        <div class="panel-title-row">
-                            <div>
-                                <p class="eyebrow">ADVANCED REFLECTION</p>
-                                <h3>Understand what affects your mood</h3>
-                                <p class="panel-subtitle">Record possible triggers and helpful responses. These are personal observations, not diagnoses.</p>
-                            </div>
-                            <span class="tier-pill advanced-pill">ADVANCED</span>
-                        </div>
-
-                        <div class="trigger-grid">
-                            <div class="field-group">
-                                <label for="trigger-context">What was happening?</label>
-                                <input id="trigger-context" class="journal-input" type="text" maxlength="300" placeholder="Situation or environment">
-                            </div>
-                            <div class="field-group">
-                                <label for="trigger-response">How did you respond?</label>
-                                <input id="trigger-response" class="journal-input" type="text" maxlength="300" placeholder="What you did or avoided">
-                            </div>
-                            <div class="field-group">
-                                <label for="trigger-need">What did you need?</label>
-                                <input id="trigger-need" class="journal-input" type="text" maxlength="300" placeholder="Rest, support, clarity, space...">
-                            </div>
-                            <div class="field-group">
-                                <label for="trigger-helpful">What might help next time?</label>
-                                <input id="trigger-helpful" class="journal-input" type="text" maxlength="300" placeholder="A practical response">
-                            </div>
-                        </div>
-
-                        <button id="save-trigger" class="outline-button" type="button">Save reflection</button>
-                    </div>
-                </section>
-
-                <!-- GUIDED TOOLS WORKSPACE -->
-                <section class="journal-section" id="journal-toolkit">
-                    <div class="section-heading">
-                        <div>
-                            <p class="eyebrow">STRUCTURED SELF-REFLECTION</p>
-                            <h2>Your guided wellbeing toolkit</h2>
-                            <p>Choose a tool based on what you want to understand or work through.</p>
-                        </div>
-                    </div>
-
-                    <div class="toolkit-grid">
-                        <button class="toolkit-card" type="button" data-mode="gratitude">
-                            <span class="toolkit-icon gold">✧</span>
-                            <span class="toolkit-level">STANDARD</span>
-                            <b>Gratitude practice</b>
-                            <small>Notice meaningful moments, helpful people, and things you may overlook.</small>
-                            <span class="toolkit-link">Start reflection →</span>
-                        </button>
-
-                        <button class="toolkit-card" type="button" data-mode="daily_reflection">
-                            <span class="toolkit-icon purple">◷</span>
-                            <span class="toolkit-level">STANDARD</span>
-                            <b>Daily reflection</b>
-                            <small>Review events, decisions, lessons, and what you want to change.</small>
-                            <span class="toolkit-link">Start reflection →</span>
-                        </button>
-
-                        <button class="toolkit-card" type="button" data-mode="goal_reflection">
-                            <span class="toolkit-icon blue">◎</span>
-                            <span class="toolkit-level">STANDARD</span>
-                            <b>Personal progress</b>
-                            <small>Reflect on your goals, effort, obstacles, and next actions.</small>
-                            <span class="toolkit-link">Start reflection →</span>
-                        </button>
-
-                        <button class="toolkit-card" type="button" data-mode="thought_record" data-tier="advanced">
-                            <span class="toolkit-icon blue">◇</span>
-                            <span class="toolkit-level">ADVANCED</span>
-                            <b>Thought record</b>
-                            <small>Explore a difficult situation, automatic thoughts, evidence, and balanced alternatives.</small>
-                            <span class="toolkit-link">Start exercise →</span>
-                        </button>
-
-                        <button class="toolkit-card" type="button" data-mode="stress_reflection" data-tier="advanced">
-                            <span class="toolkit-icon rose">⌁</span>
-                            <span class="toolkit-level">ADVANCED</span>
-                            <b>Stress mapping</b>
-                            <small>Identify stressors, what is within your control, and possible next steps.</small>
-                            <span class="toolkit-link">Start exercise →</span>
-                        </button>
-
-                        <button class="toolkit-card" type="button" data-mode="self_compassion" data-tier="advanced">
-                            <span class="toolkit-icon green">♡</span>
-                            <span class="toolkit-level">ADVANCED</span>
-                            <b>Self-compassion</b>
-                            <small>Practise responding to mistakes and difficult emotions with fairness.</small>
-                            <span class="toolkit-link">Start exercise →</span>
-                        </button>
-
-                        <button class="toolkit-card" type="button" data-mode="behavior_reflection" data-tier="advanced">
-                            <span class="toolkit-icon amber">↗</span>
-                            <span class="toolkit-level">ADVANCED</span>
-                            <b>Behaviour and activity review</b>
-                            <small>Notice how your activities, avoidance, and daily choices affect your wellbeing.</small>
-                            <span class="toolkit-link">Start exercise →</span>
-                        </button>
-
-                        <button class="toolkit-card" type="button" data-mode="weekly_review" data-tier="advanced">
-                            <span class="toolkit-icon purple">▦</span>
-                            <span class="toolkit-level">ADVANCED</span>
-                            <b>Weekly review</b>
-                            <small>Look back at challenges, progress, support, and intentions for next week.</small>
-                            <span class="toolkit-link">Start review →</span>
-                        </button>
-
-                        <button class="toolkit-card pro-toolkit-card" type="button" data-mode="custom" data-tier="pro">
-                            <span class="toolkit-icon dark">✦</span>
-                            <span class="toolkit-level">PRO</span>
-                            <b>Custom reflection templates</b>
-                            <small>Build and organise your own structured reflection formats.</small>
-                            <span class="toolkit-link">Open template builder →</span>
-                        </button>
-                    </div>
-
-                    <div class="journal-panel custom-template-panel" data-tier="pro">
-                        <div class="panel-title-row">
-                            <div>
-                                <p class="eyebrow">PRO WORKSPACE</p>
-                                <h3>Your custom templates</h3>
-                                <p class="panel-subtitle">Create reusable questions for the areas of life you want to reflect on.</p>
-                            </div>
-                            <span class="tier-pill pro-pill">PRO</span>
-                        </div>
-
-                        <div id="custom-template-list" class="custom-template-list">
-                            <div class="empty-state">
-                                <span>✦</span>
-                                <b>No custom templates yet</b>
-                                <p>Your personal templates will appear here after you create them.</p>
-                            </div>
-                        </div>
-
-                        <button id="create-template" class="primary-button" type="button">Create a template +</button>
-                    </div>
-                </section>
-
-                <!-- INSIGHTS WORKSPACE -->
-                <section class="journal-section" id="journal-insights">
-                    <div class="section-heading">
-                        <div>
-                            <p class="eyebrow">REFLECT ON YOUR RECORDS</p>
-                            <h2>Wellbeing insights</h2>
-                            <p>Use recorded check-ins to notice patterns over time. A pattern is not a diagnosis or proof of cause.</p>
-                        </div>
-                    </div>
-
-                    <div class="insights-grid">
-                        <article class="journal-panel insight-card">
-                            <p class="eyebrow">MOOD HISTORY</p>
-                            <h3>Your mood over time</h3>
-                            <p class="panel-subtitle">Recorded daily mood scores.</p>
-                            <div id="mood-chart" class="chart-container">
-                                <div class="chart-empty-inline">Your check-ins will appear here.</div>
-                            </div>
-                        </article>
-
-                        <article class="journal-panel insight-card">
-                            <p class="eyebrow">WELLBEING DIMENSIONS</p>
-                            <h3>Energy, stress and sleep</h3>
-                            <p class="panel-subtitle">Compare your recorded check-in dimensions.</p>
-                            <div id="wellbeing-chart" class="chart-container">
-                                <div class="chart-empty-inline">More check-ins will build this view.</div>
-                            </div>
-                        </article>
-                    </div>
-
-                    <div class="journal-panel">
-                        <div class="panel-title-row">
-                            <div>
-                                <p class="eyebrow">YOUR RECORDED DATA</p>
-                                <h3>Reflection summary</h3>
-                            </div>
-                            <span class="summary-period" id="insight-period">Last 30 days</span>
-                        </div>
-
-                        <div class="insight-metric-grid">
-                            <div><span>Average mood</span><strong id="insight-average-mood">—</strong></div>
-                            <div><span>Average energy</span><strong id="insight-average-energy">—</strong></div>
-                            <div><span>Average stress</span><strong id="insight-average-stress">—</strong></div>
-                            <div><span>Check-ins recorded</span><strong id="insight-total-checkins">0</strong></div>
-                        </div>
-                    </div>
-
-                    <div class="journal-panel tier-panel" data-tier="advanced">
-                        <div class="panel-title-row">
-                            <div>
-                                <p class="eyebrow">ADVANCED PATTERN REVIEW</p>
-                                <h3>Explore your patterns</h3>
-                                <p class="panel-subtitle">Review changes across selected periods and compare your recorded dimensions.</p>
-                            </div>
-                            <span class="tier-pill advanced-pill">ADVANCED</span>
-                        </div>
-
-                        <div class="insight-controls">
-                            <label for="insight-range">Comparison period</label>
-                            <select id="insight-range" class="journal-select">
-                                <option value="7">Last 7 days</option>
-                                <option value="30" selected>Last 30 days</option>
-                                <option value="90">Last 90 days</option>
-                                <option value="180">Last 6 months</option>
-                            </select>
-                        </div>
-
-                        <div class="insight-comparison-grid">
-                            <article class="comparison-card">
-                                <span class="comparison-label">MOOD TREND</span>
-                                <div id="advanced-mood-chart" class="chart-container">
-                                    <div class="chart-empty-inline">Your mood trend will appear here as you record check-ins.</div>
-                                </div>
-                            </article>
-
-                            <article class="comparison-card">
-                                <span class="comparison-label">ENERGY TREND</span>
-                                <div id="advanced-energy-chart" class="chart-container">
-                                    <div class="chart-empty-inline">Your energy trend will appear here as you record check-ins.</div>
-                                </div>
-                            </article>
-
-                            <article class="comparison-card">
-                                <span class="comparison-label">STRESS TREND</span>
-                                <div id="advanced-stress-chart" class="chart-container">
-                                    <div class="chart-empty-inline">Your stress trend will appear here as you record check-ins.</div>
-                                </div>
-                            </article>
-                        </div>
-
-                        <p class="form-hint">
-                            These charts reflect your recorded check-ins. They do not diagnose or explain the causes of changes.
-                        </p>
-                    </div>
-                </section>
-
-                <!-- JOURNAL HISTORY -->
-                <section class="journal-section" id="journal-history-section">
-                    <div class="section-heading">
-                        <div>
-                            <p class="eyebrow">YOUR JOURNEY</p>
-                            <h2>Journal history</h2>
-                            <p class="section-description">Find, revisit and reflect on your previous entries.</p>
-                        </div>
-                    </div>
-
-                    <div class="journal-panel">
-                        <div class="history-toolbar">
-                            <div class="history-search">
-                                <label for="entry-search">Search entries</label>
-                                <input
-                                    id="entry-search"
-                                    class="journal-input"
-                                    type="search"
-                                    placeholder="Search your reflections..."
-                                    autocomplete="off"
-                                >
-                            </div>
-
-                            <div class="history-filter">
-                                <label for="entry-filter">Filter entries</label>
-                                <select id="entry-filter" class="journal-select">
-                                    <option value="all">All entries</option>
-                                    <option value="favorite">Favourites</option>
-                                    <option value="text">Written entries</option>
-                                    <option value="checkin">Check-ins</option>
-                                </select>
-                            </div>
-
-                            <div class="history-sort">
-                                <label for="entry-sort">Sort by</label>
-                                <select id="entry-sort" class="journal-select">
-                                    <option value="newest">Newest first</option>
-                                    <option value="oldest">Oldest first</option>
-                                    <option value="updated">Recently updated</option>
-                                </select>
-                            </div>
-                        </div>
-
-                        <div class="history-tags" id="history-tags">
-                            <button type="button" class="tag-filter active" data-tag="all">All tags</button>
-                        </div>
-
-                        <div id="journal-entry-list" class="journal-entry-list">
-                            <div class="journal-empty-state" id="journal-history-empty">
-                                <span class="empty-state-icon">✦</span>
-                                <h3>Your journal starts here</h3>
-                                <p>Your saved reflections and check-ins will appear here.</p>
-                            </div>
-                        </div>
-
-                        <div class="history-pagination" id="history-pagination" hidden>
-                            <button type="button" class="journal-btn secondary-btn" id="history-load-more">
-                                Load more entries
-                            </button>
-                        </div>
-                    </div>
-                </section>
-
-                <!-- JOURNAL PREFERENCES -->
-                <section class="journal-section" id="journal-preferences-section">
-                    <div class="section-heading">
-                        <div>
-                            <p class="eyebrow">YOUR SPACE</p>
-                            <h2>Journal preferences</h2>
-                            <p class="section-description">Control how your journal is organised and how your data is handled.</p>
-                        </div>
-                    </div>
-
-                    <div class="journal-settings-grid">
-                        <article class="journal-panel">
-                            <h3>Writing preferences</h3>
-                            <p class="panel-subtitle">Adjust your journal writing experience.</p>
-
-                            <div class="settings-field">
-                                <label for="journal-default-mood">Default writing mood</label>
-                                <select id="journal-default-mood" class="journal-select">
-                                    <option value="">No default mood</option>
-                                    <option value="calm">Calm</option>
-                                    <option value="happy">Happy</option>
-                                    <option value="hopeful">Hopeful</option>
-                                    <option value="neutral">Neutral</option>
-                                    <option value="sad">Sad</option>
-                                    <option value="anxious">Anxious</option>
-                                    <option value="stressed">Stressed</option>
-                                    <option value="angry">Angry</option>
-                                </select>
-                            </div>
-
-                            <div class="settings-field">
-                                <label for="journal-editor-size">Writing text size</label>
-                                <select id="journal-editor-size" class="journal-select">
-                                    <option value="small">Small</option>
-                                    <option value="medium" selected>Medium</option>
-                                    <option value="large">Large</option>
-                                </select>
-                            </div>
-
-                            <label class="check-label settings-check">
-                                <input id="journal-autosave" type="checkbox" checked>
-                                Enable automatic draft saving
-                            </label>
-
-                            <label class="check-label settings-check">
-                                <input id="journal-confirm-delete" type="checkbox" checked>
-                                Ask before deleting entries
-                            </label>
-
-                            <button type="button" class="journal-btn primary-btn" id="save-journal-preferences">
-                                Save preferences
-                            </button>
-                        </article>
-
-                        <article class="journal-panel">
-                            <h3>Your journal data</h3>
-                            <p class="panel-subtitle">Your journal belongs to you. You can export or delete your records.</p>
-
-                            <div class="data-action">
-                                <div>
-                                    <strong>Export your journal</strong>
-                                    <p>Download your journal records for your personal use.</p>
-                                </div>
-                                <button type="button" class="journal-btn secondary-btn" id="export-journal">
-                                    Export data
-                                </button>
-                            </div>
-
-                            <div class="data-action danger-action">
-                                <div>
-                                    <strong>Delete journal data</strong>
-                                    <p>Permanently delete your journal records. This action cannot be undone.</p>
-                                </div>
-                                <button type="button" class="journal-btn danger-btn" id="delete-journal-data">
-                                    Delete my data
-                                </button>
-                            </div>
-
-                            <p class="privacy-note">
-                                Your journal is personal information. Avoid entering passwords, payment details or other highly sensitive information.
-                            </p>
-                        </article>
-                    </div>
-                </section>
-
-                <!-- CUSTOM TEMPLATE BUILDER -->
-                <dialog class="journal-dialog" id="template-builder-dialog">
-                    <div class="dialog-content">
-                        <div class="dialog-heading">
-                            <div>
-                                <p class="eyebrow">PRO FEATURE</p>
-                                <h2>Create a journal template</h2>
-                            </div>
-                            <button type="button" class="dialog-close" data-close-dialog="template-builder-dialog" aria-label="Close">
-                                &times;
-                            </button>
-                        </div>
-
-                        <p class="panel-subtitle">Build a reusable writing structure that suits your reflection style.</p>
-
-                        <form id="template-builder-form">
-                            <div class="field-group">
-                                <label for="template-name">Template name</label>
-                                <input id="template-name" class="journal-input" type="text" maxlength="80" required placeholder="e.g. My evening reflection">
-                            </div>
-
-                            <div class="field-group">
-                                <label for="template-description">Description</label>
-                                <textarea id="template-description" class="journal-textarea" rows="2" maxlength="300" placeholder="What is this template for?"></textarea>
-                            </div>
-
-                            <div class="field-group">
-                                <label for="template-prompts">Writing prompts</label>
-                                <textarea id="template-prompts" class="journal-textarea" rows="6" maxlength="3000" required placeholder="Write one prompt per line.&#10;What happened today?&#10;What did I learn?&#10;What would I do differently?"></textarea>
-                                <span class="form-hint">Each line becomes a separate prompt.</span>
-                            </div>
-
-                            <div class="dialog-actions">
-                                <button type="button" class="journal-btn secondary-btn" data-close-dialog="template-builder-dialog">
-                                    Cancel
-                                </button>
-                                <button type="submit" class="journal-btn primary-btn">
-                                    Save template
-                                </button>
-                            </div>
-                        </form>
-                    </div>
-                </dialog>
-
-                <!-- ENTRY VIEW DIALOG -->
-                <dialog class="journal-dialog" id="entry-view-dialog">
-                    <div class="dialog-content entry-view-content">
-                        <div class="dialog-heading">
-                            <div>
-                                <p class="eyebrow">YOUR REFLECTION</p>
-                                <h2 id="view-entry-title">Journal entry</h2>
-                                <span id="view-entry-date" class="entry-date"></span>
-                            </div>
-                            <button type="button" class="dialog-close" data-close-dialog="entry-view-dialog" aria-label="Close">
-                                &times;
-                            </button>
-                        </div>
-
-                        <div class="entry-view-meta" id="view-entry-meta"></div>
-                        <div class="entry-view-body" id="view-entry-body"></div>
-                        <div class="entry-view-tags" id="view-entry-tags"></div>
-
-                        <div class="dialog-actions">
-                            <button type="button" class="journal-btn secondary-btn" id="view-entry-edit">
-                                Edit entry
-                            </button>
-                            <button type="button" class="journal-btn danger-btn" id="view-entry-delete">
-                                Delete entry
-                            </button>
-                        </div>
-                    </div>
-                </dialog>
-
-                <!-- CONFIRMATION DIALOG -->
-                <dialog class="journal-dialog confirmation-dialog" id="journal-confirm-dialog">
-                    <div class="dialog-content">
-                        <div class="dialog-heading">
-                            <div>
-                                <p class="eyebrow">PLEASE CONFIRM</p>
-                                <h2 id="confirm-dialog-title">Are you sure?</h2>
-                            </div>
-                            <button type="button" class="dialog-close" data-close-dialog="journal-confirm-dialog" aria-label="Close">
-                                &times;
-                            </button>
-                        </div>
-
-                        <p id="confirm-dialog-message">This action may not be reversible.</p>
-
-                        <div class="dialog-actions">
-                            <button type="button" class="journal-btn secondary-btn" id="confirm-dialog-cancel">
-                                Cancel
-                            </button>
-                            <button type="button" class="journal-btn danger-btn" id="confirm-dialog-accept">
-                                Confirm
-                            </button>
-                        </div>
-                    </div>
-                </dialog>
-
-                <!-- NOTIFICATION TOAST -->
-                <div class="journal-toast" id="journal-toast" role="status" aria-live="polite" hidden>
-                    <span id="journal-toast-message"></span>
-                    <button type="button" id="journal-toast-close" aria-label="Dismiss notification">
-                        &times;
-                    </button>
-                </div>
-
-            </main>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="index.html"><span class="brand-mark">L</span><span>LifeTrack</span></a>
+      <div class="side-label">WORKSPACE</div>
+      <nav class="side-nav" aria-label="Main navigation">
+        <a href="dashboard.html"><span>⌂</span> Overview</a>
+        <a href="goals.html"><span>◎</span> Goals &amp; milestones</a>
+        <a href="habits.html"><span>◷</span> Habits</a>
+        <a href="routines.html"><span>▤</span> Routines</a>
+        <a href="calendar.html"><span>▦</span> Calendar</a>
+        <a href="study.html"><span>▧</span> Study &amp; learning</a>
+        <a class="active" href="journal.html"><span>✎</span> Journal</a>
+        <a href="wellbeing.html"><span>♡</span> Wellbeing</a>
+        <a href="money.html"><span>◇</span> Money manager</a>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="side-label">ACCOUNT</div>
+        <a href="profile.html"><span>◉</span> Profile &amp; settings</a>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <button class="icon-button mobile-menu" id="menu-toggle" aria-label="Open navigation">☰</button>
+        <div><div class="eyebrow">PERSONAL WELLBEING</div><h1>Journal</h1></div>
+        <div class="topbar-right">
+          <span class="plan-pill" id="plan-label">Checking plan…</span>
+          <button class="avatar" id="user-avatar" aria-label="Account">U</button>
         </div>
-    </div>
+      </header>
 
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+      <section class="welcome-row">
+        <div><p class="muted" id="today-label">Make space to reflect.</p><h2>Your thoughts deserve a place.</h2><p class="muted">Capture your day, notice patterns, and build a clearer understanding of yourself.</p></div>
+        <button class="primary-button" id="new-entry-button">＋ New entry</button>
+      </section>
 
+      <div class="notice hidden" id="app-notice" role="status"></div>
+
+      <section class="metric-grid" aria-label="Journal summary">
+        <article class="metric-card"><span class="metric-icon violet">✎</span><span class="metric-caption">Entries this month</span><strong id="metric-month">—</strong><small id="metric-month-note">Your reflections</small></article>
+        <article class="metric-card"><span class="metric-icon green">⌁</span><span class="metric-caption">Current writing streak</span><strong id="metric-streak">—</strong><small>Consecutive days</small></article>
+        <article class="metric-card"><span class="metric-icon amber">♡</span><span class="metric-caption">Average mood</span><strong id="metric-mood">—</strong><small>From daily check-ins</small></article>
+        <article class="metric-card"><span class="metric-icon blue">▤</span><span class="metric-caption">Saved reflections</span><strong id="metric-total">—</strong><small>Entries in your journal</small></article>
+      </section>
+
+      <section class="checkin-card">
+        <div class="section-heading"><div><div class="eyebrow">DAILY CHECK-IN</div><h3>How are you feeling today?</h3></div><span class="muted" id="checkin-date"></span></div>
+        <form id="checkin-form" class="checkin-grid">
+          <label>Mood <output id="mood-output">5 / 10</output><input type="range" min="1" max="10" value="5" id="checkin-mood"></label>
+          <label>Energy <output id="energy-output">5 / 10</output><input type="range" min="1" max="10" value="5" id="checkin-energy"></label>
+          <label>Stress <output id="stress-output">5 / 10</output><input type="range" min="1" max="10" value="5" id="checkin-stress"></label>
+          <label>Sleep quality <output id="sleep-output">3 / 5</output><input type="range" min="1" max="5" value="3" id="checkin-sleep"></label>
+          <label class="checkin-note">A quick note (optional)<input id="checkin-note" maxlength="3000" placeholder="What is on your mind?"></label>
+          <button class="secondary-button" type="submit" id="save-checkin">Save check-in</button>
+        </form>
+      </section>
+
+      <section class="content-grid">
+        <div class="panel journal-panel">
+          <div class="section-heading"><div><div class="eyebrow">YOUR SPACE</div><h3>Recent entries</h3></div><button class="text-button" id="export-button">Export</button></div>
+          <div class="toolbar">
+            <input id="entry-search" type="search" placeholder="Search your entries…" aria-label="Search entries">
+            <select id="entry-filter" aria-label="Filter entries"><option value="all">All entries</option><option value="favorites">Favorites</option><option value="archived">Archived</option><option value="active">Not archived</option></select>
+            <select id="entry-sort" aria-label="Sort entries"><option value="newest">Newest first</option><option value="oldest">Oldest first</option></select>
+          </div>
+          <div id="entry-list" class="entry-list"><div class="loading-state">Loading your journal…</div></div>
+          <button class="secondary-button full-width hidden" id="load-more">Load more</button>
+        </div>
+
+        <aside class="right-column">
+          <div class="panel prompt-panel"><div class="eyebrow">A MOMENT TO REFLECT</div><h3 id="prompt-title">What went well today?</h3><p id="prompt-copy" class="muted">Small moments count. Write down one thing you are glad happened.</p><button class="secondary-button full-width" id="prompt-write">Write about this</button></div>
+          <div class="panel insight-panel"><div class="section-heading"><div><div class="eyebrow">YOUR PATTERNS</div><h3>Reflection snapshot</h3></div><span class="lock-mark" id="insight-lock">ADVANCED</span></div><div id="insight-content"><p class="muted">Your reflection insights will appear as you add entries and check-ins.</p></div></div>
+          <div class="panel template-panel"><div class="section-heading"><div><div class="eyebrow">MAKE IT EASIER</div><h3>Writing templates</h3></div><span class="lock-mark">PRO</span></div><div id="template-list"><p class="muted">Reusable prompts for your personal writing practice.</p></div><button class="secondary-button full-width" id="manage-templates">Manage templates</button></div>
+          <div class="panel preferences-panel"><div class="eyebrow">YOUR ROUTINE</div><h3>Journal reminders</h3><label class="toggle-row"><span>Daily reminder</span><input type="checkbox" id="reminder-enabled"></label><label class="field-label">Reminder time<input type="time" id="reminder-time" value="20:00"></label><button class="secondary-button full-width" id="save-preferences">Save preferences</button><p class="tiny muted">Reminders are stored in your account. Browser notifications require permission and may depend on device settings.</p></div>
+        </aside>
+      </section>
+      <footer class="page-footer">Your journal is private to your account. Take your time.</footer>
+    </main>
+  </div>
+
+  <dialog class="modal" id="entry-dialog">
+    <form id="entry-form" method="dialog">
+      <div class="modal-heading"><div><div class="eyebrow">JOURNAL ENTRY</div><h2 id="entry-dialog-title">New reflection</h2></div><button class="icon-button" type="button" data-close="entry-dialog" aria-label="Close">×</button></div>
+      <input type="hidden" id="entry-id">
+      <label class="field-label">Title<input id="entry-title" maxlength="180" placeholder="Give this reflection a title"></label>
+      <div class="form-row"><label class="field-label">Entry type<select id="entry-type"><option value="free_write">Free writing</option><option value="daily_reflection">Daily reflection</option><option value="gratitude">Gratitude</option><option value="thought_record" data-tier="advanced">CBT thought record · Advanced</option><option value="stress_reflection" data-tier="advanced">Stress reflection · Advanced</option><option value="self_compassion" data-tier="advanced">Self-compassion · Advanced</option><option value="behavior_reflection" data-tier="advanced">Behaviour reflection · Advanced</option><option value="weekly_review" data-tier="advanced">Weekly review · Advanced</option></select></label><label class="field-label">Date<input id="entry-date" type="date"></label></div>
+      <label class="field-label">Your reflection<textarea id="entry-content" rows="8" maxlength="50000" required placeholder="Start wherever you are…"></textarea></label>
+      <div class="form-row score-row"><label class="field-label">Mood (optional)<input id="entry-mood" type="number" min="1" max="10" placeholder="1–10"></label><label class="field-label">Energy<input id="entry-energy" type="number" min="1" max="10" placeholder="1–10"></label><label class="field-label">Stress<input id="entry-stress" type="number" min="1" max="10" placeholder="1–10"></label></div>
+      <label class="field-label">Emotions <input id="entry-emotions" placeholder="e.g. calm, hopeful, anxious"></label>
+      <label class="field-label">Tags <input id="entry-tags" placeholder="e.g. work, family, growth"></label>
+      <div class="modal-actions"><button class="secondary-button" type="button" data-close="entry-dialog">Cancel</button><button class="primary-button" type="submit" id="save-entry">Save entry</button></div>
+    </form>
+  </dialog>
+
+  <dialog class="modal" id="template-dialog">
+    <form id="template-form" method="dialog">
+      <div class="modal-heading"><div><div class="eyebrow">PRO WORKSPACE</div><h2>Create a template</h2></div><button class="icon-button" type="button" data-close="template-dialog">×</button></div>
+      <label class="field-label">Template name<input id="template-title" maxlength="100" required></label>
+      <label class="field-label">Entry type<select id="template-type"><option value="free_write">Free writing</option><option value="daily_reflection">Daily reflection</option><option value="gratitude">Gratitude</option><option value="thought_record">Thought record</option><option value="self_compassion">Self-compassion</option><option value="other">Other</option></select></label>
+      <label class="field-label">Description<input id="template-description" maxlength="500"></label>
+      <label class="field-label">Writing prompt<textarea id="template-prompt" rows="5" maxlength="5000" required></textarea></label>
+      <div class="modal-actions"><button class="secondary-button" type="button" data-close="template-dialog">Cancel</button><button class="primary-button" type="submit">Save template</button></div>
+    </form>
+  </dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </body>
-    </html>
-
+</html>
