@@ -135,20 +135,33 @@
     ====================================== */
 
     async function getUserSession() {
-        const { data, error } = await supabase.auth.getSession();
+    const { data, error } = await supabase.auth.getSession();
 
-        if (error) {
-            throw error;
-        }
-
-        if (!data || !data.session || !data.session.user) {
-            redirectTo("auth.html");
-            return null;
-        }
-
-        return data.session.user;
+    if (error) {
+        throw error;
     }
 
+    if (!data || !data.session || !data.session.user) {
+        redirectTo("auth.html");
+        return null;
+    }
+
+    const user = data.session.user;
+
+    // Reject anonymous Supabase accounts.
+    if (user.is_anonymous === true) {
+        const { error: signOutError } = await supabase.auth.signOut();
+
+        if (signOutError) {
+            throw signOutError;
+        }
+
+        redirectTo("auth.html");
+        return null;
+    }
+
+    return user;
+    }
     /* ======================================
        VERIFY ACTIVE SUBSCRIPTION
     ====================================== */
