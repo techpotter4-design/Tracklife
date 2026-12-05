@@ -1394,7 +1394,7 @@ function renderInsights() {
     setText("insight-average-mood", average("mood_score"));
     setText("insight-average-energy", average("energy_score"));
     setText("insight-average-stress", average("stress_score"));
-}
+                }
 
 function renderCustomTemplates() {
     const container = $("custom-template-list");
@@ -1438,8 +1438,7 @@ function renderCustomTemplates() {
                 if (!requireFeature("pro")) return;
 
                 openNewEntry();
-
-                // Ensure the entry is saved as a custom entry.
+               // Ensure the entry is saved as a custom entry.
                 $("entry-type").value = "custom";
 
                 $("entry-title").value = template.title || "";
@@ -1645,13 +1644,13 @@ try {
     await loadJournalData();
             showApp();
         } catch (error) {
-            console.error("Journal startup:", error);
-            showToast(
-                "Some journal data could not be loaded. Refresh and try again.",
-                true
-            );
-            showApp();
-        }
+    console.error("Journal startup:", error);
+    showToast(
+        "Some journal data could not be loaded. Refresh and try again.",
+        true
+    );
+    showApp();
+}
     }
 
     async function initializeJournal() {
