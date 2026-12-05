@@ -798,4 +798,766 @@
   }
 
   function updateGuidedFields(type) {
-    const container = $("guid
+    
+    const container = $("guided-fields");
+
+    if (!container) return;
+
+    const prompts = GUIDED_PROMPTS[type] || (
+      type === "goal_reflection"
+        ? [
+            "What goal are you working toward?",
+            "What progress have you made?",
+            "What is currently stopping you?",
+            "What is your next practical action?"
+          ]
+        : []
+    );
+
+    const promptText = $("prompt-text");
+
+    if (!prompts.length) {
+      container.innerHTML = "";
+      if (promptText) {
+        promptText.textContent = "Write freely and explore your thoughts.";
+      }
+      return;
+    }
+
+    if (promptText) {
+      promptText.textContent = prompts[0];
+    }
+
+    container.innerHTML = `
+      <div class="guided-questions">
+        <h3>${escapeHTML(TYPE_LABELS[type] || "Guided reflection")}</h3>
+        <p>Use these questions to organize your reflection.</p>
+
+        ${prompts.map((question, index) => `
+          <label class="field-label guided-question">
+            ${index + 1}. ${escapeHTML(question)}
+            <textarea
+              rows="3"
+              maxlength="5000"
+              data-guided-answer="${index}"
+              placeholder="Write your answer..."
+            ></textarea>
+          </label>
+        `).join("")}
+
+        <button type="button" class="secondary-button" id="insert-guided-answers">
+          Insert answers into journal
+        </button>
+      </div>
+    `;
+
+    $("insert-guided-answers")?.addEventListener("click", () => {
+      const answers = [...container.querySelectorAll("[data-guided-answer]")]
+        .map((field, index) => {
+          const answer = field.value.trim();
+
+          return answer
+            ? `${prompts[index]}\n${answer}`
+            : "";
+        })
+        .filter(Boolean);
+
+      if (!answers.length) {
+        showToast("Answer at least one question first.", "warning");
+        return;
+      }
+
+      const editor = $("entry-content");
+
+      if (!editor) return;
+
+      editor.value = [
+        editor.value.trim(),
+        answers.join("\n\n")
+      ].filter(Boolean).join("\n\n");
+
+      updateWordCount();
+      saveRecoveryDraft();
+
+      showToast("Your answers have been added.");
+    });
+  }
+
+  /* =======================================================
+     RECOVERY DRAFT
+  ======================================================= */
+
+  const RECOVERY_KEY = "lifetrack_journal_recovery";
+
+  function saveRecoveryDraft() {
+    if (!$("journal-autosave")?.checked) return;
+
+    const draft = {
+      title: $("entry-title")?.value || "",
+      content: $("entry-content")?.value || "",
+      type: $("entry-type")?.value || "free_write",
+      date: $("entry-date")?.value || todayISO(),
+      saved_at: new Date().toISOString()
+    };
+
+    try {
+      localStorage.setItem(RECOVERY_KEY, JSON.stringify(draft));
+      setText("save-state", "Draft saved locally");
+    } catch (error) {
+      console.warn("Local draft could not be saved:", error);
+    }
+  }
+
+  function loadRecoveryDraft() {
+    try {
+      const raw = localStorage.getItem(RECOVERY_KEY);
+
+      if (!raw) return;
+
+      const draft = JSON.parse(raw);
+
+      if (!draft.content && !draft.title) return;
+
+      const restore = window.confirm(
+        "A previous unsaved journal draft was found. Restore it?"
+      );
+
+      if (!restore) {
+        localStorage.removeItem(RECOVERY_KEY);
+        return;
+      }
+
+      $("entry-title").value = draft.title || "";
+      $("entry-content").value = draft.content || "";
+      $("entry-date").value = draft.date || todayISO();
+
+      const type = draft.type || "free_write";
+
+      if (verifyEntryAccess(type)) {
+        $("entry-type").value = type;
+        updateGuidedFields(type);
+      } else {
+        $("entry-type").value = "free_write";
+      }
+
+      updateWordCount();
+
+      showToast("Your previous draft was restored.");
+
+    } catch (error) {
+      console.warn("Draft recovery failed:", error);
+    }
+  }
+
+  function clearRecoveryDraft() {
+    try {
+      localStorage.removeItem(RECOVERY_KEY);
+    } catch (error) {
+      console.warn(error);
+    }
+  }
+
+  /* =======================================================
+     RESET JOURNAL WRITER
+  ======================================================= */
+
+  function resetWriter() {
+    editingEntryId = null;
+
+    if ($("entry-title")) $("entry-title").value = "";
+    if ($("entry-content")) $("entry-content").value = "";
+
+    if ($("entry-type")) {
+      $("entry-type").value = "free_write";
+    }
+
+    if ($("entry-date")) {
+      $("entry-date").value = todayISO();
+    }
+
+    ["entry-mood", "entry-energy", "entry-stress",
+      "entry-emotions", "entry-tags"].forEach(id => {
+      if ($(id)) $(id).value = "";
+    });
+
+    if ($("entry-favorite")) {
+      $("entry-favorite").checked = false;
+    }
+
+    setText("word-count", "0");
+    setText("character-count", "0");
+    setText("save-state", "Not saved");
+
+    if ($("cancel-edit")) {
+      $("cancel-edit").hidden = true;
+    }
+
+    if ($("edit-indicator")) {
+      $("edit-indicator").hidden = true;
+    }
+
+    updateGuidedFields("free_write");
+    clearRecoveryDraft();
+  }
+
+  /* =======================================================
+     CHECK-IN SYSTEM
+  ======================================================= */
+
+  function initializeCheckin() {
+    const ranges = [
+      ["mood-score", "mood-value"],
+      ["energy-score", "energy-value"],
+      ["stress-score", "stress-value"],
+      ["sleep-score", "sleep-value"]
+    ];
+
+    ranges.forEach(([inputId, outputId]) => {
+      $(inputId)?.addEventListener("input", event => {
+        setText(outputId, event.target.value);
+      });
+    });
+
+    $("save-checkin")?.addEventListener("click", saveCheckin);
+  }
+
+  async function loadCheckins() {
+    const { data, error } = await supabase
+      .from(TABLES.checkins)
+      .select("*")
+      .eq("user_id", currentUser.id)
+      .order("checkin_date", { ascending: false })
+      .limit(500);
+
+    if (error) throw error;
+
+    checkins = data || [];
+
+    const today = todayISO();
+
+    const todayRecord = checkins.find(item =>
+      item.checkin_date === today
+    );
+
+    if (todayRecord) {
+      setValue("mood-score", todayRecord.mood_score);
+      setValue("energy-score", todayRecord.energy_score ?? 5);
+      setValue("stress-score", todayRecord.stress_score ?? 5);
+      setValue("sleep-score", todayRecord.sleep_quality ?? 3);
+
+      setText("mood-value", todayRecord.mood_score);
+      setText("energy-value", todayRecord.energy_score ?? 5);
+      setText("stress-value", todayRecord.stress_score ?? 5);
+      setText("sleep-value", todayRecord.sleep_quality ?? 3);
+
+      document.querySelectorAll("[data-emotion]").forEach(input => {
+        input.checked = (todayRecord.emotions || []).includes(input.value);
+      });
+
+      setValue("checkin-note", todayRecord.note || "");
+
+      setText("checkin-state", "Today's check-in is saved.");
+    }
+  }
+
+  async function saveCheckin() {
+    const button = $("save-checkin");
+
+    const mood = numberOrNull($("mood-score")?.value, 1, 10);
+    const energy = numberOrNull($("energy-score")?.value, 1, 10);
+    const stress = numberOrNull($("stress-score")?.value, 1, 10);
+    const sleep = numberOrNull($("sleep-score")?.value, 1, 5);
+
+    if (!mood || !energy || !stress || !sleep) {
+      showToast("Complete all four ratings before saving.", "warning");
+      return;
+    }
+
+    const note = $("checkin-note")?.value.trim() || "";
+
+    if (note.length > 3000) {
+      showToast("Your note cannot exceed 3,000 characters.", "warning");
+      return;
+    }
+
+    const emotions = [
+      ...document.querySelectorAll("[data-emotion]:checked")
+    ].map(input => input.value);
+
+    const payload = {
+      user_id: currentUser.id,
+      checkin_date: todayISO(),
+      mood_score: mood,
+      energy_score: energy,
+      stress_score: stress,
+      sleep_quality: sleep,
+      emotions,
+      note
+    };
+
+    setButtonLoading(button, true, "Saving...");
+
+    try {
+      const { error } = await supabase
+        .from(TABLES.checkins)
+        .upsert(payload, {
+          onConflict: "user_id,checkin_date"
+        });
+
+      if (error) throw error;
+
+      showToast("Your daily check-in has been saved.");
+
+      setText("checkin-state", "Saved successfully.");
+
+      await loadCheckins();
+
+      updateDashboard();
+      loadInsights();
+
+    } catch (error) {
+      showToast(getErrorMessage(error), "error");
+    } finally {
+      setButtonLoading(button, false);
+    }
+  }
+
+  /* =======================================================
+     JOURNAL HISTORY
+  ======================================================= */
+
+  function initializeHistory() {
+    $("entry-search")?.addEventListener("input", () => {
+      historyOffset = 0;
+      renderHistory();
+    });
+
+    $("entry-filter")?.addEventListener("change", () => {
+      historyOffset = 0;
+      renderHistory();
+    });
+
+    $("entry-sort")?.addEventListener("change", () => {
+      historyOffset = 0;
+      renderHistory();
+    });
+
+    $("history-load-more")?.addEventListener("click", () => {
+      historyOffset += PAGE_SIZE;
+      renderHistory();
+    });
+
+    $("journal-entry-list")?.addEventListener("click", event => {
+      const button = event.target.closest("[data-entry-action]");
+
+      if (!button) return;
+
+      const id = button.dataset.id;
+
+      if (button.dataset.entryAction === "view") {
+        openEntry(id);
+      }
+
+      if (button.dataset.entryAction === "favorite") {
+        toggleFavorite(id);
+      }
+
+      if (button.dataset.entryAction === "delete") {
+        deleteEntry(id);
+      }
+
+      if (button.dataset.entryAction === "archive") {
+        archiveEntry(id);
+      }
+    });
+
+    $("history-tags")?.addEventListener("click", event => {
+      const tag = event.target.closest("[data-search-tag]");
+
+      if (!tag) return;
+
+      $("entry-search").value = tag.dataset.searchTag;
+      historyOffset = 0;
+      renderHistory();
+    });
+
+    $("view-entry-edit")?.addEventListener("click", () => {
+      if (viewingEntryId) {
+        editEntry(viewingEntryId);
+      }
+    });
+
+    $("view-entry-delete")?.addEventListener("click", () => {
+      if (viewingEntryId) {
+        deleteEntry(viewingEntryId);
+      }
+    });
+  }
+
+  function getFilteredEntries() {
+    const search = $("entry-search")?.value.trim().toLowerCase() || "";
+    const filter = $("entry-filter")?.value || "all";
+    const sort = $("entry-sort")?.value || "newest";
+
+    let result = entries.filter(entry => {
+      const text = [
+        entry.title,
+        entry.content,
+        entry.entry_type,
+        ...(entry.tags || []),
+        ...(entry.emotions || [])
+      ].join(" ").toLowerCase();
+
+      if (search && !text.includes(search)) return false;
+
+      if (filter === "favorites" && !entry.is_favorite) return false;
+
+      if (filter === "archived" && !entry.is_archived) return false;
+
+      if (filter !== "all" &&
+          filter !== "favorites" &&
+          filter !== "archived" &&
+          entry.entry_type !== filter) {
+        return false;
+      }
+
+      if (filter !== "archived" && entry.is_archived) {
+        return false;
+      }
+
+      return true;
+    });
+
+    result.sort((a, b) => {
+      if (sort === "oldest") {
+        return new Date(a.entry_date) - new Date(b.entry_date);
+      }
+
+      if (sort === "title") {
+        return String(a.title || "").localeCompare(String(b.title || ""));
+      }
+
+      return new Date(b.entry_date) - new Date(a.entry_date);
+    });
+
+    return result;
+  }
+
+  function renderHistory() {
+    const container = $("journal-entry-list");
+
+    if (!container) return;
+
+    const filtered = getFilteredEntries();
+
+    const visible = filtered.slice(0, historyOffset + PAGE_SIZE);
+
+    if (!filtered.length) {
+      container.innerHTML = "";
+      $("journal-history-empty")?.classList.remove("hidden");
+      $("history-pagination")?.classList.add("hidden");
+      return;
+    }
+
+    $("journal-history-empty")?.classList.add("hidden");
+
+    container.innerHTML = visible.map(entry => `
+      <article class="history-entry" data-entry-id="${escapeHTML(entry.id)}">
+        <div class="entry-card-content">
+          <h3>${escapeHTML(entry.title || "Untitled entry")}</h3>
+
+          <div class="entry-meta">
+            <span>${escapeHTML(TYPE_LABELS[entry.entry_type] || "Journal entry")}</span>
+            <span>${escapeHTML(formatDate(entry.entry_date))}</span>
+          </div>
+
+          <p>${escapeHTML(
+            (entry.content || "").slice(0, 180)
+          )}${entry.content?.length > 180 ? "..." : ""}</p>
+
+          <div class="entry-tags">
+            ${(entry.tags || []).map(tag =>
+              `<span class="entry-tag">${escapeHTML(tag)}</span>`
+            ).join("")}
+          </div>
+
+          <div class="entry-actions">
+            <button class="secondary-button"
+              type="button"
+              data-entry-action="view"
+              data-id="${escapeHTML(entry.id)}">
+              View
+            </button>
+
+            <button class="secondary-button"
+              type="button"
+              data-entry-action="favorite"
+              data-id="${escapeHTML(entry.id)}">
+              ${entry.is_favorite ? "Remove favorite" : "Favorite"}
+            </button>
+
+            <button class="secondary-button"
+              type="button"
+              data-entry-action="archive"
+              data-id="${escapeHTML(entry.id)}">
+              ${entry.is_archived ? "Archived" : "Archive"}
+            </button>
+
+            <button class="danger-button"
+              type="button"
+              data-entry-action="delete"
+              data-id="${escapeHTML(entry.id)}">
+              Delete
+            </button>
+          </div>
+        </div>
+      </article>
+    `).join("");
+
+    const hasMore = visible.length < filtered.length;
+
+    $("history-pagination")?.classList.toggle("hidden", !hasMore);
+  }
+
+  function openEntry(id) {
+    const entry = entries.find(item => item.id === id);
+
+    if (!entry) {
+      showToast("Entry could not be found.", "warning");
+      return;
+    }
+
+    viewingEntryId = id;
+
+    setText("view-entry-title", entry.title || "Untitled entry");
+
+    setText(
+      "view-entry-meta",
+      `${TYPE_LABELS[entry.entry_type] || "Journal entry"} · ${formatDate(entry.entry_date)}`
+    );
+
+    const content = $("view-entry-content");
+
+    if (content) {
+      content.textContent = entry.content || "";
+      content.style.whiteSpace = "pre-wrap";
+    }
+
+    const tags = $("view-entry-tags");
+
+    if (tags) {
+      tags.innerHTML = (entry.tags || []).map(tag =>
+        `<span class="entry-tag">${escapeHTML(tag)}</span>`
+      ).join("");
+    }
+
+    $("entry-view-dialog")?.showModal();
+  }
+
+  function editEntry(id) {
+    const entry = entries.find(item => item.id === id);
+
+    if (!entry) return;
+
+    if (!verifyEntryAccess(entry.entry_type)) return;
+
+    editingEntryId = entry.id;
+
+    setValue("entry-title", entry.title);
+    setValue("entry-content", entry.content);
+    setValue("entry-type", entry.entry_type);
+    setValue("entry-date", entry.entry_date);
+
+    setValue("entry-mood", entry.mood_score ?? "");
+    setValue("entry-energy", entry.energy_score ?? "");
+    setValue("entry-stress", entry.stress_score ?? "");
+
+    setValue("entry-emotions", (entry.emotions || []).join(", "));
+    setValue("entry-tags", (entry.tags || []).join(", "));
+
+    if ($("entry-favorite")) {
+      $("entry-favorite").checked = Boolean(entry.is_favorite);
+    }
+
+    $("cancel-edit")?.classList.remove("hidden");
+    $("edit-indicator")?.classList.remove("hidden");
+
+    setText("edit-indicator", "Editing existing entry");
+
+    updateGuidedFields(entry.entry_type);
+    updateWordCount();
+
+    $("entry-view-dialog")?.close();
+
+    navigateTo("writer");
+  }
+
+  async function deleteEntry(id) {
+    const entry = entries.find(item => item.id === id);
+
+    if (!entry) return;
+
+    const performDelete = async () => {
+      try {
+        const { error } = await supabase
+          .from(TABLES.entries)
+          .delete()
+          .eq("id", id)
+          .eq("user_id", currentUser.id);
+
+        if (error) throw error;
+
+        $("entry-view-dialog")?.close();
+
+        showToast("Journal entry deleted.");
+
+        await loadEntries();
+
+        updateDashboard();
+        renderHistory();
+        loadInsights();
+
+      } catch (error) {
+        showToast(getErrorMessage(error), "error");
+      }
+    };
+
+    if ($("journal-confirm-delete")?.checked !== false) {
+      askConfirmation(
+        "Delete journal entry?",
+        "This entry will be permanently deleted.",
+        performDelete
+      );
+    } else {
+      await performDelete();
+    }
+  }
+
+  async function toggleFavorite(id) {
+    const entry = entries.find(item => item.id === id);
+
+    if (!entry) return;
+
+    try {
+      const { error } = await supabase
+        .from(TABLES.entries)
+        .update({
+          is_favorite: !entry.is_favorite,
+          updated_at: new Date().toISOString()
+        })
+        .eq("id", id)
+        .eq("user_id", currentUser.id);
+
+      if (error) throw error;
+
+      await loadEntries();
+      renderHistory();
+      updateDashboard();
+
+      showToast(
+        entry.is_favorite
+          ? "Removed from favorites."
+          : "Added to favorites."
+      );
+
+    } catch (error) {
+      showToast(getErrorMessage(error), "error");
+    }
+  }
+
+  async function archiveEntry(id) {
+    const entry = entries.find(item => item.id === id);
+
+    if (!entry) return;
+
+    try {
+      const { error } = await supabase
+        .from(TABLES.entries)
+        .update({
+          is_archived: !entry.is_archived,
+          updated_at: new Date().toISOString()
+        })
+        .eq("id", id)
+        .eq("user_id", currentUser.id);
+
+      if (error) throw error;
+
+      await loadEntries();
+
+      renderHistory();
+      updateDashboard();
+
+      showToast(entry.is_archived ? "Entry restored." : "Entry archived.");
+
+    } catch (error) {
+      showToast(getErrorMessage(error), "error");
+    }
+  }
+
+  /* =======================================================
+     DASHBOARD
+  ======================================================= */
+
+  function updateDashboard() {
+    const activeEntries = entries.filter(entry => !entry.is_archived);
+
+    const now = new Date();
+
+    const monthlyEntries = activeEntries.filter(entry => {
+      const date = new Date(`${entry.entry_date}T00:00:00`);
+
+      return date.getMonth() === now.getMonth() &&
+        date.getFullYear() === now.getFullYear();
+    });
+
+    setText("metric-month", monthlyEntries.length);
+    setText("metric-total", activeEntries.length);
+
+    const moodValues = checkins
+      .map(item => Number(item.mood_score))
+      .filter(Number.isFinite);
+
+    const averageMood = moodValues.length
+      ? moodValues.reduce((sum, value) => sum + value, 0) / moodValues.length
+      : null;
+
+    setText(
+      "metric-mood",
+      averageMood === null ? "—" : averageMood.toFixed(1)
+    );
+
+    const activityDates = new Set([
+      ...activeEntries.map(item => item.entry_date),
+      ...checkins.map(item => item.checkin_date)
+    ]);
+
+    let streak = 0;
+
+    const cursor = new Date();
+    cursor.setHours(0, 0, 0, 0);
+
+    const today = todayISO();
+
+    const yesterdayDate = new Date(cursor);
+    yesterdayDate.setDate(yesterdayDate.getDate() - 1);
+
+    const yesterday = [
+      yesterdayDate.getFullYear(),
+      String(yesterdayDate.getMonth() + 1).padStart(2, "0"),
+      String(yesterdayDate.getDate()).padStart(2, "0")
+    ].join("-");
+
+    if (!activityDates.has(today) && !activityDates.has(yesterday)) {
+      streak = 0;
+    } else {
+      if (!activityDates.has(today)) {
+        cursor.setDate(cursor.getDate() - 1);
+      }
+
+      while (activityDates.has([
+        cursor.getFullYear(),
+        String(cursor.getMonth() + 1).padStart(2, "0"),
+        String(cursor.getDate()).padStart(2, "0")
+      ].join("-"))) {
+        streak++;
+        cursor.setDate(cursor.getDate() - 1);
