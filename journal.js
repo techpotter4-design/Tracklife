@@ -1561,3 +1561,705 @@
       ].join("-"))) {
         streak++;
         cursor.setDate(cursor.getDate() - 1);
+
+      }
+    }
+
+    setText("metric-streak", streak);
+
+    const recent = activeEntries
+      .slice()
+      .sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
+      .slice(0, 5);
+
+    const recentContainer = $("recent-entry-list");
+
+    if (recentContainer) {
+      recentContainer.innerHTML = recent.length
+        ? recent.map(entry => `
+          <article class="recent-entry">
+            <div>
+              <strong>${escapeHTML(entry.title || "Untitled entry")}</strong>
+              <small>${escapeHTML(formatDate(entry.entry_date))}</small>
+            </div>
+            <span>${escapeHTML(TYPE_LABELS[entry.entry_type] || "Journal")}</span>
+          </article>
+        `).join("")
+        : emptyState("Your recent journal entries will appear here.");
+    }
+
+    const weekStart = new Date();
+    weekStart.setHours(0, 0, 0, 0);
+    weekStart.setDate(weekStart.getDate() - 6);
+
+    const weekDates = [];
+
+    for (let i = 0; i < 7; i++) {
+      const date = new Date(weekStart);
+      date.setDate(weekStart.getDate() + i);
+
+      weekDates.push([
+        date.getFullYear(),
+        String(date.getMonth() + 1).padStart(2, "0"),
+        String(date.getDate()).padStart(2, "0")
+      ].join("-"));
+    }
+
+    const activeDays = new Set([
+      ...activeEntries.map(entry => entry.entry_date),
+      ...checkins.map(item => item.checkin_date)
+    ]);
+
+    const weeklyEntryCount = activeEntries.filter(entry =>
+      weekDates.includes(entry.entry_date)
+    ).length;
+
+    const weeklyCheckinCount = checkins.filter(item =>
+      weekDates.includes(item.checkin_date)
+    ).length;
+
+    const weeklyActiveDays = weekDates.filter(date =>
+      activeDays.has(date)
+    ).length;
+
+    setText("week-entry-count", weeklyEntryCount);
+    setText("week-checkin-count", weeklyCheckinCount);
+    setText("week-active-days", weeklyActiveDays);
+
+    const strip = $("week-activity-strip");
+
+    if (strip) {
+      strip.innerHTML = weekDates.map((date, index) => `
+        <div class="activity-day ${activeDays.has(date) ? "active" : ""}">
+          <span>${["S", "M", "T", "W", "T", "F", "S"][
+            new Date(`${date}T00:00:00`).getDay()
+          ]}</span>
+          <i></i>
+        </div>
+      `).join("");
+    }
+  }
+
+  /* =======================================================
+     DAILY PROMPT
+  ======================================================= */
+
+  function setDailyPrompt() {
+    const day = Math.floor(Date.now() / 86400000);
+    const prompt = DAILY_PROMPTS[day % DAILY_PROMPTS.length];
+
+    setText("prompt-title", prompt.title);
+    setText("prompt-copy", prompt.copy);
+  }
+
+  /* =======================================================
+     TOOLKIT AND GUIDED REFLECTION
+  ======================================================= */
+
+  function initializeToolkit() {
+    document.querySelectorAll("[data-mode]").forEach(button => {
+      button.addEventListener("click", () => {
+        const mode = button.dataset.mode;
+
+        if (!mode) return;
+
+        if (!verifyEntryAccess(mode)) return;
+
+        setEntryType(mode);
+        navigateTo("writer");
+
+        setText(
+          "composer-heading",
+          TYPE_LABELS[mode] || "Guided reflection"
+        );
+
+        updateGuidedFields(mode);
+      });
+    });
+
+    initializeTriggerReflection();
+  }
+
+  function initializeTriggerReflection() {
+    const form = $("trigger-reflection-form");
+
+    if (!form) return;
+
+    $("save-trigger-reflection")?.addEventListener("click", async event => {
+      event.preventDefault();
+
+      if (!verifyEntryAccess("behavior_reflection")) return;
+
+      const situation = $("trigger-situation")?.value.trim() || "";
+      const cause = $("trigger-cause")?.value.trim() || "";
+      const feelings = $("trigger-feelings")?.value.trim() || "";
+      const response = $("trigger-response")?.value.trim() || "";
+      const alternative = $("trigger-alternative")?.value.trim() || "";
+
+      if (!situation || !cause || !response) {
+        showToast("Complete the situation, trigger and response fields.", "warning");
+        return;
+      }
+
+      const content = [
+        "Situation:\n" + situation,
+        "Trigger:\n" + cause,
+        "Feelings:\n" + feelings,
+        "My response:\n" + response,
+        "Alternative response:\n" + alternative
+      ].join("\n\n");
+
+      setValue("entry-title", "Behavior and trigger reflection");
+      setValue("entry-content", content);
+      setValue("entry-type", "behavior_reflection");
+      setValue("entry-date", todayISO());
+
+      updateGuidedFields("behavior_reflection");
+
+      navigateTo("writer");
+      showToast("Reflection added to the journal editor. Review and save it there.");
+    });
+  }
+
+  /* =======================================================
+     INSIGHTS AND CHARTS
+  ======================================================= */
+
+  function destroyChart(name) {
+    if (charts[name]) {
+      charts[name].destroy();
+      delete charts[name];
+    }
+  }
+
+  function createJournalChart(name, elementId, config) {
+    const canvas = $(elementId);
+
+    if (!canvas || typeof Chart === "undefined") return;
+
+    destroyChart(name);
+
+    charts[name] = new Chart(canvas, config);
+  }
+
+  function loadInsights() {
+    const period = $("insights-period")?.value || "30";
+    const days = Number(period) || 30;
+
+    const cutoff = new Date();
+    cutoff.setHours(0, 0, 0, 0);
+    cutoff.setDate(cutoff.getDate() - days + 1);
+
+    const cutoffISO = [
+      cutoff.getFullYear(),
+      String(cutoff.getMonth() + 1).padStart(2, "0"),
+      String(cutoff.getDate()).padStart(2, "0")
+    ].join("-");
+
+    const selectedCheckins = checkins
+      .filter(item => item.checkin_date >= cutoffISO)
+      .sort((a, b) => a.checkin_date.localeCompare(b.checkin_date));
+
+    const selectedEntries = entries.filter(entry =>
+      !entry.is_archived && entry.entry_date >= cutoffISO
+    );
+
+    const average = (field) => {
+      const values = selectedCheckins
+        .map(item => Number(item[field]))
+        .filter(value => Number.isFinite(value));
+
+      return values.length
+        ? values.reduce((sum, value) => sum + value, 0) / values.length
+        : null;
+    };
+
+    const mood = average("mood_score");
+    const energy = average("energy_score");
+    const stress = average("stress_score");
+
+    setText("insight-entry-count", selectedEntries.length);
+    setText("insight-average-mood", mood === null ? "—" : mood.toFixed(1));
+    setText("insight-average-energy", energy === null ? "—" : energy.toFixed(1));
+    setText("insight-average-stress", stress === null ? "—" : stress.toFixed(1));
+
+    setText("insights-updated", `Updated ${new Date().toLocaleString()}`);
+
+    const labels = selectedCheckins.map(item =>
+      formatDate(item.checkin_date)
+    );
+
+    createJournalChart("mood", "mood-chart", {
+      type: "line",
+      data: {
+        labels,
+        datasets: [{
+          label: "Mood",
+          data: selectedCheckins.map(item => item.mood_score),
+          tension: 0.35,
+          fill: false
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+          y: { min: 1, max: 10 }
+        }
+      }
+    });
+
+    createJournalChart("wellbeing", "wellbeing-chart", {
+      type: "line",
+      data: {
+        labels,
+        datasets: [
+          {
+            label: "Energy",
+            data: selectedCheckins.map(item => item.energy_score)
+          },
+          {
+            label: "Stress",
+            data: selectedCheckins.map(item => item.stress_score)
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+          y: { min: 1, max: 10 }
+        }
+      }
+    });
+
+    const emotionCounts = {};
+
+    selectedCheckins.forEach(item => {
+      (item.emotions || []).forEach(emotion => {
+        emotionCounts[emotion] = (emotionCounts[emotion] || 0) + 1;
+      });
+    });
+
+    createJournalChart("emotions", "emotion-chart", {
+      type: "doughnut",
+      data: {
+        labels: Object.keys(emotionCounts),
+        datasets: [{
+          data: Object.values(emotionCounts)
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false
+      }
+    });
+
+    const weekly = {};
+
+    selectedCheckins.forEach(item => {
+      const date = new Date(`${item.checkin_date}T00:00:00`);
+      const week = `${date.getFullYear()}-W${Math.ceil(
+        (date.getDate() + new Date(date.getFullYear(), date.getMonth(), 1).getDay()) / 7
+      )}`;
+
+      weekly[week] ||= [];
+      weekly[week].push(Number(item.mood_score));
+    });
+
+    const weeklyLabels = Object.keys(weekly).sort();
+
+    createJournalChart("weekly", "weekly-trend-chart", {
+      type: "bar",
+      data: {
+        labels: weeklyLabels,
+        datasets: [{
+          label: "Average weekly mood",
+          data: weeklyLabels.map(key => {
+            const values = weekly[key];
+            return values.reduce((sum, value) => sum + value, 0) / values.length;
+          })
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+          y: { min: 1, max: 10 }
+        }
+      }
+    });
+
+    const summary = $("advanced-insight-summary");
+
+    if (summary) {
+      if (!hasPlan("advanced")) {
+        summary.textContent = "Advanced insights are available on the Advanced and Pro plans.";
+      } else if (!selectedCheckins.length) {
+        summary.textContent = "Record daily check-ins to build your wellbeing insights.";
+      } else {
+        summary.textContent =
+          `You recorded ${selectedCheckins.length} check-ins during this period. ` +
+          `Your average mood was ${mood?.toFixed(1) ?? "not available"}, ` +
+          `average energy was ${energy?.toFixed(1) ?? "not available"}, ` +
+          `and average stress was ${stress?.toFixed(1) ?? "not available"}. ` +
+          "Use these patterns as reflection points, not as a diagnosis.";
+      }
+    }
+  }
+
+  /* =======================================================
+     CUSTOM TEMPLATES — PRO
+  ======================================================= */
+
+  async function loadTemplates() {
+    if (!hasPlan("pro")) {
+      templates = [];
+      renderTemplates();
+      return;
+    }
+
+    const { data, error } = await supabase
+      .from(TABLES.templates)
+      .select("*")
+      .eq("user_id", currentUser.id)
+      .order("created_at", { ascending: false });
+
+    if (error) {
+      showToast(getErrorMessage(error), "error");
+      return;
+    }
+
+    templates = data || [];
+    renderTemplates();
+  }
+
+  function renderTemplates() {
+    const container = $("template-list");
+
+    if (!container) return;
+
+    if (!hasPlan("pro")) {
+      container.innerHTML = emptyState("Custom templates are available on the Pro plan.");
+      return;
+    }
+
+    if (!templates.length) {
+      container.innerHTML = emptyState("You have not created any templates yet.");
+      return;
+    }
+
+    container.innerHTML = templates.map(template => `
+      <article class="template-card">
+        <div>
+          <h3>${escapeHTML(template.title)}</h3>
+          <p>${escapeHTML(template.prompt || "")}</p>
+          <small>${escapeHTML(TYPE_LABELS[template.entry_type] || "Template")}</small>
+        </div>
+        <div class="template-actions">
+          <button type="button" data-template-use="${escapeHTML(template.id)}">
+            Use
+          </button>
+          <button type="button" data-template-delete="${escapeHTML(template.id)}">
+            Delete
+          </button>
+        </div>
+      </article>
+    `).join("");
+  }
+
+  function initializeTemplates() {
+    $("create-template-button")?.addEventListener("click", () => {
+      if (!hasPlan("pro")) {
+        showToast("Custom templates require the Pro plan.", "warning");
+        return;
+      }
+
+      currentTemplateId = null;
+      setText("template-dialog-title", "Create a template");
+      $("template-form")?.reset();
+      $("template-dialog")?.showModal();
+    });
+
+    $("template-form")?.addEventListener("submit", async event => {
+      event.preventDefault();
+
+      if (!hasPlan("pro")) return;
+
+      const title = $("template-title")?.value.trim() || "";
+      const entryType = $("template-type")?.value || "other";
+      const prompt = $("template-prompt")?.value.trim() || "";
+      const prompts = parseList($("template-prompts")?.value || "");
+
+      if (!title || !prompt) {
+        showToast("Enter a template title and prompt.", "warning");
+        return;
+      }
+
+      const allowedTypes = [
+        "free_write",
+        "daily_reflection",
+        "gratitude",
+        "thought_record",
+        "self_compassion",
+        "other"
+      ];
+
+      const payload = {
+        user_id: currentUser.id,
+        title: title.slice(0, 100),
+        entry_type: allowedTypes.includes(entryType) ? entryType : "other",
+        prompt: prompt.slice(0, 5000),
+        prompts
+      };
+
+      const button = $("save-template");
+      setButtonLoading(button, true, "Saving...");
+
+      try {
+        const { error } = await supabase
+          .from(TABLES.templates)
+          .insert(payload);
+
+        if (error) throw error;
+
+        $("template-dialog")?.close();
+        await loadTemplates();
+
+        showToast("Template created successfully.");
+
+      } catch (error) {
+        showToast(getErrorMessage(error), "error");
+      } finally {
+        setButtonLoading(button, false);
+      }
+    });
+
+    $("template-list")?.addEventListener("click", event => {
+      const useButton = event.target.closest("[data-template-use]");
+      const deleteButton = event.target.closest("[data-template-delete]");
+
+      if (useButton) {
+        const template = templates.find(item =>
+          item.id === useButton.dataset.templateUse
+        );
+
+        if (!template) return;
+
+        setValue("entry-title", template.title);
+        setValue(
+          "entry-content",
+          [template.prompt, ...(template.prompts || [])].join("\n\n")
+        );
+        setValue("entry-type", template.entry_type);
+        setValue("entry-date", todayISO());
+
+        updateGuidedFields(template.entry_type);
+        navigateTo("writer");
+      }
+
+      if (deleteButton) {
+        const id = deleteButton.dataset.templateDelete;
+
+        askConfirmation(
+          "Delete template?",
+          "This template will be permanently deleted.",
+          async () => {
+            const { error } = await supabase
+              .from(TABLES.templates)
+              .delete()
+              .eq("id", id)
+              .eq("user_id", currentUser.id);
+
+            if (error) {
+              showToast(getErrorMessage(error), "error");
+              return;
+            }
+
+            await loadTemplates();
+            showToast("Template deleted.");
+          }
+        );
+      }
+    });
+  }
+
+  /* =======================================================
+     PREFERENCES
+  ======================================================= */
+
+  async function loadPreferences() {
+    const { data, error } = await supabase
+      .from(TABLES.preferences)
+      .select("*")
+      .eq("user_id", currentUser.id)
+      .maybeSingle();
+
+    if (error) {
+      showToast(getErrorMessage(error), "error");
+      return;
+    }
+
+    preferences = data || {};
+
+    if ($("reminder-enabled")) {
+      $("reminder-enabled").checked = Boolean(preferences.reminder_enabled);
+    }
+
+    setValue("reminder-time", preferences.reminder_time || "20:00");
+    setValue("weekly-review-day", preferences.weekly_review_day || "sunday");
+
+    const autosave = localStorage.getItem("lifetrack_journal_autosave");
+    if ($("journal-autosave") && autosave !== null) {
+      $("journal-autosave").checked = autosave === "true";
+    }
+
+    const mood = localStorage.getItem("lifetrack_journal_default_mood");
+    if (mood) setValue("journal-default-mood", mood);
+
+    const editorSize = localStorage.getItem("lifetrack_journal_editor_size");
+    if (editorSize) setValue("journal-editor-size", editorSize);
+  }
+
+  function initializePreferences() {
+    $("save-preferences")?.addEventListener("click", async () => {
+      const payload = {
+        user_id: currentUser.id,
+        reminder_enabled: Boolean($("reminder-enabled")?.checked),
+        reminder_time: $("reminder-time")?.value || "20:00",
+        weekly_review_day: $("weekly-review-day")?.value || "sunday",
+        updated_at: new Date().toISOString()
+      };
+
+      const button = $("save-preferences");
+      setButtonLoading(button, true, "Saving...");
+
+      try {
+        const { error } = await supabase
+          .from(TABLES.preferences)
+          .upsert(payload, { onConflict: "user_id" });
+
+        if (error) throw error;
+
+        localStorage.setItem(
+          "lifetrack_journal_autosave",
+          String(Boolean($("journal-autosave")?.checked))
+        );
+
+        localStorage.setItem(
+          "lifetrack_journal_default_mood",
+          $("journal-default-mood")?.value || ""
+        );
+
+        localStorage.setItem(
+          "lifetrack_journal_editor_size",
+          $("journal-editor-size")?.value || ""
+        );
+
+        preferences = payload;
+
+        setText("preferences-state", "Preferences saved.");
+        showToast("Preferences saved.");
+
+      } catch (error) {
+        showToast(getErrorMessage(error), "error");
+        setText("preferences-state", "Could not save preferences.");
+      } finally {
+        setButtonLoading(button, false);
+      }
+    });
+  }
+
+  /* =======================================================
+     DIALOGS AND CONFIRMATION
+  ======================================================= */
+
+  function askConfirmation(title, message, action) {
+    currentConfirmAction = action;
+
+    setText("confirm-title", title);
+    setText("confirm-message", message);
+
+    const dialog = $("confirm-dialog");
+
+    if (dialog?.showModal) {
+      dialog.showModal();
+    } else if (window.confirm(message)) {
+      Promise.resolve(action()).catch(error =>
+        showToast(getErrorMessage(error), "error")
+      );
+    }
+  }
+
+  function initializeDialogs() {
+    $("confirm-cancel")?.addEventListener("click", () => {
+      currentConfirmAction = null;
+      $("confirm-dialog")?.close();
+    });
+
+    $("confirm-accept")?.addEventListener("click", async () => {
+      const action = currentConfirmAction;
+
+      currentConfirmAction = null;
+      $("confirm-dialog")?.close();
+
+      if (typeof action === "function") {
+        try {
+          await action();
+        } catch (error) {
+          showToast(getErrorMessage(error), "error");
+        }
+      }
+    });
+
+    $("entry-view-dialog")?.addEventListener("click", event => {
+      if (event.target === $("entry-view-dialog")) {
+        $("entry-view-dialog").close();
+      }
+    });
+
+    $("template-dialog")?.addEventListener("click", event => {
+      if (event.target === $("template-dialog")) {
+        $("template-dialog").close();
+      }
+    });
+  }
+
+  /* =======================================================
+     DATA MANAGEMENT
+  ======================================================= */
+
+  function initializeDataManagement() {
+    $("export-journal")?.addEventListener("click", exportJournal);
+
+    $("delete-journal-data")?.addEventListener("click", () => {
+      askConfirmation(
+        "Delete all journal data?",
+        "This permanently deletes your journal entries, check-ins, templates and preferences. This cannot be undone.",
+        deleteAllJournalData
+      );
+    });
+  }
+
+  function exportJournal() {
+    const backup = {
+      exported_at: new Date().toISOString(),
+      user_id: currentUser.id,
+      entries,
+      checkins,
+      templates,
+      preferences
+    };
+
+    const blob = new Blob(
+      [JSON.stringify(backup, null, 2)],
+      { type: "application/json" }
+    );
+
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = `lifetrack-journal-${todayISO()}.json`;
+
+    doc
