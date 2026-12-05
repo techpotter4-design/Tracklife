@@ -1402,7 +1402,7 @@
         container.innerHTML = templates.map(template => `
             <article class="template-card">
                 <div>
-                    <h3>${escapeHTML(template.name || "Untitled template")}</h3>
+                    <h3>${escapeHTML(template.title || "Untitled template")}</h3>
                     <p>${escapeHTML(template.description || "")}</p>
                 </div>
                 <button
@@ -1427,9 +1427,11 @@
 
                     openNewEntry();
 
-                    $("entry-title").value = template.name || "";
-                    $("entry-content").value =
-                        (template.prompts || []).join("\n\n");
+                    $("entry-title").value = template.title || "";
+$("entry-content").value =
+    (template.prompts ||
+        (template.prompt ? [template.prompt] : [])
+    ).join("\n\n");
 
                     updateWordCount();
                 });
@@ -1546,6 +1548,47 @@
     /* =====================================================
        AUTHENTICATION AND STARTUP
     ===================================================== */
+   
+async function loadSubscriptionPlan() {
+    const { data, error } = await supabase
+        .from("subscriptions")
+        .select("plan,status,starts_at,ends_at")
+        .eq("user_id", state.user.id)
+        .eq("status", "active")
+        .order("created_at", { ascending: false })
+        .limit(10);
+
+    if (error) {
+        console.error("Subscription lookup failed:", error);
+        state.plan = "standard";
+        state.user.subscription = null;
+        throw new Error("Could not verify your subscription. Please refresh.");
+    }
+
+    const now = Date.now();
+
+    const activeSubscription = (data || []).find(subscription => {
+        const start = subscription.starts_at
+            ? new Date(subscription.starts_at).getTime()
+            : 0;
+
+        const end = subscription.ends_at
+            ? new Date(subscription.ends_at).getTime()
+            : Infinity;
+
+        return start <= now &&
+            end > now &&
+            Boolean(PLAN_LEVEL[
+                String(subscription.plan || "").toLowerCase()
+            ]);
+    });
+
+    state.plan = activeSubscription
+        ? String(activeSubscription.plan).toLowerCase()
+        : "standard";
+
+    state.user.subscription = activeSubscription || null;
+}
    
 
     async function startJournal(user) {
@@ -2020,11 +2063,12 @@ try {
                 const { error } = await supabase
                     .from("wellbeing_journal_templates")
                     .insert({
-                        user_id: state.user.id,
-                        name,
-                        description,
-                        prompts,
-                        entry_type: "other"
+    user_id: state.user.id,
+    title: name,
+    description: description || "",
+    prompts,
+    prompt: prompts.join("\n\n"),
+    entry_type: "other"
                     });
 
                 if (error) throw error;
