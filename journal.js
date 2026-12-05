@@ -1889,7 +1889,8 @@ try {
         restoreTodayCheckin();
     }
 
-    function restoreTodayCheckin() {
+    
+function restoreTodayCheckin() {
     const today = dateKey();
 
     const checkin = (state.checkins || []).find(item =>
@@ -1921,6 +1922,28 @@ try {
             output.textContent = `${displayValue} / 5`;
         }
     });
+
+    const savedEmotions = Array.isArray(checkin.emotions)
+        ? checkin.emotions
+        : [];
+
+    document.querySelectorAll("#emotion-options [data-emotion]")
+        .forEach(button => {
+            const selected = savedEmotions.includes(button.dataset.emotion);
+
+            button.classList.toggle("active", selected);
+            button.setAttribute("aria-pressed", String(selected));
+        });
+
+    const note = $("checkin-note");
+
+    if (note) {
+        note.value = checkin.note || "";
+    }
+
+    setText("checkin-state", "Today's saved check-in is loaded.");
+}
+   
 
     // Restore the saved emotions.
     const savedEmotions = Array.isArray(checkin.emotions)
