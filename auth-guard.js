@@ -298,6 +298,8 @@ if (!isSubscriptionValid(subscription)) {
 
 initializeUser(user, subscription);
 
+
+
          
 
         } catch (error) {
