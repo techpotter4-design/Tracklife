@@ -1631,6 +1631,512 @@
     } else {
         initializeJournal();
     }
+   
+    /* =====================================================
+       PART 2 — HISTORY, CHECK-INS, CHARTS AND DATA ACTIONS
+    ===================================================== */
+
+    function renderHistory() {
+        const container = $("journal-entry-list");
+        if (!container) return;
+
+        const search = ($("entry-search")?.value || "").toLowerCase().trim();
+        const filter = $("entry-filter")?.value || "all";
+        const sort = $("entry-sort")?.value || "newest";
+
+        let entries = [...(state.entries || [])];
+
+        if (filter === "favorite") {
+            entries = entries.filter(entry => entry.is_favorite);
+        }
+
+        if (filter === "text") {
+            entries = entries.filter(entry => entry.content);
+        }
+
+        if (search) {
+            entries = entries.filter(entry => {
+                const searchable = [
+                    entry.title,
+                    entry.content,
+                    ...(entry.tags || [])
+                ].join(" ").toLowerCase();
+
+                return searchable.includes(search);
+            });
+        }
+
+        if (state.activeTag && state.activeTag !== "all") {
+            entries = entries.filter(entry =>
+                (entry.tags || []).includes(state.activeTag)
+            );
+        }
+
+        entries.sort((a, b) => {
+            if (sort === "oldest") {
+                return new Date(a.entry_date) - new Date(b.entry_date);
+            }
+
+            if (sort === "updated") {
+                return new Date(b.updated_at || b.created_at) -
+                    new Date(a.updated_at || a.created_at);
+            }
+
+            return new Date(b.entry_date) - new Date(a.entry_date);
+        });
+
+        const visible = entries.slice(0, state.historyLimit);
+        const empty = $("journal-history-empty");
+        const pagination = $("history-pagination");
+
+        if (empty) empty.hidden = visible.length > 0;
+        if (pagination) pagination.hidden = entries.length <= state.historyLimit;
+
+        if (!visible.length) {
+            container.innerHTML = "";
+            if (empty) container.appendChild(empty);
+            renderHistoryTags();
+            return;
+        }
+
+        container.innerHTML = visible.map(entry => `
+            <article class="history-entry-card">
+                <div class="history-entry-main">
+                    <div class="history-entry-heading">
+                        <h3>${escapeHTML(entry.title || "Untitled reflection")}</h3>
+                        ${entry.is_favorite ? '<span aria-label="Favourite">★</span>' : ""}
+                    </div>
+
+                    <p class="history-entry-meta">
+                        ${escapeHTML(formatDate(entry.entry_date))}
+                        · ${escapeHTML(TYPE_LABELS[entry.entry_type] || "Reflection")}
+                    </p>
+
+                    <p class="history-entry-preview">
+                        ${escapeHTML((entry.content || "").slice(0, 220))}
+                    </p>
+
+                    <div class="journal-entry-tags">
+                        ${(entry.tags || []).map(tag =>
+                            `<span class="journal-tag">${escapeHTML(tag)}</span>`
+                        ).join("")}
+                    </div>
+                </div>
+
+                <div class="history-entry-actions">
+                    <button type="button" data-entry-view="${escapeAttr(entry.id)}">
+                        Open
+                    </button>
+                    <button type="button" data-entry-edit="${escapeAttr(entry.id)}">
+                        Edit
+                    </button>
+                </div>
+            </article>
+        `).join("");
+
+        container.querySelectorAll("[data-entry-view]").forEach(button => {
+            button.addEventListener("click", () => openEntry(button.dataset.entryView));
+        });
+
+        container.querySelectorAll("[data-entry-edit]").forEach(button => {
+            button.addEventListener("click", () => editEntry(button.dataset.entryEdit));
+        });
+
+        renderHistoryTags();
+    }
+
+    function renderHistoryTags() {
+        const container = $("history-tags");
+        if (!container) return;
+
+        const tags = [...new Set(
+            (state.entries || []).flatMap(entry => entry.tags || [])
+        )].sort();
+
+        container.innerHTML = `
+            <button type="button" class="tag-filter ${state.activeTag === "all" ? "active" : ""}" data-tag="all">
+                All tags
+            </button>
+            ${tags.map(tag => `
+                <button
+                    type="button"
+                    class="tag-filter ${state.activeTag === tag ? "active" : ""}"
+                    data-tag="${escapeAttr(tag)}"
+                >
+                    ${escapeHTML(tag)}
+                </button>
+            `).join("")}
+        `;
+    }
+
+    /* =====================================================
+       DAILY CHECK-IN
+    ===================================================== */
+
+    function initializeCheckin() {
+        ["mood", "energy", "stress", "sleep"].forEach(name => {
+            const input = $(`${name}-score`);
+            const output = $(`${name}-value`);
+
+            input?.addEventListener("input", () => {
+                if (output) output.textContent = `${input.value} / 5`;
+            });
+        });
+
+        $("emotion-options")?.addEventListener("click", event => {
+            const button = event.target.closest("[data-emotion]");
+            if (!button) return;
+
+            button.classList.toggle("active");
+            button.setAttribute(
+                "aria-pressed",
+                button.classList.contains("active") ? "true" : "false"
+            );
+        });
+
+        $("save-checkin")?.addEventListener("click", saveCheckin);
+
+        document.querySelectorAll("[data-quick-mood]").forEach(button => {
+            button.addEventListener("click", () => {
+                const mood = button.dataset.quickMood;
+                const input = $("mood-score");
+
+                if (input) {
+                    input.value = mood;
+                    input.dispatchEvent(new Event("input"));
+                }
+
+                $("journal-checkin")?.scrollIntoView({
+                    behavior: "smooth",
+                    block: "start"
+                });
+
+                showToast("Mood selected. Complete your check-in and save it.");
+            });
+        });
+
+        document.querySelectorAll('[data-journal-action="checkin"]')
+            .forEach(button => {
+                button.addEventListener("click", () => {
+                    $("journal-checkin")?.scrollIntoView({
+                        behavior: "smooth",
+                        block: "start"
+                    });
+                });
+            });
+
+        restoreTodayCheckin();
+    }
+
+    function restoreTodayCheckin() {
+        const today = dateKey();
+
+        const checkin = (state.checkins || []).find(item =>
+            item.checkin_date === today
+        );
+
+        if (!checkin) return;
+
+        const values = {
+            mood: checkin.mood,
+            energy: checkin.energy,
+            stress: checkin.stress,
+            sleep: checkin.sleep_quality
+        };
+
+        Object.entries(values).forEach(([name, value]) => {
+            const input = $(`${name}-score`);
+            const output = $(`${name}-value`);
+
+            if (!input || value == null) return;
+
+            // Mood, energy and stress are stored on a 1–10 scale.
+            const displayValue = name === "sleep"
+                ? Number(value)
+                : Math.max(1, Math.min(5, Math.round(Number(value) / 2)));
+
+            input.value = displayValue;
+
+            if (output) {
+                output.textContent = `${displayValue} / 5`;
+            }
+        });
+
+        setText("checkin-state", "Today's saved check-in is loaded.");
+    }
+
+    async function saveCheckin() {
+        if (!state.user) return;
+
+        const button = $("save-checkin");
+
+        const getValue = id => Number($(id)?.value || 3);
+
+        const payload = {
+            user_id: state.user.id,
+            checkin_date: dateKey(),
+            mood: getValue("mood-score") * 2,
+            energy: getValue("energy-score") * 2,
+            stress: getValue("stress-score") * 2,
+            sleep_quality: getValue("sleep-score")
+        };
+
+        setBusy(button, true, "Saving...");
+
+        try {
+            const { error } = await supabase
+                .from("wellbeing_journal_checkins")
+                .upsert(payload, {
+                    onConflict: "user_id,checkin_date"
+                });
+
+            if (error) throw error;
+
+            showToast("Your daily check-in has been saved.");
+            setText("checkin-state", "Today's check-in is saved.");
+
+            await loadJournalData();
+        } catch (error) {
+            console.error("Check-in save:", error);
+            showToast(
+                error.message || "Could not save your check-in.",
+                true
+            );
+        } finally {
+            setBusy(button, false);
+        }
+    }
+
+    /* =====================================================
+       ADVANCED TRIGGER REFLECTION
+    ===================================================== */
+
+    function initializeTriggerReflection() {
+        $("save-trigger")?.addEventListener("click", async () => {
+            if (!requireFeature("advanced")) return;
+
+            const fields = [
+                ["trigger-context", "What was happening"],
+                ["trigger-response", "How I responded"],
+                ["trigger-need", "What I needed"],
+                ["trigger-helpful", "What might help next time"]
+            ];
+
+            const content = fields.map(([id, label]) => {
+                return `${label}:\n${$(id)?.value.trim() || "Not recorded"}`;
+            }).join("\n\n");
+
+            if (fields.every(([id]) => !$(id)?.value.trim())) {
+                showToast("Complete at least one reflection field.", true);
+                return;
+            }
+
+            $("entry-type").value = "stress_reflection";
+            $("entry-title").value = "Trigger and response reflection";
+            $("entry-content").value = content;
+            $("entry-date").value = dateKey();
+
+            await saveEntry();
+        });
+    }
+
+    /* =====================================================
+       SIMPLE VISUAL CHARTS
+    ===================================================== */
+
+    function renderBarChart(containerId, records, key, label) {
+        const container = $(containerId);
+        if (!container) return;
+
+        const data = [...records]
+            .filter(item => Number(item[key]) > 0)
+            .sort((a, b) =>
+                new Date(a.checkin_date) - new Date(b.checkin_date)
+            )
+            .slice(-14);
+
+        if (!data.length) {
+            container.innerHTML =
+                '<p class="chart-empty-inline">Record check-ins to see your trend.</p>';
+            return;
+        }
+
+        container.innerHTML = `
+            <div class="journal-chart-bars" role="img" aria-label="${escapeAttr(label)}">
+                ${data.map(item => {
+                    const value = key === "sleep_quality"
+                        ? Number(item[key])
+                        : Number(item[key]) / 2;
+
+                    const height = Math.max(5, Math.min(100, value * 20));
+
+                    return `
+                        <div class="journal-chart-column" title="${escapeAttr(formatDate(item.checkin_date))}: ${value}/5">
+                            <div class="journal-chart-bar" style="height:${height}%"></div>
+                            <small>${escapeHTML(String(item.checkin_date).slice(5))}</small>
+                        </div>
+                    `;
+                }).join("")}
+            </div>
+        `;
+    }
+
+    function renderAllCharts() {
+        const records = state.checkins || [];
+
+        renderBarChart("mood-chart", records, "mood", "Mood history");
+        renderBarChart("wellbeing-chart", records, "energy", "Energy history");
+        renderBarChart("advanced-mood-chart", records, "mood", "Mood trend");
+        renderBarChart("advanced-energy-chart", records, "energy", "Energy trend");
+        renderBarChart("advanced-stress-chart", records, "stress", "Stress trend");
+    }
+
+    /* =====================================================
+       CUSTOM PRO TEMPLATES
+    ===================================================== */
+
+    function initializeTemplateBuilder() {
+        $("create-template")?.addEventListener("click", () => {
+            if (!requireFeature("pro")) return;
+
+            $("template-builder-form")?.reset();
+            $("template-builder-dialog")?.showModal();
+        });
+
+        $("template-builder-form")?.addEventListener("submit", async event => {
+            event.preventDefault();
+
+            if (!requireFeature("pro")) return;
+
+            const name = $("template-name")?.value.trim();
+            const description = $("template-description")?.value.trim();
+            const prompts = ($("template-prompts")?.value || "")
+                .split("\n")
+                .map(item => item.trim())
+                .filter(Boolean);
+
+            if (!name || !prompts.length) {
+                showToast("Enter a template name and at least one prompt.", true);
+                return;
+            }
+
+            const button = event.submitter;
+
+            setBusy(button, true, "Creating...");
+
+            try {
+                const { error } = await supabase
+                    .from("wellbeing_journal_templates")
+                    .insert({
+                        user_id: state.user.id,
+                        name,
+                        description,
+                        prompts,
+                        entry_type: "other"
+                    });
+
+                if (error) throw error;
+
+                $("template-builder-dialog")?.close();
+                showToast("Your custom template has been created.");
+
+                await loadJournalData();
+            } catch (error) {
+                console.error("Template creation:", error);
+                showToast(
+                    error.message || "Could not create this template.",
+                    true
+                );
+            } finally {
+                setBusy(button, false);
+            }
+        });
+    }
+
+    /* =====================================================
+       EXPORT AND PERMANENT DATA DELETION
+    ===================================================== */
+
+    function initializeDataActions() {
+        $("export-journal")?.addEventListener("click", exportJournalData);
+
+        $("delete-journal-data")?.addEventListener("click", () => {
+            requestConfirmation(
+                "Delete all journal data?",
+                "This permanently deletes your journal entries, check-ins and templates. This cannot be undone.",
+                deleteAllJournalData
+            );
+        });
+    }
+
+    function exportJournalData() {
+        const data = {
+            exported_at: new Date().toISOString(),
+            account: state.user?.email || null,
+            entries: state.entries || [],
+            checkins: state.checkins || [],
+            templates: state.templates || []
+        };
+
+        const blob = new Blob(
+            [JSON.stringify(data, null, 2)],
+            { type: "application/json" }
+        );
+
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+
+        link.href = url;
+        link.download = `lifetrack-journal-${dateKey()}.json`;
+
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+
+        URL.revokeObjectURL(url);
+
+        showToast("Your journal export has been prepared.");
+    }
+
+    async function deleteAllJournalData() {
+        if (!state.user) return;
+
+        try {
+            const tables = [
+                "wellbeing_journal_entries",
+                "wellbeing_journal_checkins",
+                "wellbeing_journal_templates"
+            ];
+
+            for (const table of tables) {
+                const { error } = await supabase
+                    .from(table)
+                    .delete()
+                    .eq("user_id", state.user.id);
+
+                if (error) throw error;
+            }
+
+            state.entries = [];
+            state.checkins = [];
+            state.templates = [];
+
+            state.historyLimit = 20;
+            state.activeTag = "all";
+
+            showToast("Your journal data has been deleted.");
+
+            await loadJournalData();
+        } catch (error) {
+            console.error("Journal data deletion:", error);
+
+            showToast(
+                error.message || "Some journal data could not be deleted.",
+                true
+            );
+        }
+                                      }
+                                                      
 
 })();
        
