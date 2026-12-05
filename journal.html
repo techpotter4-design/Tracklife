@@ -1,1 +1,393 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#f5f6fb">
+    <meta name="description" content="LifeTrack Wellbeing Journal — reflect, understand patterns, and build healthier routines.">
+    <title>Wellbeing Journal | LifeTrack</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="dashboard.css">
+    <link rel="stylesheet" href="journal.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase.js"></script>
+    <script src="auth-guard.js"></script>
+    <script defer src="journal.js"></script>
+</head>
+
+<body class="journal-page">
+
+    <div id="app-loading" class="boot-screen">
+        <div class="boot-mark">L</div>
+        <strong>LifeTrack</strong>
+        <span>Preparing your wellbeing space...</span>
+    </div>
+
+    <div class="shell" id="app-container">
+
+        <div class="mobile-scrim" id="sidebar-overlay"></div>
+
+        <aside class="sidebar" id="sidebar">
+
+            <a href="dashboard.html" class="brand">
+                <span class="brand-symbol">L</span>
+                <span>
+                    <b>LifeTrack</b>
+                    <small>YOUR PERSONAL SYSTEM</small>
+                </span>
+            </a>
+
+            <div class="profile-mini">
+                <div class="avatar" id="profile-avatar">U</div>
+                <div class="profile-mini-copy">
+                    <strong id="sidebar-user-name">Your account</strong>
+                    <span id="sidebar-user-plan">Loading plan...</span>
+                </div>
+                <span class="online-dot"></span>
+            </div>
+
+            <nav class="nav-groups" aria-label="Main navigation">
+
+                <div class="nav-group">
+                    <p class="nav-label">WORKSPACE</p>
+                    <a class="nav-link" href="dashboard.html">
+                        <span class="nav-icon">⌂</span>
+                        <span>Overview</span>
+                    </a>
+                    <a class="nav-link" href="tasks.html">
+                        <span class="nav-icon">☷</span>
+                        <span>Tasks & planning</span>
+                    </a>
+                    <a class="nav-link" href="calendar.html">
+                        <span class="nav-icon">▦</span>
+                        <span>Calendar</span>
+                    </a>
+                    <a class="nav-link" href="habits.html">
+                        <span class="nav-icon">↗</span>
+                        <span>Habits & routines</span>
+                    </a>
+                </div>
+
+                <div class="nav-group">
+                    <p class="nav-label">LIFE AREAS</p>
+                    <a class="nav-link" href="goals.html">
+                        <span class="nav-icon">◎</span>
+                        <span>Goals & milestones</span>
+                    </a>
+                    <a class="nav-link" href="studying.html">
+                        <span class="nav-icon">▤</span>
+                        <span>Study & learning</span>
+                    </a>
+                    <a class="nav-link active" href="journal.html">
+                        <span class="nav-icon">♡</span>
+                        <span>Wellbeing journal</span>
+                    </a>
+                </div>
+
+                <div class="nav-group">
+                    <p class="nav-label">ACCOUNT</p>
+                    <a class="nav-link" href="settings.html">
+                        <span class="nav-icon">⚙</span>
+                        <span>Settings & profile</span>
+                    </a>
+                    <a class="nav-link" href="pay.html">
+                        <span class="nav-icon">◇</span>
+                        <span>Subscription</span>
+                    </a>
+                </div>
+
+            </nav>
+
+            <div class="sidebar-bottom">
+                <div class="plan-box">
+                    <div class="plan-box-top">
+                        <span>YOUR PLAN</span>
+                        <span class="plan-status">ACTIVE</span>
+                    </div>
+                    <strong id="subscription-plan">Loading...</strong>
+                    <p id="subscription-expiry">Your current subscription</p>
+                    <a href="pay.html" class="plan-manage">
+                        Manage subscription <span>↗</span>
+                    </a>
+                </div>
+
+                <button class="logout-button" id="logout-button" type="button">
+                    <span>↪</span> Sign out
+                </button>
+
+                <p class="copyright">POTTER TECH CREATION · LIFETRACK</p>
+            </div>
+        </aside>
+
+        <main class="main-area">
+
+            <header class="topbar">
+                <button class="mobile-menu" id="menu-toggle" type="button" aria-label="Open navigation">
+                    <span></span><span></span><span></span>
+                </button>
+
+                <div class="breadcrumb">
+                    <span>PERSONAL WELLBEING</span>
+                    <i>/</i>
+                    <strong>Journal</strong>
+                </div>
+
+                <div class="topbar-actions">
+                    <div class="sync-indicator">
+                        <span class="sync-dot"></span>
+                        <span id="connection-label">Connecting</span>
+                    </div>
+                    <button class="icon-button" id="desktop-theme-toggle" type="button" aria-label="Toggle theme">◐</button>
+                    <a href="settings.html" class="top-avatar" id="topbar-avatar">U</a>
+                </div>
+            </header>
+
+            <div class="content journal-content">
+
+                <!-- JOURNAL HERO -->
+                <section class="journal-hero">
+                    <div class="journal-hero-copy">
+                        <p class="eyebrow">YOUR PRIVATE REFLECTION SPACE</p>
+                        <h1>Understand yourself.<br><span>One day at a time.</span></h1>
+                        <p>
+                            Record what you experience, recognise what affects you,
+                            and make intentional changes without judging yourself.
+                        </p>
+                        <div class="hero-meta">
+                            <span class="hero-lock">Private account workspace</span>
+                            <span id="journal-plan-label">Checking your plan...</span>
+                        </div>
+                        <div class="hero-actions">
+                            <button class="primary-button" type="button" data-journal-action="new-entry">
+                                Write an entry →
+                            </button>
+                            <button class="outline-button" type="button" data-journal-action="checkin">
+                                Daily check-in
+                            </button>
+                        </div>
+                    </div>
+                    <div class="hero-art" aria-hidden="true">
+                        <div class="hero-art-ring"></div>
+                        <div class="hero-art-card">
+                            <span>✧</span>
+                            <b>Pause.</b>
+                            <small>Notice. Reflect. Grow.</small>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- QUICK OVERVIEW -->
+                <section class="journal-overview-grid" aria-label="Journal overview">
+
+                    <article class="journal-stat">
+                        <span class="stat-symbol purple">▤</span>
+                        <div><strong id="stat-total">0</strong><small>Total entries</small></div>
+                        <span class="stat-footnote">Your writing archive</span>
+                    </article>
+
+                    <article class="journal-stat">
+                        <span class="stat-symbol green">♡</span>
+                        <div><strong id="stat-checkins">0</strong><small>Check-ins</small></div>
+                        <span class="stat-footnote">Recorded wellbeing moments</span>
+                    </article>
+
+                    <article class="journal-stat">
+                        <span class="stat-symbol amber">◷</span>
+                        <div><strong id="stat-active-days">0</strong><small>Active days</small></div>
+                        <span class="stat-footnote">This month</span>
+                    </article>
+
+                    <article class="journal-stat">
+                        <span class="stat-symbol blue">✧</span>
+                        <div><strong id="stat-favorites">0</strong><small>Favourites</small></div>
+                        <span class="stat-footnote">Entries worth revisiting</span>
+                    </article>
+
+                </section>
+
+                <!-- WORKSPACE NAVIGATION -->
+                <nav class="journal-workspace-nav" aria-label="Journal workspaces">
+                    <a href="#journal-home" class="workspace-link active">Overview</a>
+                    <a href="#journal-writer" class="workspace-link">Write</a>
+                    <a href="#journal-checkin" class="workspace-link">Check-in</a>
+                    <a href="#journal-toolkit" class="workspace-link">Guided tools</a>
+                    <a href="#journal-insights" class="workspace-link">Insights</a>
+                    <a href="#journal-history" class="workspace-link">My entries</a>
+                    <a href="#journal-settings" class="workspace-link">Preferences</a>
+                </nav>
+
+                <!-- OVERVIEW WORKSPACE -->
+                <section class="journal-section" id="journal-home">
+
+                    <div class="section-heading">
+                        <div>
+                            <p class="eyebrow">TODAY'S WELLBEING</p>
+                            <h2>Your personal check-in space</h2>
+                            <p>Small observations can help you understand your needs.</p>
+                        </div>
+                        <span class="today-date" id="journal-today-date">Today</span>
+                    </div>
+
+                    <div class="overview-dashboard-grid">
+
+                        <article class="journal-panel today-card">
+                            <div class="panel-title-row">
+                                <div>
+                                    <p class="eyebrow">START WITH YOURSELF</p>
+                                    <h3>How are you feeling today?</h3>
+                                </div>
+                                <span class="panel-icon">☼</span>
+                            </div>
+                            <p class="panel-subtitle">
+                                You do not need to have everything figured out.
+                                Start by noticing how you feel.
+                            </p>
+                            <div class="quick-mood-options" id="quick-mood-options">
+                                <button type="button" data-quick-mood="1"><span>☹</span><small>Very low</small></button>
+                                <button type="button" data-quick-mood="2"><span>◔</span><small>Low</small></button>
+                                <button type="button" data-quick-mood="3"><span>◌</span><small>Okay</small></button>
+                                <button type="button" data-quick-mood="4"><span>☺</span><small>Good</small></button>
+                                <button type="button" data-quick-mood="5"><span>✧</span><small>Great</small></button>
+                            </div>
+                            <button class="text-action" type="button" data-journal-action="checkin">
+                                Complete full check-in →
+                            </button>
+                        </article>
+
+                        <article class="journal-panel daily-question-card">
+                            <p class="eyebrow">QUESTION OF THE DAY</p>
+                            <span class="question-mark">“</span>
+                            <h3 id="daily-question">
+                                What is one thing you need more of in your life right now?
+                            </h3>
+                            <button class="outline-button" type="button" data-journal-action="use-prompt">
+                                Reflect on this →
+                            </button>
+                        </article>
+
+                    </div>
+
+                    <div class="overview-dashboard-grid secondary-overview">
+
+                        <article class="journal-panel">
+                            <div class="panel-title-row">
+                                <div>
+                                    <p class="eyebrow">YOUR RECENT ACTIVITY</p>
+                                    <h3>Recent journal entries</h3>
+                                </div>
+                                <a href="#journal-history" class="text-action">View all →</a>
+                            </div>
+                            <div id="recent-entries" class="recent-entries">
+                                <div class="empty-state">
+                                    <span>✧</span>
+                                    <b>Your journal is ready</b>
+                                    <p>Your latest saved entries will appear here.</p>
+                                </div>
+                            </div>
+                        </article>
+
+                        <article class="journal-panel weekly-summary-card">
+                            <p class="eyebrow">YOUR WEEK AT A GLANCE</p>
+                            <h3>Consistency, not perfection</h3>
+                            <div class="weekly-summary-metrics">
+                                <div><strong id="week-entry-count">0</strong><span>Entries</span></div>
+                                <div><strong id="week-checkin-count">0</strong><span>Check-ins</span></div>
+                                <div><strong id="week-active-days">0</strong><span>Active days</span></div>
+                            </div>
+                            <div class="week-activity-strip" id="week-activity-strip">
+                                <span data-day="1">M</span><span data-day="2">T</span>
+                                <span data-day="3">W</span><span data-day="4">T</span>
+                                <span data-day="5">F</span><span data-day="6">S</span>
+                                <span data-day="0">S</span>
+                            </div>
+                            <p class="tiny-note">
+                                Missing a day is not failure. You can return whenever you are ready.
+                            </p>
+                        </article>
+
+                    </div>
+                </section>
+
+                <!-- WRITING WORKSPACE -->
+                <section class="journal-section" id="journal-writer">
+
+                    <div class="section-heading">
+                        <div>
+                            <p class="eyebrow">YOUR PERSONAL JOURNAL</p>
+                            <h2>Write what is on your mind</h2>
+                            <p>Free writing, structured reflection, or a simple daily record.</p>
+                        </div>
+                    </div>
+
+                    <div class="journal-panel composer-panel">
+
+                        <div class="panel-title-row">
+                            <div>
+                                <h3 id="composer-heading">Create a new entry</h3>
+                                <p class="panel-subtitle">Your entry is saved to your account when you choose Save.</p>
+                            </div>
+                            <span id="save-state" class="autosave-label">Not saved</span>
+                        </div>
+
+                        <div class="writer-toolbar">
+                            <div class="field-group">
+                                <label for="entry-type">Entry format</label>
+                                <select id="entry-type" class="journal-select">
+                                    <option value="free_write">Free writing</option>
+                                    <option value="daily_reflection">Daily reflection</option>
+                                    <option value="gratitude">Gratitude practice</option>
+                                    <option value="goal_reflection">Goal reflection</option>
+                                    <option value="thought_record" data-tier="advanced">CBT thought record · Advanced</option>
+                                    <option value="stress_reflection" data-tier="advanced">Stress reflection · Advanced</option>
+                                    <option value="self_compassion" data-tier="advanced">Self-compassion · Advanced</option>
+                                    <option value="behavior_reflection" data-tier="advanced">Behaviour reflection · Advanced</option>
+                                    <option value="weekly_review" data-tier="advanced">Weekly review · Advanced</option>
+                                    <option value="custom" data-tier="pro">Custom template · Pro</option>
+                                </select>
+                            </div>
+
+                            <div class="field-group">
+                                <label for="entry-date">Entry date</label>
+                                <input id="entry-date" class="journal-input" type="date">
+                            </div>
+
+                            <div class="field-group">
+                                <label for="entry-visibility">Visibility</label>
+                                <select id="entry-visibility" class="journal-select">
+                                    <option value="private">Private to my account</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="prompt-card">
+                            <span class="prompt-icon">✧</span>
+                            <div>
+                                <b>Your writing prompt</b>
+                                <p id="prompt-text">What has been taking up the most space in your mind today?</p>
+                            </div>
+                            <button id="next-prompt" class="subtle-button" type="button">Change prompt ↻</button>
+                        </div>
+
+                        <div id="guided-fields" class="guided-fields" hidden></div>
+
+                        <div class="field-group">
+                            <label for="entry-title">Entry title <span>Optional</span></label>
+                            <input id="entry-title" class="entry-title-input" type="text" maxlength="140" placeholder="Give this moment a title...">
+                        </div>
+
+                        <div class="field-group">
+                            <label for="entry-content">Your reflection</label>
+                            <textarea id="entry-content" class="journal-editor" rows="12" maxlength="30000" placeholder="Start wherever you are. Write freely, without needing to make it sound perfect..."></textarea>
+                        </div>
+
+                        <div class="editor-tools">
+                            <div class="field-group tag-field">
+                                <label for="entry-tags">Tags <span>Separate with commas</span></label>
+                                <input id="entry-tags" class="journal-input" type="text" maxlength="300" placeholder="work, family, confidence, progress">
+  </div>
