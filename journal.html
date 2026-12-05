@@ -533,3 +533,480 @@
 
         <article class="toolkit-card">
           <span class="toolkit-icon"><i class="fa-solid fa-calendar-day"></i>
+         
+          <span class="toolkit-icon"><i class="fa-solid fa-calendar-day"></i></span>
+          <h3>Daily reflection</h3>
+          <p>Review your day, the choices you made and what you learned.</p>
+          <button class="secondary-button" data-mode="daily_reflection">Start reflection</button>
+        </article>
+
+        <article class="toolkit-card">
+          <span class="toolkit-icon"><i class="fa-solid fa-bullseye"></i></span>
+          <h3>Goal reflection</h3>
+          <p>Examine your goals, obstacles and the next practical action.</p>
+          <button class="secondary-button" data-mode="goal_reflection">Start reflection</button>
+        </article>
+
+        <article class="toolkit-card" data-required-tier="advanced">
+          <span class="toolkit-icon"><i class="fa-solid fa-brain"></i></span>
+          <h3>CBT thought record</h3>
+          <p>Examine a difficult thought, the evidence behind it and alternative perspectives.</p>
+          <span class="tier-indicator">ADVANCED</span>
+          <button class="secondary-button" data-mode="thought_record">Start exercise</button>
+        </article>
+
+        <article class="toolkit-card" data-required-tier="advanced">
+          <span class="toolkit-icon"><i class="fa-solid fa-cloud-rain"></i></span>
+          <h3>Stress reflection</h3>
+          <p>Identify stressors, understand their effects and consider manageable responses.</p>
+          <span class="tier-indicator">ADVANCED</span>
+          <button class="secondary-button" data-mode="stress_reflection">Start exercise</button>
+        </article>
+
+        <article class="toolkit-card" data-required-tier="advanced">
+          <span class="toolkit-icon"><i class="fa-solid fa-hand-holding-heart"></i></span>
+          <h3>Self-compassion</h3>
+          <p>Respond to mistakes and difficult experiences with understanding rather than harsh judgment.</p>
+          <span class="tier-indicator">ADVANCED</span>
+          <button class="secondary-button" data-mode="self_compassion">Start exercise</button>
+        </article>
+
+        <article class="toolkit-card" data-required-tier="advanced">
+          <span class="toolkit-icon"><i class="fa-solid fa-arrows-rotate"></i></span>
+          <h3>Behavior reflection</h3>
+          <p>Explore triggers, actions, consequences and the patterns you want to change.</p>
+          <span class="tier-indicator">ADVANCED</span>
+          <button class="secondary-button" data-mode="behavior_reflection">Start exercise</button>
+        </article>
+
+        <article class="toolkit-card" data-required-tier="advanced">
+          <span class="toolkit-icon"><i class="fa-solid fa-calendar-check"></i></span>
+          <h3>Weekly review</h3>
+          <p>Look back at your week, recognize progress and identify what needs attention.</p>
+          <span class="tier-indicator">ADVANCED</span>
+          <button class="secondary-button" data-mode="weekly_review">Start review</button>
+        </article>
+
+      </div>
+
+      <div class="panel trigger-reflection-panel">
+        <div class="section-heading">
+          <div>
+            <span class="eyebrow">UNDERSTAND YOUR PATTERNS</span>
+            <h3>Trigger reflection</h3>
+          </div>
+        </div>
+
+        <p>Explore what happened before a difficult moment, what you experienced and how you responded.</p>
+
+        <div id="trigger-reflection-form" class="guided-form">
+          <label class="field-label">
+            What happened?
+            <textarea id="trigger-situation" rows="3" maxlength="5000"></textarea>
+          </label>
+
+          <label class="field-label">
+            What triggered the experience?
+            <textarea id="trigger-cause" rows="3" maxlength="5000"></textarea>
+          </label>
+
+          <label class="field-label">
+            What did you feel or think?
+            <textarea id="trigger-feelings" rows="3" maxlength="5000"></textarea>
+          </label>
+
+          <label class="field-label">
+            How did you respond?
+            <textarea id="trigger-response" rows="3" maxlength="5000"></textarea>
+          </label>
+
+          <label class="field-label">
+            What could you try next time?
+            <textarea id="trigger-alternative" rows="3" maxlength="5000"></textarea>
+          </label>
+
+          <button id="save-trigger-reflection" class="primary-button" type="button">
+            Save trigger reflection
+          </button>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- =================================
+         WELLBEING INSIGHTS
+    ================================== -->
+    <section id="insights" class="page-section">
+
+      <div class="section-intro">
+        <span class="eyebrow">UNDERSTAND YOUR PROGRESS</span>
+        <h2>Wellbeing insights</h2>
+        <p>Review your recorded patterns over time. These insights describe your records, not a medical diagnosis.</p>
+      </div>
+
+      <div class="panel insights-controls">
+        <label class="field-label">
+          Reporting period
+          <select id="insights-period">
+            <option value="7">Last 7 days</option>
+            <option value="30" selected>Last 30 days</option>
+            <option value="90">Last 90 days</option>
+            <option value="365">Last 12 months</option>
+          </select>
+        </label>
+        <span id="insights-updated" class="muted">Based on your saved records</span>
+      </div>
+
+      <div class="stats-grid insights-stats">
+        <article class="stat-card">
+          <span class="stat-icon violet"><i class="fa-solid fa-book"></i></span>
+          <span>Journal entries</span>
+          <strong id="insight-entry-count">—</strong>
+          <small>In selected period</small>
+        </article>
+
+        <article class="stat-card">
+          <span class="stat-icon green"><i class="fa-solid fa-face-smile"></i></span>
+          <span>Average mood</span>
+          <strong id="insight-average-mood">—</strong>
+          <small>Out of 10</small>
+        </article>
+
+        <article class="stat-card">
+          <span class="stat-icon amber"><i class="fa-solid fa-bolt"></i></span>
+          <span>Average energy</span>
+          <strong id="insight-average-energy">—</strong>
+          <small>Out of 10</small>
+        </article>
+
+        <article class="stat-card">
+          <span class="stat-icon blue"><i class="fa-solid fa-cloud"></i></span>
+          <span>Average stress</span>
+          <strong id="insight-average-stress">—</strong>
+          <small>Out of 10</small>
+        </article>
+      </div>
+
+      <div class="insights-grid">
+        <div class="panel chart-panel">
+          <div class="section-heading">
+            <div>
+              <span class="eyebrow">YOUR CHECK-INS</span>
+              <h3>Mood over time</h3>
+            </div>
+          </div>
+          <div class="chart-container">
+            <canvas id="mood-chart"></canvas>
+          </div>
+        </div>
+
+        <div class="panel chart-panel">
+          <div class="section-heading">
+            <div>
+              <span class="eyebrow">DAILY PATTERNS</span>
+              <h3>Energy and stress</h3>
+            </div>
+          </div>
+          <div class="chart-container">
+            <canvas id="wellbeing-chart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel advanced-insights" data-required-tier="advanced">
+        <div class="section-heading">
+          <div>
+            <span class="eyebrow">ADVANCED REFLECTION</span>
+            <h3>Deeper patterns</h3>
+          </div>
+          <span class="tier-indicator">ADVANCED</span>
+        </div>
+
+        <div class="insights-grid">
+          <div class="chart-panel">
+            <h4>Recorded emotion patterns</h4>
+            <div class="chart-container">
+              <canvas id="emotion-chart"></canvas>
+            </div>
+          </div>
+
+          <div class="chart-panel">
+            <h4>Weekly wellbeing trends</h4>
+            <div class="chart-container">
+              <canvas id="weekly-trend-chart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <div id="advanced-insight-summary" class="insight-summary">
+          Your recorded patterns will appear here when enough data is available.
+        </div>
+      </div>
+
+      <div class="panel">
+        <span class="eyebrow">A NOTE ABOUT YOUR DATA</span>
+        <h3>Patterns are information, not judgment.</h3>
+        <p>A low score does not mean you have failed. Use your records to notice changes and decide what support or adjustments might help.</p>
+      </div>
+
+    </section>
+
+    <!-- =================================
+         PERSONAL TEMPLATES — PRO
+    ================================== -->
+    <section id="templates" class="page-section" data-required-tier="pro">
+
+      <div class="section-intro">
+        <span class="eyebrow">PRO WORKSPACE</span>
+        <h2>My templates</h2>
+        <p>Create reusable writing structures for the reflections that matter to you.</p>
+      </div>
+
+      <div class="panel">
+        <div class="section-heading">
+          <div>
+            <span class="eyebrow">YOUR PERSONAL LIBRARY</span>
+            <h3>Saved templates</h3>
+          </div>
+
+          <button id="create-template-button" class="primary-button" type="button">
+            <i class="fa-solid fa-plus"></i> Create template
+          </button>
+        </div>
+
+        <div id="template-list" class="template-grid">
+          <div class="empty-state">
+            <i class="fa-solid fa-layer-group"></i>
+            <p>Your saved templates will appear here.</p>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- =================================
+         PREFERENCES
+    ================================== -->
+    <section id="preferences" class="page-section">
+
+      <div class="section-intro">
+        <span class="eyebrow">YOUR WORKSPACE</span>
+        <h2>Journal preferences</h2>
+        <p>Adjust how your journal behaves and how you interact with it.</p>
+      </div>
+
+      <div class="panel preferences-panel">
+
+        <div class="preference-group">
+          <h3>Writing experience</h3>
+
+          <label class="field-label">
+            Default mood score
+            <select id="journal-default-mood">
+              <option value="">No default</option>
+              <option value="3">3 — Low</option>
+              <option value="5">5 — Neutral</option>
+              <option value="7">7 — Good</option>
+              <option value="9">9 — Very good</option>
+            </select>
+          </label>
+
+          <label class="field-label">
+            Editor size
+            <select id="journal-editor-size">
+              <option value="compact">Compact</option>
+              <option value="comfortable" selected>Comfortable</option>
+              <option value="large">Large</option>
+            </select>
+          </label>
+
+          <label class="checkbox-label">
+            <input type="checkbox" id="journal-autosave" checked>
+            <span>Keep a local recovery draft while writing</span>
+          </label>
+
+          <label class="checkbox-label">
+            <input type="checkbox" id="journal-confirm-delete" checked>
+            <span>Ask before deleting an entry</span>
+          </label>
+        </div>
+
+        <div class="preference-group">
+          <h3>Reminder preferences</h3>
+          <p class="muted">These settings save your preferences. They do not guarantee a notification will be delivered unless a notification scheduler is configured.</p>
+
+          <label class="checkbox-label">
+            <input type="checkbox" id="reminder-enabled">
+            <span>Enable journal reminder preference</span>
+          </label>
+
+          <label class="field-label">
+            Preferred reminder time
+            <input type="time" id="reminder-time" value="20:00">
+          </label>
+        </div>
+
+        <div class="preference-group">
+          <h3>Weekly review</h3>
+
+          <label class="field-label">
+            Preferred review day
+            <select id="weekly-review-day">
+              <option value="0">Sunday</option>
+              <option value="1">Monday</option>
+              <option value="2">Tuesday</option>
+              <option value="3">Wednesday</option>
+              <option value="4">Thursday</option>
+              <option value="5">Friday</option>
+              <option value="6">Saturday</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="form-actions">
+          <span id="preferences-state" class="muted"></span>
+          <button id="save-preferences" class="primary-button" type="button">
+            Save preferences
+          </button>
+        </div>
+
+      </div>
+
+      <!-- DATA MANAGEMENT -->
+      <div class="panel data-management-panel">
+        <span class="eyebrow">YOUR DATA</span>
+        <h3>Export and privacy</h3>
+        <p>Keep a copy of your journal records or permanently delete your journal data.</p>
+
+        <div class="data-actions">
+          <button id="export-journal" class="secondary-button" type="button">
+            <i class="fa-solid fa-download"></i> Export journal data
+          </button>
+
+          <button id="delete-journal-data" class="danger-button" type="button">
+            <i class="fa-solid fa-trash"></i> Delete journal data
+          </button>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+</div>
+
+<!-- =================================
+     ENTRY VIEW DIALOG
+================================== -->
+<dialog id="entry-view-dialog" class="app-dialog">
+  <div class="dialog-header">
+    <div>
+      <span class="eyebrow">JOURNAL ENTRY</span>
+      <h2 id="view-entry-title">Entry title</h2>
+    </div>
+    <button class="icon-button" data-close-dialog="entry-view-dialog" aria-label="Close">
+      <i class="fa-solid fa-xmark"></i>
+    </button>
+  </div>
+
+  <div class="dialog-content">
+    <div id="view-entry-meta" class="entry-meta"></div>
+    <div id="view-entry-content" class="entry-content"></div>
+    <div id="view-entry-tags" class="entry-tags"></div>
+  </div>
+
+  <div class="dialog-actions">
+    <button id="view-entry-edit" class="secondary-button" type="button">Edit entry</button>
+    <button id="view-entry-delete" class="danger-button" type="button">Delete entry</button>
+  </div>
+</dialog>
+
+<!-- =================================
+     TEMPLATE CREATION DIALOG
+================================== -->
+<dialog id="template-dialog" class="app-dialog">
+  <form id="template-form" method="dialog">
+
+    <div class="dialog-header">
+      <div>
+        <span class="eyebrow">PRO TEMPLATE BUILDER</span>
+        <h2 id="template-dialog-title">Create template</h2>
+      </div>
+      <button class="icon-button" type="button" data-close-dialog="template-dialog" aria-label="Close">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+
+    <div class="dialog-content">
+
+      <label class="field-label">
+        Template title
+        <input id="template-title" maxlength="100" required placeholder="e.g. My evening reflection">
+      </label>
+
+      <label class="field-label">
+        Entry category
+        <select id="template-type" required>
+          <option value="free_write">Free writing</option>
+          <option value="daily_reflection">Daily reflection</option>
+          <option value="gratitude">Gratitude</option>
+          <option value="thought_record">Thought record</option>
+          <option value="self_compassion">Self-compassion</option>
+          <option value="other">Other</option>
+        </select>
+      </label>
+
+      <label class="field-label">
+        Main writing prompt
+        <textarea id="template-prompt" rows="4" maxlength="5000" required
+          placeholder="Describe what this template should help you explore..."></textarea>
+      </label>
+
+      <label class="field-label">
+        Guided questions
+        <textarea id="template-prompts" rows="6"
+          placeholder="Write one question per line..."></textarea>
+      </label>
+
+      <p class="muted">Each line in guided questions becomes a separate prompt.</p>
+    </div>
+
+    <div class="dialog-actions">
+      <button class="secondary-button" type="button" data-close-dialog="template-dialog">Cancel</button>
+      <button id="save-template" class="primary-button" type="submit">Save template</button>
+    </div>
+
+  </form>
+</dialog>
+
+<!-- =================================
+     CONFIRMATION DIALOG
+================================== -->
+<dialog id="confirm-dialog" class="app-dialog confirm-dialog">
+  <div class="dialog-header">
+    <div>
+      <span class="eyebrow">PLEASE CONFIRM</span>
+      <h2 id="confirm-title">Are you sure?</h2>
+    </div>
+    <button class="icon-button" type="button" data-close-dialog="confirm-dialog" aria-label="Close">
+      <i class="fa-solid fa-xmark"></i>
+    </button>
+  </div>
+
+  <div class="dialog-content">
+    <p id="confirm-message">This action may not be reversible.</p>
+  </div>
+
+  <div class="dialog-actions">
+    <button id="confirm-cancel" class="secondary-button" type="button">Cancel</button>
+    <button id="confirm-accept" class="danger-button" type="button">Continue</button>
+  </div>
+</dialog>
+
+<!-- =================================
+     TOAST NOTIFICATIONS
+================================== -->
+<div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+</body>
+  </html>
+                
