@@ -1,0 +1,59 @@
+LIFETRACK GOALS.JS PATCH
+
+1) In the state object, add the two counters:
+   milestoneTotal: 0, milestoneCompleted: 0
+
+2) In resetGoalForm(goal = null), immediately after setting goal-id, add:
+   $("goal-baseline").value = goal?.baseline_value ?? goal?.current_value ?? 0;
+
+3) In saveGoal(event), add baseline_value to payload before current_value:
+   baseline_value: $("goal-id").value ? Number($("goal-baseline").value || 0) : current,
+
+   Also replace the existing progress calculation in saveGoal with:
+   const baseline = $("goal-id").value ? Number($("goal-baseline").value || 0) : current;
+   const denominator = target - baseline;
+   const progress = denominator > 0
+     ? Math.max(0, Math.min(100, ((current - baseline) / denominator) * 100))
+     : 0;
+
+4) Replace the existing progress percentage calculation in recordProgress with:
+   const baseline = Number(state.selected.baseline_value || 0);
+   if (value < baseline) {
+     toast("Progress cannot be lower than the goal baseline.");
+     return;
+   }
+   const denominator = target - baseline;
+   if (denominator <= 0) {
+     toast("This goal has no measurable range. Edit the target first.");
+     return;
+   }
+   const percent = Math.max(0, Math.min(100, ((value - baseline) / denominator) * 100));
+
+5) Replace the two milestone stat lines in renderStats with:
+   $("stat-milestones").textContent = canUse("advanced")
+     ? `${state.milestoneCompleted}/${state.milestoneTotal}` : "Locked";
+   $("stat-milestone-caption").textContent = canUse("advanced")
+     ? "Completed checkpoints" : "Included with Advanced";
+
+6) In loadGoals(), after state.goals = data || [], add:
+   if (canUse("advanced")) {
+     const { data: milestoneRows, error: milestoneError } = await db
+       .from("goal_milestones").select("status").eq("user_id", state.user.id);
+     if (milestoneError) throw milestoneError;
+     state.milestoneTotal = (milestoneRows || []).length;
+     state.milestoneCompleted = (milestoneRows || [])
+       .filter(row => row.status === "completed").length;
+   } else {
+     state.milestoneTotal = 0;
+     state.milestoneCompleted = 0;
+   }
+
+7) Normalize the legacy Premium alias to the database's canonical Pro value in initialize:
+   const rawPlan = String(user.plan || subscription.plan || "standard").toLowerCase();
+   state.plan = rawPlan === "premium" ? "pro"
+     : (["standard", "advanced", "pro"].includes(rawPlan) ? rawPlan : "standard");
+
+IMPORTANT: goals.html must include this hidden input beside goal-id:
+   <input id="goal-baseline" type="hidden" value="0">
+
+The existing goals.js also already supports goal creation, progress history, Advanced milestones/reviews/check-ins/evidence, and Pro budgets/dependencies. Apply these patches to the existing file; do not replace it with this patch note.
