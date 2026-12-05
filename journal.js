@@ -1330,4 +1330,307 @@
 
                 showToast("Journal entry deleted.");
 
-                await loadJou
+                
+                await loadJournalData();
+            } catch (error) {
+                console.error("Journal entry deletion:", error);
+                showToast(
+                    error.message || "The entry could not be deleted.",
+                    true
+                );
+            }
+        };
+
+        if (state.preferences.confirmDelete) {
+            requestConfirmation(
+                "Delete journal entry?",
+                "This entry will be permanently deleted. This cannot be undone.",
+                remove
+            );
+        } else {
+            await remove();
+        }
+    }
+
+    /* =====================================================
+       INSIGHTS AND CUSTOM TEMPLATE DISPLAY
+    ===================================================== */
+
+    function renderInsights() {
+        const checkins = state.checkins || [];
+
+        setText("insight-total-checkins", checkins.length);
+
+        const range = $("insight-range")?.value || "30";
+
+        const cutoff = new Date();
+        cutoff.setDate(cutoff.getDate() - Number(range));
+
+        const filtered = checkins.filter(item => {
+            return new Date(item.checkin_date) >= cutoff;
+        });
+
+        const average = key => {
+            if (!filtered.length) return "—";
+
+            const total = filtered.reduce(
+                (sum, item) => sum + Number(item[key] || 0),
+                0
+            );
+
+            return (total / filtered.length).toFixed(1);
+        };
+
+        setText("insight-average-mood", average("mood"));
+        setText("insight-average-energy", average("energy"));
+        setText("insight-average-stress", average("stress"));
+    }
+
+    function renderCustomTemplates() {
+        const container = $("custom-template-list");
+        if (!container) return;
+
+        const templates = state.templates || [];
+
+        if (!templates.length) {
+            container.innerHTML =
+                '<p class="empty-state">No custom templates yet.</p>';
+            return;
+        }
+
+        container.innerHTML = templates.map(template => `
+            <article class="template-card">
+                <div>
+                    <h3>${escapeHTML(template.name || "Untitled template")}</h3>
+                    <p>${escapeHTML(template.description || "")}</p>
+                </div>
+                <button
+                    type="button"
+                    class="journal-btn secondary-btn"
+                    data-template-id="${escapeAttr(template.id)}"
+                >
+                    Use template
+                </button>
+            </article>
+        `).join("");
+
+        container.querySelectorAll("[data-template-id]")
+            .forEach(button => {
+                button.addEventListener("click", () => {
+                    const template = templates.find(
+                        item => String(item.id) === button.dataset.templateId
+                    );
+
+                    if (!template) return;
+                    if (!requireFeature("pro")) return;
+
+                    openNewEntry();
+
+                    $("entry-title").value = template.name || "";
+                    $("entry-content").value =
+                        (template.prompts || []).join("\n\n");
+
+                    updateWordCount();
+                });
+            });
+    }
+
+    /* =====================================================
+       DIALOGS AND PAGE EVENTS
+    ===================================================== */
+
+    function initializeDialogs() {
+        $("confirm-dialog-accept")?.addEventListener("click", async () => {
+            const action = state.confirmAction;
+            state.confirmAction = null;
+
+            $("journal-confirm-dialog")?.close();
+
+            if (typeof action === "function") {
+                await action();
+            }
+        });
+
+        $("confirm-dialog-cancel")?.addEventListener("click", () => {
+            state.confirmAction = null;
+            $("journal-confirm-dialog")?.close();
+        });
+
+        $("entry-view-edit")?.addEventListener("click", () => {
+            if (state.viewingId) editEntry(state.viewingId);
+        });
+
+        $("entry-view-delete")?.addEventListener("click", () => {
+            if (state.viewingId) deleteEntry(state.viewingId);
+        });
+
+        document.querySelectorAll("[data-close-dialog]")
+            .forEach(button => {
+                button.addEventListener("click", () => {
+                    const dialog = $(button.dataset.closeDialog);
+                    dialog?.close();
+                });
+            });
+    }
+
+    function initializeHistoryControls() {
+        $("entry-search")?.addEventListener("input", renderHistory);
+        $("entry-filter")?.addEventListener("change", renderHistory);
+        $("entry-sort")?.addEventListener("change", renderHistory);
+
+        $("history-load-more")?.addEventListener("click", () => {
+            state.historyLimit += 20;
+            renderHistory();
+        });
+
+        $("history-tags")?.addEventListener("click", event => {
+            const button = event.target.closest("[data-tag]");
+            if (!button) return;
+
+            state.activeTag = button.dataset.tag || "all";
+
+            $("history-tags").querySelectorAll("[data-tag]")
+                .forEach(item => item.classList.toggle(
+                    "active",
+                    item === button
+                ));
+
+            renderHistory();
+        });
+
+        $("insight-range")?.addEventListener("change", renderInsights);
+    }
+
+    function initializePreferences() {
+        $("journal-default-mood")?.addEventListener("change", event => {
+            state.preferences.defaultMood = event.target.value;
+            savePreferences();
+        });
+
+        $("journal-editor-size")?.addEventListener("change", event => {
+            state.preferences.editorSize = event.target.value;
+            applyEditorSize();
+            savePreferences();
+        });
+
+        $("journal-autosave")?.addEventListener("change", event => {
+            state.preferences.autosave = event.target.checked;
+            savePreferences();
+        });
+
+        $("journal-confirm-delete")?.addEventListener("change", event => {
+            state.preferences.confirmDelete = event.target.checked;
+            savePreferences();
+        });
+
+        $("save-journal-preferences")?.addEventListener("click", () => {
+            savePreferences();
+            showToast("Journal preferences saved.");
+        });
+    }
+
+    function initializeLogout() {
+        $("logout-button")?.addEventListener("click", async () => {
+            if (!supabase) return;
+
+            const { error } = await supabase.auth.signOut();
+
+            if (error) {
+                showToast("Could not sign out. Please try again.", true);
+                console.error("Journal sign out:", error);
+            }
+        });
+    }
+
+    /* =====================================================
+       AUTHENTICATION AND STARTUP
+    ===================================================== */
+
+    async function startJournal(user) {
+        if (!user || !supabase) return;
+
+        state.user = user;
+
+        const metadata = {
+            ...(user.app_metadata || {}),
+            ...(user.user_metadata || {})
+        };
+
+        const possiblePlan = String(
+            metadata.plan ||
+            metadata.subscription_plan ||
+            "standard"
+        ).toLowerCase();
+
+        state.plan = PLAN_LEVEL[possiblePlan]
+            ? possiblePlan
+            : "standard";
+
+        initializeTheme();
+        initializeNavigation();
+        initializeWriter();
+        initializeDialogs();
+        initializeHistoryControls();
+        initializePreferences();
+        initializeLogout();
+        showConnectionStatus();
+
+        loadPreferences();
+        applyTierAccess();
+
+        try {
+            await loadProfile();
+            await loadJournalData();
+
+            showApp();
+        } catch (error) {
+            console.error("Journal startup:", error);
+            showToast(
+                "Some journal data could not be loaded. Refresh and try again.",
+                true
+            );
+            showApp();
+        }
+    }
+
+    async function initializeJournal() {
+        if (!supabase) {
+            console.error("LifeTrack Supabase client was not found.");
+            showToast("Connection is not ready. Please refresh.", true);
+            return;
+        }
+
+        const { data, error } = await supabase.auth.getSession();
+
+        if (error) {
+            console.error("Journal session:", error);
+            showToast("Could not verify your session.", true);
+            return;
+        }
+
+        if (!data.session?.user) {
+            window.location.href = "login.html";
+            return;
+        }
+
+        await startJournal(data.session.user);
+
+        supabase.auth.onAuthStateChange((event, session) => {
+            if (event === "SIGNED_OUT" || !session?.user) {
+                window.location.href = "login.html";
+            }
+        });
+    }
+
+    if (document.readyState === "loading") {
+        document.addEventListener(
+            "DOMContentLoaded",
+            initializeJournal,
+            { once: true }
+        );
+    } else {
+        initializeJournal();
+    }
+
+})();
+       
