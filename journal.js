@@ -2327,7 +2327,7 @@
      INITIAL DATA LOAD
   ======================================================= */
 
-    async function loadInitialData() {
+                     async function loadInitialData() {
     try {
       await Promise.all([
         loadEntries(),
@@ -2345,7 +2345,7 @@
     } catch (error) {
       showToast(getErrorMessage(error), "error");
     }
-                            }
+                     }
   /* =======================================================
      INSIGHTS FILTER
   ======================================================= */
