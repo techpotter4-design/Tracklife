@@ -600,7 +600,7 @@
      INITIAL DATA
   ======================================================= */
 
-  async function loadInitialData() {
+    async function loadInitialData() {
     try {
       hideNotice();
 
@@ -614,15 +614,22 @@
       renderHistory();
       loadInsights();
 
+      // Apply the correct features for the user's subscription.
+      applyTierAccess();
+
+      // Custom templates are Pro-only.
       if (hasPlan("pro")) {
         await loadTemplates();
+      } else {
+        templates = [];
+        renderTemplates();
       }
 
     } catch (error) {
       showNotice(getErrorMessage(error), "error");
     }
-  }
-
+    }
+  
   /* =======================================================
      JOURNAL ENTRIES
   ======================================================= */
