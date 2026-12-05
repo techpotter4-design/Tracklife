@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f6fb">
+  <meta name="description" content="LifeTrack unified life calendar and planner">
+  <title>Life Calendar | LifeTrack</title>
+  <link rel="icon" type="image/png" href="lifetrack-icon.png">
+  <link rel="stylesheet" href="dashboard.css">
+  <link rel="stylesheet" href="calendar.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase.js"></script>
+  <script src="auth-guard.js"></script>
+  <script defer src="calendar.js"></script>
+</head>
+<body class="calendar-page">
+<div class="shell">
+  <div class="mobile-scrim" id="sidebar-overlay"></div>
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="dashboard.html"><span class="brand-symbol">L</span><span><b>LifeTrack</b><small>YOUR PERSONAL SYSTEM</small></span></a>
+    <div class="profile-mini"><div class="avatar" id="profile-avatar">U</div><div class="profile-mini-copy"><strong id="sidebar-user-name">Your account</strong><span id="sidebar-user-plan">Checking plan</span></div><span class="online-dot"></span></div>
+    <nav class="nav-groups" aria-label="Main navigation">
+      <div class="nav-group"><p class="nav-label">WORKSPACE</p>
+        <a class="nav-link" href="dashboard.html"><span class="nav-icon">⌂</span><span>Overview</span></a>
+        <a class="nav-link" href="tasks.html"><span class="nav-icon">☷</span><span>Tasks & planning</span></a>
+        <a class="nav-link active" href="calendar.html" aria-current="page"><span class="nav-icon">▦</span><span>Life calendar</span></a>
+        <a class="nav-link" href="habits.html"><span class="nav-icon">↗</span><span>Habits & routines</span></a>
+        <a class="nav-link" href="journal.html"><span class="nav-icon">▤</span><span>Journal</span></a>
+        <a class="nav-link" href="notifications.html"><span class="nav-icon">♧</span><span>Notifications</span></a>
+      </div>
+      <div class="nav-group"><p class="nav-label">YOUR ACCOUNT</p>
+        <a class="nav-link" href="settings.html"><span class="nav-icon">⚙</span><span>Settings & profile</span></a>
+        <a class="nav-link" href="pay.html"><span class="nav-icon">◇</span><span>Subscription</span></a>
+      </div>
+    </nav>
+    <div class="sidebar-bottom">
+      <div class="plan-box"><div class="plan-box-top"><span>YOUR PLAN</span><span class="plan-status" id="plan-status">—</span></div><strong id="subscription-plan">Checking...</strong><p id="subscription-expiry">Checking subscription</p><a href="pay.html" class="plan-manage">Manage subscription ↗</a></div>
+      <button class="logout-button" id="logout-button" type="button">Sign out</button>
+      <p class="copyright">POTTER TECH CREATION · LIFETRACK</p>
+    </div>
+  </aside>
+
+  <main class="main-area">
+    <header class="topbar">
+      <button class="mobile-menu" id="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false"><span></span><span></span><span></span></button>
+      <div class="breadcrumb"><span>MY WORKSPACE</span><i>/</i><strong>Life calendar</strong></div>
+      <div class="topbar-actions"><div class="sync-indicator"><span class="sync-dot" id="sync-dot"></span><span id="connection-label">Connecting</span></div><a href="notifications.html" class="icon-button" aria-label="Notifications">♧</a><button class="icon-button" id="calendar-theme-toggle" type="button" aria-label="Toggle theme">◐</button><a class="top-avatar" href="settings.html" id="topbar-avatar" aria-label="Profile settings">U</a></div>
+    </header>
+
+    <div class="content calendar-content">
+      <section class="welcome-row calendar-welcome">
+        <div><p class="eyebrow"><span class="eyebrow-line"></span>TIME, WITH INTENTION</p><h1>Life calendar<span class="wave">.</span></h1><p class="welcome-subtitle">One place for your commitments, deadlines, routines and personal priorities.</p><p class="calendar-private-note"><span class="calendar-private-dot"></span>Private calendar · Your events belong to your account</p></div>
+        <div class="calendar-welcome-actions"><div class="date-card"><span id="today-weekday">TODAY</span><strong id="today-date">—</strong><small id="today-zone">Local device time</small></div><button class="button button-primary" id="add-event-top" type="button">+ Add event</button></div>
+      </section>
+
+      <div class="calendar-alert" id="calendar-alert" role="status" aria-live="polite" hidden></div>
+
+      <section class="calendar-metrics" aria-label="Calendar overview">
+        <article class="metric-card"><div class="metric-top"><span class="metric-icon violet">▦</span><span class="metric-caption">THIS MONTH</span></div><strong class="metric-value" id="stat-month-events">0</strong><p>Scheduled events</p><small>Events and repeating occurrences</small></article>
+        <article class="metric-card"><div class="metric-top"><span class="metric-icon mint">✓</span><span class="metric-caption">TASK DEADLINES</span></div><strong class="metric-value" id="stat-task-count">0</strong><p>Tasks due this month</p><small>Linked from your task list</small></article>
+        <article class="metric-card"><div class="metric-top"><span class="metric-icon amber">◷</span><span class="metric-caption">PLANNED HOURS</span></div><strong class="metric-value" id="stat-hours">0.0</strong><p>Scheduled hours</p><small>Calculated from event durations</small></article>
+        <article class="metric-card"><div class="metric-top"><span class="metric-icon rose">!</span><span class="metric-caption">SCHEDULE CLASHES</span></div><strong class="metric-value" id="stat-conflicts">—</strong><p>Potential overlaps</p><small>Pro scheduling insight</small></article>
+      </section>
+
+      <section class="calendar-layout">
+        <article class="panel calendar-main-panel">
+          <div class="calendar-panel-heading"><div><p class="eyebrow">YOUR SCHEDULE</p><h2 id="calendar-heading">Month schedule</h2><p>Plan the important things before your time gets occupied.</p></div><div class="calendar-heading-actions"><button class="button button-quiet" id="today-button" type="button">Today</button><button class="button button-quiet" id="print-calendar" type="button">Print</button><button class="button button-quiet" id="export-calendar" type="button">Export .ics</button></div></div>
+          <div class="calendar-toolbar">
+            <div class="calendar-period-controls"><button class="calendar-arrow" id="calendar-prev" type="button" aria-label="Previous period">‹</button><h3 id="calendar-period-label">—</h3><button class="calendar-arrow" id="calendar-next" type="button" aria-label="Next period">›</button></div>
+            <div class="calendar-view-switch" role="group" aria-label="Calendar views"><button class="calendar-view-button active" data-calendar-view="month" type="button">Month</button><button class="calendar-view-button" data-calendar-view="week" data-required-plan="advanced" type="button">Week</button><button class="calendar-view-button" data-calendar-view="day" data-required-plan="advanced" type="button">Day</button><button class="calendar-view-button" data-calendar-view="agenda" type="button">Agenda</button></div>
+          </div>
+          <div class="calendar-filters" data-required-plan="advanced">
+            <label class="calendar-search"><span>⌕</span><input id="calendar-search" type="search" placeholder="Search events, places or notes" aria-label="Search calendar"></label>
+            <label class="calendar-filter-field"><span>Category</span><select id="filter-category"><option value="all">All categories</option><option value="personal">Personal</option><option value="work">Work</option><option value="study">Study</option><option value="health">Health</option><option value="family">Family</option><option value="finance">Finance</option><option value="travel">Travel</option><option value="other">Other</option></select></label>
+            <label class="calendar-filter-field"><span>Show</span><select id="filter-source"><option value="all">Events + tasks</option><option value="events">Events only</option><option value="tasks">Tasks only</option></select></label>
+            <label class="calendar-check-filter"><input id="hide-completed" type="checkbox" checked><span>Hide completed tasks</span></label>
+          </div>
+          <div class="calendar-legend"><span><i class="legend-dot event-dot"></i>Event</span><span><i class="legend-dot task-dot"></i>Task deadline</span><span><i class="legend-dot block-dot"></i>Time block</span></div>
+          <div class="calendar-view-panel" data-view-panel="month"><div class="calendar-month-grid" id="calendar-month-grid"></div></div>
+          <div class="calendar-view-panel" data-view-panel="week" hidden><div class="calendar-week-grid" id="calendar-week-grid"></div></div>
+          <div class="calendar-view-panel" data-view-panel="day" hidden><div class="calendar-day-grid" id="calendar-day-grid"></div></div>
+          <div class="calendar-view-panel" data-view-panel="agenda" hidden><div class="calendar-agenda-list" id="calendar-agenda-list"></div></div>
+          <section class="selected-day-section"><div class="calendar-subheading"><div><p class="eyebrow">DAILY DETAILS</p><h3 id="selected-day-heading">Selected day</h3></div><button class="button button-quiet" id="add-event-selected" type="button">+ Add event</button></div><div id="selected-day-events" class="selected-day-events"></div></section>
+        </article>
+
+        <aside class="calendar-side-column">
+          <article class="panel calendar-side-panel"><div class="panel-heading"><div><p class="eyebrow">COMING UP</p><h3>Upcoming</h3><p>Your next scheduled commitments.</p></div><span class="panel-chip" id="upcoming-count">0 ITEMS</span></div><div id="upcoming-events" class="upcoming-events"></div></article>
+          <article class="panel calendar-side-panel premium-feature" data-required-plan="pro"><div class="panel-heading"><div><p class="eyebrow">PROTECT YOUR TIME</p><h3>Time blocking</h3><p>Reserve dedicated time for deep work and priorities.</p></div><span class="tier-pill">PRO</span></div><div id="time-block-summary" class="time-block-summary"></div><button class="button button-secondary" id="add-time-block" type="button">+ Create time block</button></article>
+          <article class="panel calendar-side-panel"><div class="panel-heading"><div><p class="eyebrow">REMINDERS</p><h3>Browser alerts</h3><p>Receive reminders while this page is open.</p></div></div><div id="reminder-summary" class="reminder-summary">No reminders scheduled.</div><button class="button button-secondary" id="enable-calendar-notifications" type="button">Enable browser reminders</button><small class="calendar-help-text">This is not push messaging. The page must remain open for scheduled browser alerts.</small></article>
+          <article class="panel calendar-side-panel"><div class="panel-heading"><div><p class="eyebrow">YOUR PLAN</p><h3 id="calendar-current-plan">Subscription status</h3><p id="calendar-plan-description">Features follow your active subscription.</p></div></div></article>
+        </aside>
+      </section>
+      <footer class="calendar-footer">LifeTrack · Potter Tech Creation</footer>
+    </div>
+  </main>
+</div>
+
+<dialog class="calendar-dialog" id="event-dialog">
+  <form id="event-form">
+    <div class="dialog-heading"><div><p class="eyebrow">CALENDAR EVENT</p><h2 id="event-dialog-title">Create an event</h2></div><button class="dialog-close" id="close-event-dialog" type="button" aria-label="Close">×</button></div>
+    <input id="event-id" type="hidden">
+    <label>Event title<input id="event-title" type="text" maxlength="140" required placeholder="e.g. Project meeting"></label>
+    <div class="form-grid"><label>Date<input id="event-date" type="date" required></label><label>Category<select id="event-category"><option value="personal">Personal</option><option value="work">Work</option><option value="study">Study</option><option value="health">Health</option><option value="family">Family</option><option value="finance">Finance</option><option value="travel">Travel</option><option value="other">Other</option></select></label><label>Start time<input id="event-start-time" type="time" required value="09:00"></label><label>End time<input id="event-end-time" type="time" required value="10:00"></label></div>
+    <label class="calendar-inline-check"><input id="event-all-day" type="checkbox"><span>All-day event</span></label>
+    <div class="form-grid"><label>Repeat<select id="event-recurrence"><option value="none">Does not repeat</option><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option></select></label><label>Repeat until<input id="event-repeat-until" type="date"></label><label>Reminder<select id="event-reminder"><option value="">No reminder</option><option value="5">5 minutes before</option><option value="15">15 minutes before</option><option value="30">30 minutes before</option><option value="60">1 hour before</option><option value="1440">1 day before</option></select></label></div>
+    <label>Location<input id="event-location" type="text" maxlength="180" placeholder="Optional location"></label>
+    <label>Description<textarea id="event-description" rows="3" maxlength="1800" placeholder="Add useful details"></textarea></label>
+    <p class="form-feedback" id="event-form-feedback" aria-live="polite"></p>
+    <div class="dialog-actions"><button class="button button-danger" id="delete-event" type="button" hidden>Delete series</button><span class="dialog-actions-spacer"></span><button class="button button-quiet" id="cancel-event" type="button">Cancel</button><button class="button button-primary" id="save-event" type="submit">Save event</button></div>
+  </form>
+</dialog>
+
+<dialog class="calendar-dialog" id="time-block-dialog">
+  <form id="time-block-form">
+    <div class="dialog-heading"><div><p class="eyebrow">PRO FEATURE</p><h2>Create time block</h2></div><button class="dialog-close" id="close-time-block-dialog" type="button" aria-label="Close">×</button></div>
+    <label>Activity<input id="time-block-title-input" type="text" maxlength="140" required></label>
+    <div class="form-grid"><label>Date<input id="time-block-date" type="date" required></label><label>Start<input id="time-block-start" type="time" required value="09:00"></label><label>End<input id="time-block-end" type="time" required value="10:00"></label></div>
+    <p class="form-feedback" id="time-block-feedback" aria-live="polite"></p>
+    <div class="dialog-actions"><button class="button button-quiet" id="cancel-time-block" type="button">Cancel</button><button class="button button-primary" type="submit">Save block</button></div>
+  </form>
+</dialog>
+<div class="calendar-toast" id="calendar-toast" role="status" aria-live="polite"></div>
+</body>
+</html>
