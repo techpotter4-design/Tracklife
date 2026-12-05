@@ -1574,6 +1574,10 @@
         initializeHistoryControls();
         initializePreferences();
         initializeLogout();
+        initializeCheckin();
+        initializeTriggerReflection();
+        initializeTemplateBuilder();
+        initializeDataActions();
         showConnectionStatus();
 
         loadPreferences();
