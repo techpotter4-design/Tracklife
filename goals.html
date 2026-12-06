@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#191d3a">
+  <meta name="description" content="Set meaningful goals, break them into milestones, connect daily actions and measure your progress with LifeTrack.">
+  <title>Goals & Milestones | LifeTrack</title>
+  <link rel="icon" href="lifetrack-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="dashboard.css">
+  <link rel="stylesheet" href="goals.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase.js"></script>
+  <script src="auth-guard.js"></script>
+  <script defer src="goals.js"></script>
+</head>
+<body class="lt-goals-page">
+  <div class="shell ready" id="app-container">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand-row">
+        <a class="brand" href="dashboard.html" aria-label="LifeTrack home">
+          <img src="lifetrack-icon.png" alt="" width="34" height="34">
+          <span>LifeTrack</span>
+        </a>
+        <button class="sidebar-close" id="sidebar-close" type="button" aria-label="Close navigation">×</button>
+      </div>
+      <div class="side-label">WORKSPACE</div>
+      <nav class="side-nav" aria-label="Main navigation">
+        <a href="dashboard.html"><span>⌂</span> Overview</a>
+        <a href="tasks.html"><span>☷</span> Tasks & planning</a>
+        <a href="calendar.html"><span>▦</span> Calendar</a>
+        <a href="habits.html"><span>↗</span> Habits & routines</a>
+        <a href="studying.html"><span>▤</span> Study & learning</a>
+        <a href="notifications.html"><span>♧</span> Notifications</a>
+      </nav>
+      <div class="nav-group">
+        <p class="nav-label">LIFE AREAS</p>
+        <a class="nav-link active" href="goals.html" aria-current="page"><span class="nav-icon">◎</span><span>Goals & milestones</span><em class="nav-live">LIVE</em></a>
+        <a class="nav-link" href="money.html"><span class="nav-icon">▤</span><span>Money manager</span><em class="nav-pro">PRO</em></a>
+        <a class="nav-link" href="business-career.html"><span class="nav-icon">▧</span><span>Business & career</span></a>
+        <a class="nav-link" href="journal.html"><span class="nav-icon">◌</span><span>Wellbeing journal</span></a>
+      </div>
+      <div class="nav-group">
+        <p class="nav-label">YOUR ACCOUNT</p>
+        <a class="nav-link" href="settings.html"><span class="nav-icon">⚙</span><span>Settings & profile</span></a>
+        <a class="nav-link" href="pay.html"><span class="nav-icon">◇</span><span>Subscription</span></a>
+      </div>
+      <div class="sidebar-bottom">
+        <div class="sidebar-user"><div class="user-avatar" id="sidebar-avatar">U</div><div><strong id="sidebar-user-name">Your account</strong><small id="sidebar-user-plan">Standard plan</small></div></div>
+        <button type="button" class="logout-button" id="logout-button">Sign out</button>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="menu-toggle" id="menu-toggle" type="button" aria-label="Open navigation">☰</button>
+          <div><span class="topbar-kicker">YOUR PERSONAL OPERATING SYSTEM</span><strong>Goals & milestones</strong></div>
+        </div>
+        <div class="topbar-actions">
+          <span class="topbar-plan" id="current-plan-label">STANDARD</span>
+          <a class="topbar-icon" href="notifications.html" aria-label="Notifications">♧</a>
+          <a class="topbar-avatar" href="settings.html" aria-label="Account settings" id="topbar-avatar">U</a>
+        </div>
+      </header>
+
+      <div class="goals-content">
+        <section class="goals-hero" aria-labelledby="goals-title">
+          <div class="goals-hero-copy">
+            <p class="eyebrow">TURN INTENTION INTO PROGRESS</p>
+            <h1 id="goals-title">Make your next chapter <span>measurable.</span></h1>
+            <p>Bring your priorities into one place. Define the outcome, map the milestones, connect the everyday actions and see whether your progress is on track.</p>
+            <div class="goals-hero-actions">
+              <button class="gl-button gl-primary" id="create-goal-button" type="button">＋ Create a goal</button>
+              <a class="gl-button gl-secondary" href="#goal-library">Explore goal templates</a>
+            </div>
+            <div class="goals-hero-proof"><span>Clear outcomes</span><span>Trackable progress</span><span>One connected workspace</span></div>
+          </div>
+          <aside class="goals-hero-panel" aria-label="Your goal plan">
+            <div class="hero-panel-top"><span>YOUR CURRENT PLAN</span><span class="gl-live-dot"></span></div>
+            <div class="hero-plan-name" id="hero-plan-name">Standard</div>
+            <p id="hero-plan-description">Build clarity and consistency with a practical goal system.</p>
+            <div class="hero-plan-meter"><span id="hero-plan-meter-fill"></span></div>
+            <div class="hero-plan-foot"><span id="hero-plan-feature-count">Core goal tools included</span><a href="pay.html">Compare plans ↗</a></div>
+          </aside>
+        </section>
+
+        <section class="gl-tier-section" aria-labelledby="tier-title">
+          <div class="gl-section-head">
+            <div><p class="eyebrow">ONE WORKSPACE · THREE LEVELS</p><h2 id="tier-title">Your plan, your level of depth</h2><p>Every plan starts with a real goal system. Higher tiers add stronger planning, accountability and resource-management tools.</p></div>
+            <span class="gl-current-plan" id="tier-current-label">YOUR PLAN: STANDARD</span>
+          </div>
+          <div class="gl-tier-grid">
+            <article class="gl-tier-card" data-tier-card="standard" data-access="active">
+              <div class="gl-tier-top"><span class="gl-tier-kicker">THE FOUNDATION</span><span class="gl-tier-status">CORE ACCESS</span></div>
+              <h3>Standard</h3><p>Turn a broad intention into a clear, achievable target.</p>
+              <ul><li>SMART goal builder and goal templates</li><li>Categories, priorities and target dates</li><li>Starting point and success criteria</li><li>Progress updates and history</li><li>Search, filters and goal dashboard</li></ul>
+            </article>
+            <article class="gl-tier-card" data-tier-card="advanced" data-access="locked">
+              <div class="gl-tier-top"><span class="gl-tier-kicker">THE ACCOUNTABILITY LAYER</span><span class="gl-tier-status">ADVANCED</span></div>
+              <h3>Advanced</h3><p>Break outcomes into checkpoints and review your execution.</p>
+              <ul><li>Milestone roadmaps and completion tracking</li><li>Weekly and monthly goal reviews</li><li>Confidence ratings and check-ins</li><li>Private evidence and vision attachments</li><li>Goal-to-task and goal-to-habit connections</li></ul>
+            </article>
+            <article class="gl-tier-card" data-tier-card="pro" data-access="locked">
+              <div class="gl-tier-top"><span class="gl-tier-kicker">THE STRATEGIC LAYER</span><span class="gl-tier-status">PRO</span></div>
+              <h3>Pro</h3><p>Coordinate dependencies, budgets and multiple priorities.</p>
+              <ul><li>Goal budgets and funding progress</li><li>Goal dependencies and prerequisites</li><li>Strategic sequencing and resource planning</li><li>Portfolio-level goal visibility</li><li>Advanced planning and review workspace</li></ul>
+            </article>
+          </div>
+          <p class="gl-tier-note">Locked previews explain what is available on another plan. Access is checked by the application and enforced by database permissions.</p>
+        </section>
+
+        <div class="gl-alert" id="goals-alert" role="status" aria-live="polite" hidden></div>
+
+        <section class="gl-stat-grid" aria-label="Goal statistics">
+          <article class="gl-stat-card"><span>ACTIVE GOALS</span><strong id="stat-active">—</strong><small>Outcomes currently in progress</small></article>
+          <article class="gl-stat-card"><span>COMPLETED GOALS</span><strong id="stat-completed">—</strong><small>Goals you have finished</small></article>
+          <article class="gl-stat-card"><span>MILESTONES</span><strong id="stat-milestones">Locked</strong><small id="stat-milestone-caption">Included with Advanced</small></article>
+          <article class="gl-stat-card"><span>AVERAGE PROGRESS</span><strong id="stat-progress">—</strong><small>Across your active goals</small></article>
+        </section>
+
+        <section class="gl-focus-section gl-section">
+          <div class="gl-focus-copy"><p class="eyebrow">THE NEXT BEST STEP</p><h2>Progress comes from the next action.</h2><p>Keep your goals connected to the tasks, habits and calendar commitments that move them forward.</p><a class="gl-text-button" href="tasks.html">Open your task planner ↗</a></div>
+          <div class="gl-focus-mark" aria-hidden="true">◎</div>
+        </section>
+
+        <section class="gl-section" id="my-goals" aria-labelledby="my-goals-title">
+          <div class="gl-section-head gl-list-head">
+            <div><p class="eyebrow">YOUR PERSONAL ROADMAP</p><h2 id="my-goals-title">Your goals</h2><p>Keep the list honest: fewer meaningful goals are better than a long list you never review.</p></div>
+            <button class="gl-button gl-primary" id="new-goal-button" type="button">＋ New goal</button>
+          </div>
+          <div class="gl-toolbar">
+            <div class="gl-filter-tabs" role="group" aria-label="Filter goals">
+              <button class="active" type="button" data-goal-filter="active">Active</button>
+              <button type="button" data-goal-filter="all">All goals</button>
+              <button type="button" data-goal-filter="completed">Completed</button>
+              <button type="button" data-goal-filter="paused">Paused</button>
+            </div>
+            <div class="gl-search-row"><input id="goal-search" type="search" placeholder="Search your goals…" aria-label="Search goals"><select id="goal-category-filter" aria-label="Filter by category"><option value="all">All categories</option><option value="personal">Personal</option><option value="career">Career</option><option value="education">Education</option><option value="health">Health</option><option value="finance">Finance</option><option value="business">Business</option><option value="relationships">Relationships</option><option value="other">Other</option></select></div>
+          </div>
+          <div class="gl-goal-grid" id="goal-list" aria-live="polite"><div class="gl-empty">Your goals will appear here after you create your first one.</div></div>
+        </section>
+
+        <section class="gl-insight-grid gl-section">
+          <article class="gl-panel">
+            <div class="gl-panel-heading"><div><p class="eyebrow">CONSISTENCY OVER TIME</p><h3>Progress activity</h3><p>Review how your recorded goal progress changes over time.</p></div><span class="gl-tier-tag">ALL PLANS</span></div>
+            <div class="gl-chart-wrap"><canvas id="goal-progress-chart" aria-label="Goal progress activity chart" role="img"></canvas><div class="gl-empty" id="goal-chart-empty">Progress activity will appear when you start recording updates.</div></div>
+          </article>
+          <article class="gl-panel">
+            <div class="gl-panel-heading"><div><p class="eyebrow">PAY ATTENTION</p><h3>Needs a review</h3><p>Goals that may need a date, target or plan adjustment.</p></div><span class="gl-tier-tag">ALL PLANS</span></div>
+            <div class="gl-risk-list" id="goal-risk-list"><div class="gl-empty">No review signals yet. Add goals and dates to see useful reminders.</div></div>
+          </article>
+        </section>
+
+        <section class="gl-section" id="goal-library" aria-labelledby="template-title">
+          <div class="gl-section-head"><div><p class="eyebrow">START WITH A PROVEN STRUCTURE</p><h2 id="template-title">Goal templates</h2><p>Use a template as a starting point, then make the target specific to your situation.</p></div></div>
+          <div class="gl-template-grid">
+            <button class="gl-template-card" type="button" data-goal-template="career"><span>↗</span><strong>Career growth</strong><small>Skills, portfolio and applications</small></button>
+            <button class="gl-template-card" type="button" data-goal-template="education"><span>▤</span><strong>Study achievement</strong><small>Course, exam or certification</small></button>
+            <button class="gl-template-card" type="button" data-goal-template="finance"><span>◇</span><strong>Financial target</strong><small>Saving and debt reduction</small></button>
+            <button class="gl-template-card" type="button" data-goal-template="health"><span>♡</span><strong>Health & wellbeing</strong><small>Consistent, measurable routines</small></button>
+          </div>
+        </section>
+        <footer class="gl-footer"><span>LifeTrack · Your goals, connected to your everyday life.</span><span>Private to your account · <a href="privacy.html">Privacy</a> · <a href="help.html">Help</a></span></footer>
+      </div>
+    </main>
+  </div>
+
+  <!-- Goal creation and editing wizard -->
+  <dialog class="gl-dialog" id="goal-dialog" aria-labelledby="goal-dialog-title">
+    <form id="goal-form" method="dialog">
+      <div class="gl-dialog-head"><div><p class="eyebrow">DEFINE THE OUTCOME</p><h2 id="goal-dialog-title">Create a meaningful goal</h2><p>Be specific about what will change and how you will know you got there.</p></div><button class="gl-close" type="button" data-close-dialog="goal-dialog" aria-label="Close">×</button></div>
+      <input id="goal-id" type="hidden">
+      <input id="goal-baseline" type="hidden" value="0">
+      <div class="gl-wizard-progress" aria-label="Goal form steps"><span class="active" data-step-indicator="1">1</span><i></i><span data-step-indicator="2">2</span><i></i><span data-step-indicator="3">3</span></div>
+      <section class="gl-form-step active" data-form-step="1">
+        <label class="gl-field">Goal title<input id="goal-title" name="title" maxlength="120" required placeholder="Example: Complete my networking certification"></label>
+        <label class="gl-field">Why does this matter?<textarea id="goal-description" name="description" maxlength="1200" placeholder="Describe the result you want and why it matters."></textarea></label>
+        <div class="gl-form-grid">
+          <label class="gl-field">Category<select id="goal-category" name="category" required><option value="personal">Personal</option><option value="career">Career</option><option value="education">Education</option><option value="health">Health</option><option value="finance">Finance</option><option value="business">Business</option><option value="relationships">Relationships</option><option value="other">Other</option></select></label>
+          <label class="gl-field">Priority<select id="goal-priority" name="priority"><option value="medium">Medium</option><option value="high">High</option><option value="low">Low</option></select></label>
+          <label class="gl-field">Start date<input id="goal-start-date" name="start_date" type="date"></label>
+          <label class="gl-field">Target date<input id="goal-target-date" name="target_date" type="date"></label>
+        </div>
+      </section>
+      <section class="gl-form-step" data-form-step="2">
+        <div class="gl-form-grid">
+          <label class="gl-field">Starting value<input id="goal-current-value" name="current_value" type="number" min="0" step="any" value="0" required></label>
+          <label class="gl-field">Target value<input id="goal-target-value" name="target_value" type="number" min="0.01" step="any" required placeholder="Example: 100"></label>
+          <label class="gl-field">Measurement unit<input id="goal-unit" name="unit" maxlength="30" placeholder="KES, books, kg, hours, applications…"></label>
+          <label class="gl-field">Goal horizon<select id="goal-horizon" name="horizon"><option value="short">Short term (under 3 months)</option><option value="medium" selected>Medium term (3–12 months)</option><option value="long">Long term (over 1 year)</option></select></label>
+        </div>
+        <label class="gl-field">How will you measure success?<textarea id="goal-success-criteria" name="success_criteria" maxlength="1000" placeholder="Example: Pass the exam and receive the certificate."></textarea></label>
+        <div class="gl-smart-check"><strong>Make the target measurable</strong><span>One clear outcome</span><span>A number or observable result</span><span>A realistic deadline</span><span>A way to verify completion</span></div>
+      </section>
+      <section class="gl-form-step" data-form-step="3">
+        <label class="gl-field">Your action plan<textarea id="goal-action-plan" name="action_plan" maxlength="1600" placeholder="What are the first actions you will take?"></textarea></label>
+        <label class="gl-field">What could get in the way?<textarea id="goal-obstacles" name="obstacles" maxlength="1000" placeholder="Identify likely obstacles before they happen."></textarea></label>
+        <label class="gl-field">If that happens, I will…<textarea id="goal-obstacle-response" name="obstacle_response" maxlength="1000" placeholder="Write a practical response, not just a promise."></textarea></label>
+      </section>
+      <div class="gl-dialog-actions"><span class="gl-form-message" id="goal-form-message" role="status"></span><button class="gl-button gl-secondary" id="goal-prev-step" type="button" hidden>Back</button><button class="gl-button gl-primary" id="goal-next-step" type="button">Continue</button><button class="gl-button gl-primary" id="goal-save-button" type="submit" hidden>Save goal</button></div>
+    </form>
+  </dialog>
+
+  <!-- Goal detail workspace -->
+  <dialog class="gl-dialog gl-detail-dialog" id="goal-detail-dialog" aria-labelledby="goal-detail-title">
+    <div class="gl-detail-head"><div><p class="eyebrow">GOAL WORKSPACE</p><h2 id="goal-detail-title">Goal details</h2><p id="goal-detail-subtitle">Review the outcome and next steps.</p></div><button class="gl-close" type="button" data-close-dialog="goal-detail-dialog" aria-label="Close">×</button></div>
+    <div class="gl-detail-progress"><div><strong id="detail-progress-value">0%</strong><span>Overall progress</span></div><div><div class="gl-progress-track"><span id="detail-progress-bar" style="width:0%"></span></div><div class="gl-progress-label"><span id="detail-progress-caption">Starting point</span><strong id="detail-target-caption">Target</strong></div></div></div>
+    <div class="gl-detail-facts"><div class="gl-detail-fact"><small>STATUS</small><strong id="detail-status">Active</strong></div><div class="gl-detail-fact"><small>PRIORITY</small><strong id="detail-priority">Medium</strong></div><div class="gl-detail-fact"><small>TARGET DATE</small><strong id="detail-date">Not set</strong></div><div class="gl-detail-fact"><small>CATEGORY</small><strong id="detail-category">General</strong></div></div>
+    <nav class="gl-detail-tabs" aria-label="Goal detail sections">
+      <button class="active" type="button" data-detail-tab="overview">Overview</button>
+      <button type="button" data-detail-tab="milestones" data-tier="advanced">Milestones</button>
+      <button type="button" data-detail-tab="reviews" data-tier="advanced">Reviews</button>
+      <button type="button" data-detail-tab="checkins" data-tier="advanced">Check-ins</button>
+      <button type="button" data-detail-tab="evidence" data-tier="advanced">Evidence</button>
+      <button type="button" data-detail-tab="resources" data-tier="pro">Resources & dependencies</button>
+    </nav>
+    <section class="gl-detail-panel active" data-detail-panel="overview">
+      <div class="gl-detail-actions"><button class="gl-button gl-secondary" id="detail-edit-goal" type="button">Edit goal</button><button class="gl-button gl-primary" id="detail-record-progress" type="button">＋ Record progress</button></div>
+      <div class="gl-overview-copy" id="detail-overview-copy">Your goal description and success criteria will appear here.</div>
+      <div class="gl-feature-explainer"><strong>Keep the next action visible</strong><p>Use your task planner and habits workspace to turn this goal into actions you can complete today.</p></div>
+      <div class="gl-link-workspace">
+        <div class="gl-panel-heading"><div><h3>Connect daily execution</h3><p>Link existing tasks and habits to this outcome.</p></div><span class="gl-tier-tag">ALL PLANS</span></div>
+        <div class="gl-link-forms">
+          <form id="goal-task-link-form" class="gl-mini-form"><h4>Link a task</h4><label class="gl-field">Your task<select id="goal-task-select"><option value="">Choose a task</option></select></label><button class="gl-button gl-secondary" type="submit">＋ Link task</button></form>
+          <form id="goal-habit-link-form" class="gl-mini-form"><h4>Link a habit</h4><label class="gl-field">Your habit<select id="goal-habit-select"><option value="">Choose a habit</option></select></label><button class="gl-button gl-secondary" type="submit">＋ Link habit</button></form>
+        </div>
+        <div class="gl-detail-list" id="detail-linked-items"><div class="gl-empty">Linked tasks and habits will appear here.</div></div>
+      </div>
+    </section>
+    <section class="gl-detail-panel" data-detail-panel="milestones"><div class="gl-panel-heading"><div><h3>Milestone roadmap</h3><p>Break the outcome into checkpoints you can complete.</p></div><span class="gl-tier-tag">ADVANCED</span></div><form class="gl-inline-form" id="milestone-form"><label class="gl-field">Milestone title<input id="milestone-title" maxlength="140" required placeholder="What checkpoint must be completed?"></label><label class="gl-field">Due date<input id="milestone-due-date" type="date"></label><button class="gl-button gl-primary" type="submit">Add milestone</button></form><div class="gl-detail-list" id="milestone-list"><div class="gl-empty">Your milestone roadmap will appear here.</div></div></section>
+    <section class="gl-detail-panel" data-detail-panel="reviews"><div class="gl-panel-heading"><div><h3>Goal reviews</h3><p>Review progress, confidence and the next adjustment.</p></div><span class="gl-tier-tag">ADVANCED</span></div><form class="gl-mini-form" id="goal-review-form"><div class="gl-form-grid"><label class="gl-field">Review period<select id="review-period"><option value="weekly">Weekly</option><option value="monthly">Monthly</option><option value="quarterly">Quarterly</option></select></label><label class="gl-field">Confidence<select id="review-confidence"><option value="5">Very confident</option><option value="4">Confident</option><option value="3" selected>Unsure</option><option value="2">Low confidence</option><option value="1">Very low confidence</option></select></label></div><label class="gl-field">What moved forward?<textarea id="review-wins" maxlength="1200"></textarea></label><label class="gl-field">What needs to change?<textarea id="review-adjustments" maxlength="1200"></textarea></label><button class="gl-button gl-primary" type="submit">Save review</button></form><div class="gl-detail-list" id="goal-review-list"></div></section>
+    <section class="gl-detail-panel" data-detail-panel="checkins"><div class="gl-panel-heading"><div><h3>Progress check-ins</h3><p>Capture a short note about what happened and what comes next.</p></div><span class="gl-tier-tag">ADVANCED</span></div><form class="gl-mini-form" id="goal-checkin-form"><label class="gl-field">Check-in note<textarea id="checkin-note" maxlength="1200" required placeholder="What did you do? What did you learn? What is next?"></textarea></label><button class="gl-button gl-primary" type="submit">Save check-in</button></form><div class="gl-detail-list" id="goal-checkin-list"></div></section>
+    <section class="gl-detail-panel" data-detail-panel="evidence"><div class="gl-panel-heading"><div><h3>Evidence & vision</h3><p>Keep supporting documents and proof connected to the goal.</p></div><span class="gl-tier-tag">ADVANCED · PRIVATE</span></div><form class="gl-mini-form" id="goal-evidence-form"><label class="gl-field">Evidence file<input id="goal-evidence-file" type="file" accept="image/*,.pdf,.doc,.docx"></label><label class="gl-field">Description<input id="goal-evidence-description" maxlength="180" placeholder="What does this file demonstrate?"></label><button class="gl-button gl-primary" type="submit">Upload private evidence</button></form><div class="gl-detail-list" id="goal-evidence-list"></div></section>
+    <section class="gl-detail-panel" data-detail-panel="resources"><div class="gl-panel-heading"><div><h3>Resources & dependencies</h3><p>Plan what this goal needs and what must happen first.</p></div><span class="gl-tier-tag">PRO</span></div><div class="gl-pro-grid"><form class="gl-mini-form" id="goal-budget-form"><h4>Goal budget</h4><label class="gl-field">Budget amount<input id="goal-budget-amount" type="number" min="0" step="0.01" required></label><label class="gl-field">Currency<input id="goal-budget-currency" maxlength="3" value="KES"></label><label class="gl-field">Funding note<textarea id="goal-budget-note" maxlength="500"></textarea></label><button class="gl-button gl-primary" type="submit">Save budget</button></form><form class="gl-mini-form" id="goal-dependency-form"><h4>Prerequisite goal</h4><label class="gl-field">This goal depends on<select id="goal-dependency-select"><option value="">Choose another goal</option></select></label><label class="gl-field">Why is it required?<input id="goal-dependency-note" maxlength="300"></label><button class="gl-button gl-secondary" type="submit">＋ Add dependency</button></form></div><div class="gl-detail-list" id="goal-resource-list"></div></section>
+  </dialog>
+
+  <!-- Progress update dialog -->
+  <dialog class="gl-dialog gl-small-dialog" id="progress-dialog" aria-labelledby="progress-dialog-title">
+    <form id="progress-form" method="dialog"><div class="gl-dialog-head"><div><p class="eyebrow">UPDATE YOUR MEASUREMENT</p><h2 id="progress-dialog-title">Record progress</h2><p>Use the same unit as the goal target.</p></div><button class="gl-close" type="button" data-close-dialog="progress-dialog" aria-label="Close">×</button></div><label class="gl-field">Current value<input id="progress-value" type="number" min="0" step="any" required></label><label class="gl-field">What changed?<textarea id="progress-note" maxlength="800" placeholder="Add a short note about this update."></textarea></label><div class="gl-dialog-actions"><span class="gl-form-message" id="progress-form-message" role="status"></span><button class="gl-button gl-primary" type="submit">Save progress</button></div></form>
+  </dialog>
+
+  <div class="gl-toast" id="goal-toast" role="status" aria-live="polite"></div>
+  <script>
+    (function(){
+      const body=document.body;
+      const menu=document.getElementById('menu-toggle');
+      const close=document.getElementById('sidebar-close');
+      if(menu)menu.addEventListener('click',()=>body.classList.toggle('sidebar-open'));
+      if(close)close.addEventListener('click',()=>body.classList.remove('sidebar-open'));
+      document.querySelectorAll('[data-close-dialog]').forEach(button=>button.addEventListener('click',()=>document.getElementById(button.dataset.closeDialog)?.close()));
+      document.querySelectorAll('[data-detail-tab]').forEach(button=>button.addEventListener('click',()=>{
+        const name=button.dataset.detailTab;
+        document.querySelectorAll('[data-detail-tab]').forEach(item=>item.classList.toggle('active',item===button));
+        document.querySelectorAll('[data-detail-panel]').forEach(panel=>panel.classList.toggle('active',panel.dataset.detailPanel===name));
+      }));
+    })();
+  </script>
+</body>
+</html>
