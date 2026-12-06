@@ -1,0 +1,48 @@
+LIFETRACK GOALS.JS — INSTALLATION / DATABASE ALIGNMENT
+
+Install
+1. Place goals.js beside goals.html in the repository root.
+2. In goals.html change goals.js?v=3 to goals.js?v=4 to avoid the cached old script.
+3. Keep script order: Supabase CDN, supabase.js, auth-guard.js, deferred goals.js.
+4. Do not add auth.js to goals.html. auth.js is the separate sign-in/sign-up page controller.
+5. Test with Standard, Advanced and Pro accounts after deployment.
+
+Repository inspection
+- goals.html and goals.css exist on main. goals.html references goals.js?v=3, but goals.js was NOT present at the root of main when inspected.
+- The page contains goal creation wizard, goal details, milestone/review/check-in/evidence/resources panels, templates, filters, chart, and task/habit link forms.
+- This JS binds those existing IDs and controls. It does not replace the HTML or CSS.
+- A capture-phase handler prevents the existing inline tab script from opening a locked Advanced/Pro panel.
+
+Supabase project inspected: kbehyxxpikalahqfrawr
+Tables confirmed:
+goals, goal_progress_entries, goal_milestones, goal_reviews, goal_check_ins,
+goal_attachments, goal_budgets, goal_dependencies, goal_task_links,
+goal_habit_links, lifetrack_tasks, habits, subscriptions.
+
+Existing RLS tier model confirmed:
+Standard: own goals and progress history.
+Advanced: Standard + milestones, reviews, check-ins and private evidence.
+Pro: Advanced + goal budgets and dependencies.
+Task/habit links are owner-scoped in the existing policies and are available to all three tiers.
+
+Column alignment:
+- goals uses due_date, not target_date; goal_type, why_it_matters, success_criteria, obstacle and if_then_plan are supported.
+- milestones uses target_date, status, position, completed_at.
+- reviews uses review_date, what_worked, what_blocked, next_step, confidence.
+- check-ins uses check_in_date and progress_note.
+- attachments uses storage_path, file_name, content_type, file_size, caption.
+- budgets uses title, target_amount, current_amount, currency, notes.
+- dependencies uses depends_on_goal_id.
+- tasks table is lifetrack_tasks (title); habits table is habits (name).
+
+Auth integration
+- goals.html loads shared window.lifeTrackSupabase from supabase.js.
+- auth-guard.js checks signed-in non-anonymous session, checks active subscription and dispatches lifetrack:ready with user + subscription.
+- goals.js listens for that event, then independently verifies plan/date against subscriptions before enabling plan features.
+- auth.js is used on auth.html only and creates a client for the sign-in page. Do not include it in goals.html.
+- The controller never creates a second Supabase client and never trusts user_metadata for plan authorization.
+
+No SQL migration is required by this JS. The live goals table did not show a baseline_value column, so this script deliberately does not depend on that earlier optional baseline patch. Existing RLS is the security boundary; UI blur/locks are only presentation.
+
+Verification status
+Node syntax check is included in the package-generation step. This was a code/schema alignment review, not a browser test with three separate subscribed accounts. After deployment, test create/edit goals, progress, milestone, review, check-in, evidence upload, budget, dependencies, task/habit linking, and cross-user access.
