@@ -521,7 +521,7 @@
     },{once:true});
     setTimeout(()=>{
       if(!$("habits-shell").classList.contains("ready")&&!state.user){
-        $("habits-loading").hidden=true;
+        
         alertMessage("Account verification is taking longer than expected. Refresh the page or sign in again.",true);
       }
     },12000);
