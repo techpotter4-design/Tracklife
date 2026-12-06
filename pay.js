@@ -152,6 +152,127 @@
     // =============================================
 
     
+
+/* =============================================
+   CUSTOMER INFORMATION
+============================================= */
+
+async function fillCustomerInformation() {
+    if (!state.user || !state.supabase) return;
+
+    const customerName = $("customerName");
+    const customerEmail = $("customerEmail");
+    const customerPhone = $("customerPhone");
+
+    const metadata = state.user.user_metadata || {};
+
+    // Default account information
+    customerEmail.value = state.user.email || "";
+
+    customerName.value =
+        metadata.full_name ||
+        metadata.name ||
+        "";
+
+    customerPhone.value =
+        metadata.whatsapp ||
+        "";
+
+    // Load registered profile information
+    const { data, error } = await state.supabase
+        .from("profiles")
+        .select("username, email, whatsapp")
+        .eq("id", state.user.id)
+        .maybeSingle();
+
+    if (error) {
+        console.error("Profile information error:", error);
+        return;
+    }
+
+    if (data) {
+        customerName.value =
+            customerName.value ||
+            data.username ||
+            "";
+
+        customerEmail.value =
+            data.email ||
+            state.user.email ||
+            "";
+
+        customerPhone.value =
+            data.whatsapp ||
+            customerPhone.value ||
+            "";
+    }
+}
+
+
+/* =============================================
+   SUPABASE INITIALIZATION
+============================================= */
+
+/* =============================================
+   CUSTOMER INFORMATION
+============================================= */
+
+async function fillCustomerInformation() {
+    if (!state.user || !state.supabase) return;
+
+    const customerName = $("customerName");
+    const customerEmail = $("customerEmail");
+    const customerPhone = $("customerPhone");
+
+    const metadata = state.user.user_metadata || {};
+
+    // Default account information
+    customerEmail.value = state.user.email || "";
+
+    customerName.value =
+        metadata.full_name ||
+        metadata.name ||
+        "";
+
+    customerPhone.value =
+        metadata.whatsapp ||
+        "";
+
+    // Load registered profile information
+    const { data, error } = await state.supabase
+        .from("profiles")
+        .select("username, email, whatsapp")
+        .eq("id", state.user.id)
+        .maybeSingle();
+
+    if (error) {
+        console.error("Profile information error:", error);
+        return;
+    }
+
+    if (data) {
+        customerName.value =
+            customerName.value ||
+            data.username ||
+            "";
+
+        customerEmail.value =
+            data.email ||
+            state.user.email ||
+            "";
+
+        customerPhone.value =
+            data.whatsapp ||
+            customerPhone.value ||
+            "";
+    }
+}
+
+
+/* =============================================
+   SUPABASE INITIALIZATION
+============================================= */
+
 async function initializeSupabase() {
     if (
         !window.supabase ||
@@ -203,7 +324,9 @@ async function initializeSupabase() {
     const { data, error } =
         await state.supabase.auth.getSession();
 
-    if (error) throw error;
+    if (error) {
+        throw error;
+    }
 
     if (!data.session) {
         window.location.replace("auth.html");
@@ -218,11 +341,12 @@ async function initializeSupabase() {
         return false;
     }
 
-    fillCustomerInformation();
+    await fillCustomerInformation();
 
     return true;
 }
 
+    
 
     // =============================================
     // COUNTRY AND CURRENCY DATA
