@@ -209,9 +209,6 @@ async function fillCustomerInformation() {
 }
 
 
-/* =============================================
-   SUPABASE INITIALIZATION
-============================================= */
 
 /* =============================================
    CUSTOMER INFORMATION
