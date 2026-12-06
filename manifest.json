@@ -1,0 +1,20 @@
+{
+  "name": "TrackLife",
+  "short_name": "TrackLife",
+  "description": "Build better habits, manage your goals and take control of your life.",
+  "lang": "en",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f5f7fb",
+  "theme_color": "#102A56",
+  "icons": [
+    {
+      "src": "./lifetrack-icon.png",
+      "sizes": "any",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+TRACKLIFE PWA INSTALLATION
+===========================
+
+Files in this package:
+- manifest.json
+- sw.js
+
+Your repository already contains lifetrack-icon.png. This setup references that existing image.
+
+1) Upload manifest.json and sw.js to the ROOT of the TrackLife repository,
+   alongside index.html, dashboard.html and supabase.js.
+
+2) In index.html, inside <head>, add this line:
+   <link rel="manifest" href="manifest.json">
+
+   Your page already has a theme-color meta tag. Keep it.
+
+3) In index.html, immediately BEFORE </body>, add:
+   <script>
+   if ("serviceWorker" in navigator) {
+     window.addEventListener("load", () => {
+       navigator.serviceWorker.register("./sw.js")
+         .catch(error => console.error("TrackLife service worker:", error));
+     });
+   }
+   </script>
+
+4) Commit the files and let your hosting provider deploy the update.
+   PWA installation requires HTTPS (your hosted site should use HTTPS).
+
+5) On Android:
+   - Open the deployed TrackLife website in Google Chrome.
+   - Sign in or visit the home page.
+   - Open Chrome's three-dot menu.
+   - Choose "Install app" or "Add to Home screen".
+   - Confirm installation.
+
+IMPORTANT NOTES
+- This is a PWA installation, not a Play Store APK.
+- Supabase API/auth requests are deliberately not cached.
+- The service worker uses network-first navigation and caches static files.
+- If any listed shell file is missing from the repository, remove only that
+  missing path from APP_SHELL in sw.js before deployment. The current repository
+  listing includes the listed app files.
+- The existing icon is referenced as "sizes: any". For best Android launcher
+  compatibility, add dedicated 192x192 and 512x512 PNG icons later.
+- Test login, logout, voucher redemption, and dashboard navigation after install.
