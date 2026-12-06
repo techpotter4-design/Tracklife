@@ -1,0 +1,11 @@
+LIFETRACK GOALS SIDEBAR LAYOUT FIX
+
+1. Upload goals-sidebar-layout-fix.css to the same folder as goals.html.
+2. In goals.html, add this stylesheet link AFTER goals-navigation-fix.css:
+
+<link rel="stylesheet" href="goals-sidebar-layout-fix.css?v=1">
+
+3. Save and redeploy the site.
+4. Refresh goals.html. The Workspace links should now appear as separate vertical rows, with the account area aligned at the bottom.
+
+Do not remove goals-navigation-fix.css or goals-navigation-fix.js. Those files control opening and closing the mobile sidebar; this new stylesheet fixes its internal layout.
