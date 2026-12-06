@@ -1,0 +1,166 @@
+/* =========================================================
+   GOALS PAGE TOPBAR — RESPONSIVE APP HEADER
+   This page uses .topbar-left/.menu-toggle, not the
+   dashboard's older .breadcrumb/.mobile-menu structure.
+========================================================= */
+.lt-goals-page .topbar {
+  width: 100%;
+  min-width: 0;
+  min-height: 68px;
+  height: auto;
+  display: flex;
+  flex-flow: row nowrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px clamp(14px, 3vw, 34px);
+  box-sizing: border-box;
+}
+
+.lt-goals-page .topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.lt-goals-page .menu-toggle {
+  display: inline-flex;
+  flex: 0 0 40px;
+  width: 40px;
+  height: 40px;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid var(--gl-line);
+  border-radius: 11px;
+  background: var(--gl-surface-2);
+  color: var(--gl-ink);
+  font-size: 21px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.lt-goals-page .topbar-left > div {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.lt-goals-page .topbar-kicker {
+  display: block;
+  color: var(--gl-muted);
+  font-size: 9px;
+  line-height: 1.2;
+  font-weight: 800;
+  letter-spacing: 1.15px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.lt-goals-page .topbar-left strong {
+  display: block;
+  min-width: 0;
+  color: var(--gl-ink);
+  font: 800 14px/1.25 Manrope, sans-serif;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.lt-goals-page .topbar-actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 9px;
+  min-width: max-content;
+}
+
+.lt-goals-page .topbar-plan {
+  display: inline-flex;
+  align-items: center;
+  min-height: 30px;
+  color: var(--gl-muted);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .8px;
+  white-space: nowrap;
+}
+
+.lt-goals-page .topbar-icon,
+.lt-goals-page .topbar-avatar {
+  display: inline-flex;
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--gl-line);
+  border-radius: 11px;
+  background: var(--gl-surface-2);
+  color: var(--gl-ink);
+  font-size: 16px;
+  line-height: 1;
+  text-decoration: none;
+}
+
+.lt-goals-page .topbar-avatar {
+  border-radius: 50%;
+  border-color: transparent;
+  background: #eeecff;
+  color: #6557d9;
+  font-weight: 800;
+}
+
+.lt-goals-page .topbar-icon:focus-visible,
+.lt-goals-page .topbar-avatar:focus-visible,
+.lt-goals-page .menu-toggle:focus-visible {
+  outline: 3px solid rgba(102, 87, 232, .3);
+  outline-offset: 2px;
+}
+
+@media (max-width: 600px) {
+  .lt-goals-page .topbar {
+    min-height: 62px;
+    padding: 8px 12px;
+    gap: 8px;
+  }
+
+  .lt-goals-page .topbar-left { gap: 9px; }
+
+  .lt-goals-page .menu-toggle {
+    flex-basis: 36px;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    font-size: 19px;
+  }
+
+  .lt-goals-page .topbar-kicker { display: none; }
+
+  .lt-goals-page .topbar-left strong { font-size: 12px; }
+  .lt-goals-page .topbar-actions { gap: 6px; }
+  .lt-goals-page .topbar-plan { font-size: 8px; letter-spacing: .45px; }
+
+  .lt-goals-page .topbar-icon,
+  .lt-goals-page .topbar-avatar {
+    flex-basis: 32px;
+    width: 32px;
+    height: 32px;
+    font-size: 14px;
+  }
+}
+
+@media (max-width: 380px) {
+  .lt-goals-page .topbar { padding-inline: 9px; gap: 6px; }
+  .lt-goals-page .topbar-left { gap: 7px; }
+  .lt-goals-page .topbar-left strong { font-size: 11px; }
+  .lt-goals-page .topbar-plan { display: none; }
+  .lt-goals-page .topbar-actions { gap: 5px; }
+}

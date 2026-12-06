@@ -1,0 +1,19 @@
+LIFETRACK — GOALS HEADER FIX
+
+ROOT CAUSE
+The Goals page HTML uses .topbar-left, .menu-toggle and .topbar-kicker.
+The shared dashboard stylesheet styles a different header structure (.breadcrumb and .mobile-menu).
+The Goals stylesheet did not define the classes used by its own header, so the header fell back to normal browser layout.
+
+INSTALL
+1. Upload goals-header-fix.css into the same root folder as goals.html.
+2. Open goals.html.
+3. Find the existing stylesheet lines:
+   <link rel="stylesheet" href="dashboard.css?v=4">
+   <link rel="stylesheet" href="goals.css?v=3">
+4. Immediately AFTER the goals.css line, add:
+   <link rel="stylesheet" href="goals-header-fix.css?v=1">
+5. Save and redeploy. Refresh the page after deployment.
+
+Do not change auth.js, auth-guard.js or supabase.js for this visual issue.
+The patch is scoped to .lt-goals-page and will not restyle other dashboard pages.
