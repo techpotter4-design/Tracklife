@@ -105,8 +105,13 @@
     setText("hero-plan-caption",`Your ${planTitle(state.plan)} membership is active.`);
   }
   function showApp(){
-    $("habits-loading").hidden=true;
-    $("habits-shell").classList.add("ready");
+  const shell = $("habits-shell");
+  if (shell) {
+    shell.classList.add("ready");
+    shell.style.display = "block";
+    shell.style.opacity = "1";
+    shell.style.visibility = "visible";
+  }
   }
   async function loadAll(){
     if(!state.user)throw new Error("Your account session is not ready.");
