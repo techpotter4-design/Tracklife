@@ -1,55 +1,79 @@
-/* LifeTrack Goals — mobile sidebar navigation repair
-   Load after goals.js. Uses the existing .sidebar and dashboard.css styles. */
+/* LifeTrack Goals — definitive mobile sidebar fix
+   Replace the previous goals-navigation-fix.js with this file. */
 (() => {
-  'use strict';
+  "use strict";
 
-  const sidebar = document.getElementById('sidebar');
-  const menuToggle = document.getElementById('menu-toggle');
-  const closeButton = document.getElementById('sidebar-close');
-  if (!sidebar || !menuToggle) return;
+  function initGoalsNavigation() {
+    const sidebar = document.getElementById("sidebar");
+    const menu = document.getElementById("menu-toggle");
+    const closeButton = document.getElementById("sidebar-close");
+    if (!sidebar || !menu) {
+      console.error("[LifeTrack] Sidebar elements not found.", { sidebar, menu });
+      return;
+    }
 
-  let scrim = document.getElementById('goals-sidebar-scrim');
-  if (!scrim) {
-    scrim = document.createElement('div');
-    scrim.id = 'goals-sidebar-scrim';
-    scrim.className = 'mobile-scrim';
-    scrim.setAttribute('aria-hidden', 'true');
-    sidebar.insertAdjacentElement('afterend', scrim);
+    let scrim = document.getElementById("goals-sidebar-scrim");
+    if (!scrim) {
+      scrim = document.createElement("div");
+      scrim.id = "goals-sidebar-scrim";
+      scrim.className = "mobile-scrim";
+      scrim.setAttribute("aria-hidden", "true");
+      document.body.appendChild(scrim);
+    }
+
+    const isMobile = () => window.matchMedia("(max-width: 850px)").matches;
+
+    function closeSidebar() {
+      sidebar.classList.remove("open");
+      scrim.classList.remove("show");
+      menu.setAttribute("aria-expanded", "false");
+      menu.setAttribute("aria-label", "Open navigation");
+    }
+
+    function openSidebar() {
+      if (!isMobile()) return;
+      sidebar.classList.add("open");
+      scrim.classList.add("show");
+      menu.setAttribute("aria-expanded", "true");
+      menu.setAttribute("aria-label", "Close navigation");
+    }
+
+    // Capture the click before legacy inline and goals.js handlers.
+    // Those handlers only toggle body.sidebar-open, which the shared
+    // dashboard stylesheet does not use to reveal the sidebar.
+    menu.addEventListener("click", event => {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      if (!isMobile()) return;
+      sidebar.classList.contains("open") ? closeSidebar() : openSidebar();
+    }, true);
+
+    closeButton?.addEventListener("click", event => {
+      event.preventDefault();
+      closeSidebar();
+    });
+
+    scrim.addEventListener("click", closeSidebar);
+    sidebar.querySelectorAll("a").forEach(link => {
+      link.addEventListener("click", closeSidebar);
+    });
+
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape") closeSidebar();
+    });
+
+    window.addEventListener("resize", () => {
+      if (!isMobile()) closeSidebar();
+    });
+
+    menu.setAttribute("aria-controls", "sidebar");
+    menu.setAttribute("aria-expanded", "false");
+    console.info("[LifeTrack] Goals sidebar navigation initialized.");
   }
 
-  const close = () => {
-    sidebar.classList.remove('open');
-    scrim.classList.remove('show');
-    document.body.classList.remove('sidebar-open');
-    menuToggle.setAttribute('aria-expanded', 'false');
-  };
-
-  const open = () => {
-    sidebar.classList.add('open');
-    scrim.classList.add('show');
-    document.body.classList.add('sidebar-open');
-    menuToggle.setAttribute('aria-expanded', 'true');
-  };
-
-  menuToggle.setAttribute('aria-controls', 'sidebar');
-  menuToggle.setAttribute('aria-expanded', 'false');
-  menuToggle.addEventListener('click', () => {
-    if (!window.matchMedia('(max-width: 850px)').matches) return;
-    sidebar.classList.contains('open') ? close() : open();
-  });
-  window.addEventListener('resize', () => {
-    if (!window.matchMedia('(max-width: 850px)').matches) close();
-  });
-  closeButton?.addEventListener('click', close);
-  scrim.addEventListener('click', close);
-  sidebar.querySelectorAll('a').forEach(link => link.addEventListener('click', close));
-  document.addEventListener('keydown', event => {
-    if (event.key === 'Escape') close();
-  });
-
-  // The page's original handler also toggles this class. Keep its state aligned.
-  const observer = new MutationObserver(() => {
-    if (!document.body.classList.contains('sidebar-open') && sidebar.classList.contains('open')) close();
-  });
-  observer.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initGoalsNavigation, { once: true });
+  } else {
+    initGoalsNavigation();
+  }
 })();

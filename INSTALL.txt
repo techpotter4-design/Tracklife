@@ -1,15 +1,18 @@
-LIFETRACK GOALS SIDEBAR FIX
+LIFETRACK GOALS SIDEBAR FIX — VERSION 2
 
-Cause:
-The current goals.js toggles body.sidebar-open, while the shared dashboard CSS expects .sidebar.open. The Goals page also does not include a mobile scrim element.
+The previous patch did not work because the page has a legacy inline click
+handler and goals.js handler. Both toggle body.sidebar-open. The old patch
+also listened for that body class and could immediately close the sidebar.
 
-Install:
-1. Upload goals-navigation-fix.js beside goals.html.
-2. In goals.html, find:
-   <script defer src="goals.js?v=4"></script>
-3. Immediately AFTER it, add:
-   <script defer src="goals-navigation-fix.js?v=1"></script>
-4. Keep dashboard.css and goals-header-fix.css in place.
-5. Redeploy, then reload the page. If the old script is cached, change v=1 to v=2.
+Replace the old goals-navigation-fix.js with this version.
+1. Upload goals-navigation-fix.js and goals-navigation-fix.css beside goals.html.
+2. In goals.html, remove the old goals-navigation-fix.js script tag and add:
+   <link rel="stylesheet" href="goals-navigation-fix.css?v=2">
+   <script defer src="goals-navigation-fix.js?v=2"></script>
+3. Keep both tags after the existing goals-header-fix.css link where possible.
+4. Do not remove goals.js, auth-guard.js, supabase.js or the existing dashboard CSS.
+5. Redeploy and refresh the page.
 
-The patch opens the existing sidebar using the .open class, creates the missing scrim, and closes the menu on scrim tap, close button, navigation selection, or Escape. It does not change Supabase or authentication.
+This version captures the menu click before the old handlers, stops their
+conflicting class toggles, and directly controls #sidebar.sidebar.open.
+It also provides its own mobile scrim and responsive sidebar positioning.
