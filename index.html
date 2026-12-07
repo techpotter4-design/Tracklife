@@ -500,7 +500,7 @@
     <script>
 if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js?=v2")
+        navigator.serviceWorker.register("sw.js?=v3")
             .catch(error =>
                 console.error("TrackLife service worker:", error)
             );
