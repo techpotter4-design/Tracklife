@@ -359,7 +359,7 @@ if (
         {
             initialCountry: "ke",
             separateDialCode: true,
-            nationalMode: true,
+            nationalMode: false,
             countrySearch: true,
 
             preferredCountries: [
