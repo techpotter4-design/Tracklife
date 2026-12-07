@@ -1133,7 +1133,25 @@ body.dark-mode .auth-message.error {
 body.dark-mode .iti__selected-country-primary {
     color: var(--text);
 }
+/* FORCE COUNTRY DIAL CODE TO DISPLAY */
+.iti--separate-dial-code .iti__selected-country {
+    display: flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+}
 
+.iti__selected-dial-code {
+    display: inline-block !important;
+    position: static !important;
+    width: auto !important;
+    height: auto !important;
+    margin-left: 6px !important;
+    color: #F4F9FF !important;
+    font-size: 13px !important;
+    font-weight: 700 !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+   }
 
 /* ==========================================
    27. FIELD HINT
