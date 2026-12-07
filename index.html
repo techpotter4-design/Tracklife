@@ -21,7 +21,7 @@
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <link rel="stylesheet" href="index.css">
-    <link rel="manifest" href="manifest.json?=v2">
+    <link rel="manifest" href="manifest.json?=v3">
 </head>
 
 <body>
@@ -499,10 +499,12 @@
     <script src="index.js"></script>
     <script>
 if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("sw.js")
-      .catch(error => console.error("TrackLife service worker:", error));
-  });
+    window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js")
+            .catch(error =>
+                console.error("TrackLife service worker:", error)
+            );
+    });
 }
     </script>
 </body>
