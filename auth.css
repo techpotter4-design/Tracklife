@@ -1083,6 +1083,20 @@ body.dark-mode .auth-message.error {
 .iti__selected-country:hover {
     background: var(--primary-soft);
 }
+/* MAKE THE INTERNATIONAL DIAL CODE VISIBLE */
+.iti__selected-country,
+.iti__selected-country-primary,
+.iti__selected-dial-code {
+    color: var(--text) !important;
+}
+
+.iti__selected-dial-code {
+    display: inline-block !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    font-size: 13px !important;
+    font-weight: 700 !important;
+}
 
 .iti__dropdown-content {
     background: var(--surface);
